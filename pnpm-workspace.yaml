@@ -4,7 +4,13 @@ allowBuilds:
 ignoreWorkspaceRootCheck: true
 # 개발 도구의 간접 의존성 보안 패치 (Dependabot 알림). 사이트 묶음에는 들어가지 않음
 #  - basic-ftp: Lighthouse CI → proxy-agent → get-uri (프록시로 FTP를 받을 때만 쓰임)
-#  - minimatch 7~10: ESLint 설정 처리 (@eslint/config-array)
+#  - minimatch 7~11.0.7: ESLint 설정 처리 (@eslint/config-array)
+#  - cross-spawn 7.0.x: ESLint (eslint-plugin-solid → eslint)
+#  - glob 13.0.5~14.0.5: Lighthouse CI → @sentry/bundler-plugins
+#  - ws 8.0~8.22: Lighthouse CI → puppeteer-core
 overrides:
   basic-ftp: ^6.2.4
-  'minimatch@>=7 <11.0.1': ^11.0.1
+  'cross-spawn@>=7 <7.1.0': ^7.1.0
+  'glob@>=13.0.5 <14.0.6': ^14.0.6
+  'minimatch@>=7 <11.0.8': ^11.0.8
+  'ws@>=8 <8.23.0': ^8.23.0
