@@ -40,8 +40,8 @@
   aspect-ratio: 1 / 0.9;
   margin-top: 0.5rem;
   background:
-    radial-gradient(ellipse at 50% 30%, rgb(43 63 128 / 0.35), transparent 70%),
-    linear-gradient(transparent 70%, rgb(124 156 255 / 0.05));
+    radial-gradient(ellipse at 50% 30%, rgb(43 63 128 / 35%), transparent 70%),
+    linear-gradient(transparent 70%, rgb(124 156 255 / 5%));
 }
 
 .lines {
@@ -52,7 +52,7 @@
   pointer-events: none;
 
   & line {
-    stroke: rgb(124 156 255 / 0.55);
+    stroke: rgb(124 156 255 / 55%);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
@@ -72,9 +72,9 @@
   inset: 9%;
   border-radius: 50%;
   box-shadow:
-    inset -14px -10px 26px rgb(0 0 0 / 0.75),
-    inset 4px 3px 10px rgb(255 255 255 / 0.12),
-    0 0 18px rgb(79 195 255 / 0.18);
+    inset -14px -10px 26px rgb(0 0 0 / 75%),
+    inset 4px 3px 10px rgb(255 255 255 / 12%),
+    0 0 18px rgb(79 195 255 / 18%);
 }
 
 .spin {
@@ -85,6 +85,7 @@
   from {
     background-position: 0% 50%;
   }
+
   to {
     background-position: -200% 50%;
   }
@@ -97,7 +98,7 @@
 
 .track {
   fill: none;
-  stroke: rgb(124 156 255 / 0.2);
+  stroke: rgb(124 156 255 / 20%);
   stroke-width: 2;
 }
 
@@ -117,7 +118,7 @@
   width: 34%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background-color: rgb(43 100 160 / 0.85);
+  background-color: rgb(43 100 160 / 85%);
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 500;

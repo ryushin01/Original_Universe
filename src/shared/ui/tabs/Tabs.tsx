@@ -62,7 +62,6 @@ export function Tabs(props: TabsProps) {
       <div
         role="tablist"
         aria-label={props.label}
-        onKeyDown={onKeyDown}
         class={styles.list}
         style={{
           'grid-template-columns': `repeat(${columns()}, minmax(0, 1fr))`,
@@ -80,6 +79,7 @@ export function Tabs(props: TabsProps) {
                 aria-selected={selected() ? 'true' : 'false'}
                 aria-controls={panelId(item.id)}
                 tabIndex={selected() ? 0 : -1}
+                onKeyDown={onKeyDown}
                 onClick={() => props.onChange(item.id)}
                 class={cn(styles.tab, selected() && styles.selected)}
               >

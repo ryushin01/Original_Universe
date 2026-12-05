@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 1.14.3 - 2026-12-05
+
+개발 도구와 접근성 린트, 문서를 더했습니다. 화면과 기능은 그대로입니다.
+
+- **도구:** husky + lint-staged(`lint-staged.config.js`, 바뀐 파일에 ESLint·Stylelint(`--fix`)·Prettier), Stylelint(`stylelint-config-standard`, `pnpm lint:css`, `pnpm check:static`에 포함). CSS 23개 파일의 기존 위반을 자동 수정(알파 표기 `0.78` → `78%` 등)하고 클래스 규칙은 camelCase 관례에 맞췄습니다. 상태 수식 규칙이 기본 규칙보다 앞에 있는 구조라 `no-descending-specificity`는 끕니다
+- **접근성 린트:** `eslint-plugin-jsx-a11y` recommended를 tsx에 더했습니다(예전에는 Solid라 쓰지 않았음). 가로 스크롤 표 영역(`role="region"`)·탭 패널·3D 조작 영역(`role="group"`)의 `tabIndex={0}`은 키보드 조작을 위해 규칙 옵션으로 허용하고, 3D 조작 영역(`Viewport.tsx`)의 `onKeyDown`은 그 파일에만 허용했습니다. `Tabs`의 키 입력 처리는 탭 목록에서 각 탭 버튼으로 옮겼습니다(키 입력은 초점 있는 탭에서 시작하므로 동작은 같음)
+- **정리:** 모바일 목적지 띠(`.destinations`)에서 바로 뒤 `padding: 0`이 덮어써 아무 효과가 없던 `padding-top: 0.75rem`을 지웠습니다(동작은 그대로)
+- **문서:** `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/001-prerendered-solid-with-render-worker.md`, `.github/PULL_REQUEST_TEMPLATE.md`. README CI 배지에 `?branch=main`
+
 ## 1.14.2 - 2026-12-05
 
 개발 도구가 끌어오던 하위 의존성의 보안 취약점을 고쳤습니다. 화면과 기능은 그대로입니다.

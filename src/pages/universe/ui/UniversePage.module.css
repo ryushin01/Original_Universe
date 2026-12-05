@@ -65,6 +65,7 @@
 .language {
   min-height: 2.25rem;
   padding: 0 0.6rem;
+
   /* 좁은 화면에서 '한국어'가 한 글자씩 줄바꿈되지 않게 */
   white-space: nowrap;
   border: 1px solid var(--line-strong);
@@ -81,7 +82,7 @@
 
 .languageOn {
   border-color: var(--accent);
-  background-color: rgb(124 156 255 / 0.16);
+  background-color: rgb(124 156 255 / 16%);
   color: var(--ice);
 }
 
@@ -174,7 +175,7 @@
   inset: auto 0 0;
   z-index: 45;
   border-top: 1px solid var(--line);
-  background-color: rgb(14 22 45 / 0.96);
+  background-color: rgb(14 22 45 / 96%);
   backdrop-filter: blur(8px);
 
   & ul {
@@ -206,7 +207,7 @@
 
 /* ── 넓은 화면: 3D가 화면을 채우고 패널이 양쪽에 ── */
 
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   .page {
     height: 100svh;
     overflow: hidden;
@@ -261,11 +262,10 @@
   .destinations {
     position: fixed;
     bottom: 2.25rem;
-    padding-top: 0.75rem;
     background: radial-gradient(
       ellipse at 50% 100%,
-      rgb(4 6 13 / 0.85),
-      rgb(4 6 13 / 0.55) 55%,
+      rgb(4 6 13 / 85%),
+      rgb(4 6 13 / 55%) 55%,
       transparent 75%
     );
     left: 50%;

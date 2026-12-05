@@ -48,7 +48,7 @@
   padding: 0 0.7rem;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  background-color: rgb(10 16 34 / 0.7);
+  background-color: rgb(10 16 34 / 70%);
   color: var(--muted);
   font-family: var(--font-display);
   font-size: 0.75rem;
@@ -75,7 +75,7 @@
 .on {
   border-color: var(--accent);
   color: #fff;
-  background-color: rgb(43 63 128 / 0.75);
+  background-color: rgb(43 63 128 / 75%);
 }
 
 .gone {

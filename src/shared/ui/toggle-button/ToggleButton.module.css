@@ -33,7 +33,7 @@
 
 .on {
   border-color: var(--accent);
-  background-color: rgb(124 156 255 / 0.16);
+  background-color: rgb(124 156 255 / 16%);
   color: var(--ice);
 
   & .dot {
