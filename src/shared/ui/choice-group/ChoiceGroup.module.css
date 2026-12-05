@@ -40,7 +40,7 @@
 
 .checked {
   border-color: var(--accent);
-  background-color: rgb(124 156 255 / 0.14);
+  background-color: rgb(124 156 255 / 14%);
   color: var(--ice);
 }
 
