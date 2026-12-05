@@ -13,7 +13,7 @@
 - Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScript 6, 빌드 때 사전 렌더링(`vite build --ssr` → `scripts/prerender.mjs`) 뒤 hydrate, 서비스 워커(`public/sw.js`)
 - Feature-Sliced Design 2.1, pages-first: 한 곳에서만 쓰는 코드는 `src/pages/universe` 슬라이스(`model`·`lib`·`ui`) 안에, 여러 곳에서 쓰는 UI·유틸만 `src/shared`에 둡니다. 층 순서 `app` → `pages` → `shared`, `pnpm lint:fsd`(Steiger)로 검사합니다.
 - 시뮬레이션 상태(`WorldState`)는 불변 객체이고 엔진(`tick`)은 순수 함수입니다. 화면 상태는 `model/view.ts`에 따로 둡니다.
-- 자세한 내용: `docs/development.md`(구조·상태·모델·렌더링·언어·글꼴·테스트·접근성), `docs/deployment.md`, `docs/performance.md`, `docs/data-sources.md`
+- 자세한 내용: `docs/development.md`(구조·상태·모델·렌더링·언어·글꼴·테스트·접근성), `docs/deployment.md`, `docs/performance.md`, `docs/data-sources.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`
 
 ## 3. 설치·개발 명령
 
@@ -37,13 +37,14 @@ pnpm storybook           # http://localhost:6106
 ```bash
 pnpm install --frozen-lockfile
 pnpm check               # 아래 네 단계를 차례로
-pnpm check:static        # lint·lint:fsd·format:check·typecheck·test:coverage·build:all·size
+pnpm check:static        # lint·lint:css·lint:fsd·format:check·typecheck·test:coverage·build:all·size
 pnpm exec playwright install --with-deps chromium
 pnpm check:e2e           # Playwright(빌드 결과): 화면 폭, axe(WCAG 2.2 AA), 키보드, 흐름, 오프라인, Web Vitals·반응 시간
 pnpm check:visual        # 시각 회귀(Playwright 공식 Docker 이미지 안, 로컬은 Docker·colima 필요)
 pnpm check:lighthouse    # LHCI: 접근성 ≥ 95, 권장사항·SEO ≥ 90, CLS ≤ 0.1
 ```
 
+- 커밋 전: husky가 `lint-staged`(`lint-staged.config.js`)로 바뀐 파일에 ESLint·Stylelint(--fix)·Prettier를 돌립니다(`prepare`가 설치, `--no-verify` 금지).
 - 커버리지(`vitest.config.ts`): 로직 계층(궤도 계산, N체, 재해·구조물 규칙, 직렬화·공유 링크)은 80%, 전체는 기준선 아래로 못 내려갑니다. 묶음 크기 예산은 `.size-limit.cjs`. 예산·Lighthouse·커버리지 기준 숫자는 이유 없이 바꾸지 않습니다.
 - 시각 회귀 기준 그림(`e2e/__screenshots__/`)은 화면을 일부러 바꿨을 때만 `pnpm check:visual --update-snapshots`로 다시 만듭니다(Linux Docker에서만 만들고 비교, 3D 캔버스는 가림).
 - CI: 문서만 바뀌면 무거운 검사를 건너뛰고, 빌드 결과를 E2E(5개로 나눔)·시각 회귀·Lighthouse가 다시 씁니다. 필수 검사 이름은 `Lint · Typecheck · Test · Build · E2E`(모든 작업 결과를 모으는 gate)라 바꾸지 않습니다.
@@ -55,12 +56,12 @@ pnpm check:lighthouse    # LHCI: 접근성 ≥ 95, 권장사항·SEO ≥ 90, CLS
 
 ## 5. 코드 스타일
 
-- TypeScript strict, `any`·`as` 단언·`@ts-ignore` 금지. 서식은 Prettier(`prettier.config.js`: `semi: false`, `singleQuote`, `trailingComma: all`), 린트는 ESLint(`typescript-eslint`, `eslint-plugin-solid`)를 따릅니다.
+- TypeScript strict, `any`·`as` 단언·`@ts-ignore` 금지. 서식은 Prettier(`prettier.config.js`: `semi: false`, `singleQuote`, `trailingComma: all`), 린트는 ESLint(`typescript-eslint`, `eslint-plugin-solid`, `eslint-plugin-jsx-a11y`)와 CSS는 Stylelint(`stylelint.config.js`, CSS 모듈 camelCase)를 따릅니다.
 - 기존 FSD 배치를 따릅니다. 생성한 글꼴 CSS(`src/app/styles/fonts/`)와 `public/sw.js`는 Prettier 대상이 아닙니다.
 - 화면 문구는 `[한국어, 영어]` 쌍(`ui/messages.ts`, `ui/panels/messages.ts`)으로 적고 `t(키, 값)`으로 씁니다. 자료 이름·설명은 `both(한국어, 영어)`로 둡니다.
 - 매 프레임 바뀌는 선은 `common.ts`의 `setLine`으로 버퍼를 다시 쓰고, 끝난 사건은 `pruneFinished`로 지웁니다(상태가 워커로 매 프레임 복사됨).
 - 숫자 서식: `html`의 `font-variant-numeric: lining-nums`를 덮어쓸 때는 `lining-nums tabular-nums`처럼 함께 적습니다.
-- 접근성(WCAG 2.2·KWCAG 2.2, 기본은 공통 규칙): 3D 장면도 키보드(화살표·`+`/`-`)와 버튼으로 조작, 조작 결과는 처음부터 DOM에 있는 `role="status"`(오류 경계 안내는 `role="alert"`), 탭은 APG 패턴, 보이는 글자를 접근 이름에 그대로 넣기, '동작 줄이기' 존중. 자동 검사는 axe(Playwright E2E의 WCAG 2.2 AA 규칙, Storybook `addon-a11y`)와 Lighthouse 접근성 95점 하한입니다. Solid 프로젝트라 eslint-plugin-jsx-a11y는 쓰지 않습니다(표준과 다른 점).
+- 접근성(WCAG 2.2·KWCAG 2.2, 기본은 공통 규칙): 3D 장면도 키보드(화살표·`+`/`-`)와 버튼으로 조작, 조작 결과는 처음부터 DOM에 있는 `role="status"`(오류 경계 안내는 `role="alert"`), 탭은 APG 패턴, 보이는 글자를 접근 이름에 그대로 넣기, '동작 줄이기' 존중. 자동 검사는 axe(Playwright E2E의 WCAG 2.2 AA 규칙, Storybook `addon-a11y`)와 Lighthouse 접근성 95점 하한입니다. 접근성 린트는 eslint-plugin-jsx-a11y recommended입니다(스크롤 영역·3D 조작 영역의 `tabIndex={0}`만 규칙 옵션으로 허용).
 
 ## 6. Git·PR
 
