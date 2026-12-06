@@ -45,7 +45,7 @@ async function freeze3D(page: Page) {
 async function snap(page: Page, name: string) {
   await settle(page)
   await freeze3D(page)
-  await expect.soft(page).toHaveScreenshot(`${name}.png`, {
+  await expect(page).toHaveScreenshot(`${name}.png`, {
     fullPage: false,
     stylePath: HIDE_3D,
     timeout: SHOT_TIMEOUT,
