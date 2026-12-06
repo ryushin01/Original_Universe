@@ -173,7 +173,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/raleway':
+      '@fontsource/audiowide':
         specifier: 5.3.0
         version: 5.3.0
       solid-js:
@@ -703,8 +703,8 @@ packages:
   '@feature-sliced/steiger-plugin@0.8.2':
     resolution: {integrity: sha512-Gmc6b2GhjAT+Y+cQfHaCT+R1PnSuoOFcS6qsYtCnY8WjVH1FyT18FWJnhUjMyw4jN1Oqg0jSj5xeDDLs2InWoA==}
 
-  '@fontsource-variable/raleway@5.3.0':
-    resolution: {integrity: sha512-aSV2k+V6Zz+od0dHpBOzkVxEzmgEdiXcxDfant39jLOx+T89dielQRrZylukwK3Fp+FY255gPqz67ruOfs1rqA==}
+  '@fontsource/audiowide@5.3.0':
+    resolution: {integrity: sha512-ECBdWgQPaCSuwlFyeXzV0i2DAGq0SKID7jxD1oHhYTObx3wz26YKs3F9Ic/EO369Anzld9IqxflRukJm6nVxpw==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -4762,7 +4762,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@fontsource-variable/raleway@5.3.0': {}
+  '@fontsource/audiowide@5.3.0': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

@@ -28,19 +28,19 @@
   /* 소개 화면의 지금 구간 표시 (Árstraumur 소개 화면 참고) */
   --intro-accent: #9ad5ae;
 
-  /* 영문·숫자는 Raleway, 한글은 프리젠테이션. 제목(display)과 본문(sans)이 같은 짝을 씀 */
+  /* 영문·숫자는 Audiowide(400 하나), 한글은 프리젠테이션. 제목(display)과 본문(sans)이 같은 짝을 씀 */
   --font-display:
-    'Raleway Variable', 'Freesentation', system-ui, -apple-system,
+    'Audiowide', 'Freesentation', system-ui, -apple-system,
     'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-sans:
-    'Raleway Variable', 'Freesentation', system-ui, -apple-system,
+    'Audiowide', 'Freesentation', system-ui, -apple-system,
     'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
-  /* 한글 큰 제목(패널 제목, 천체 이름, 결과 창 제목)만 학교안심 별빛하늘. 영문·숫자는 Raleway,
+  /* 한글 큰 제목(패널 제목, 천체 이름, 결과 창 제목)만 학교안심 별빛하늘. 영문·숫자는 Audiowide,
      기호와 별빛하늘 파일에 없는 글자는 프리젠테이션이 그림 */
   --font-title:
-    'Raleway Variable', 'Hakgyoansim Byeolbichhaneul', 'Freesentation',
-    system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    'Audiowide', 'Hakgyoansim Byeolbichhaneul', 'Freesentation', system-ui,
+    -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
   /* 소개 화면의 좌표·진행 표시: 고정폭 영문, 한글은 프리젠테이션 */
   --font-mono:
@@ -78,8 +78,11 @@ html {
   color: var(--ice);
   font-family: var(--font-sans);
 
-  /* Raleway는 높낮이가 다른 옛 숫자가 기본이라 일반 숫자로 맞춤 */
+  /* 숫자 모양을 일반 숫자로 맞춤 */
   font-variant-numeric: lining-nums;
+
+  /* Audiowide는 굵기가 하나(400)라 굵은 글자를 흉내 내지 않고 그대로 그림 */
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   text-size-adjust: 100%;
 }

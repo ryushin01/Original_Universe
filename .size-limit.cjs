@@ -38,7 +38,7 @@ module.exports = [
       'dist/client/assets/meshopt_decoder.module-*.js',
       'dist/client/assets/shapeData-*.js',
     ],
-    limit: '187 kB',
+    limit: '188 kB',
   },
   {
     // 1.14.0에서 별·은하 설명을 첫 화면·워커 묶음에서 떼어 이 조각으로 옮김(처음 잰 값 13.13 kB)

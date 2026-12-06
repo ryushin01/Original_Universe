@@ -1,5 +1,5 @@
 import type { Preview } from 'storybook-solidjs-vite'
-import '@fontsource-variable/raleway/wght.css'
+import '@fontsource/audiowide/latin-400.css'
 import '../src/app/styles/fonts/freesentation.css'
 import '../src/app/styles/fonts/freesentation-rest.css'
 import '../src/app/styles/fonts/byeolbichhaneul.css'
