@@ -7,6 +7,8 @@ version: 2
 updates:
   - package-ecosystem: npm # pnpm(pnpm-lock.yaml)도 npm 생태계로 처리
     directory: /
+    labels:
+      - dependencies
     schedule:
       interval: weekly
       day: monday
