@@ -117,9 +117,9 @@
 
 ## 글꼴
 
-영문·숫자는 Raleway(`@fontsource-variable/raleway`), 한글은 프리젠테이션을 쓰고, 한글 큰 제목만 학교안심 별빛하늘을 씁니다. `src/app/styles/global.css`의 `--font-sans`·`--font-display`가 둘 다 `'Raleway Variable', 'Freesentation', …` 순서라 영문·숫자는 Raleway, 한글은 프리젠테이션으로 그립니다.
+영문·숫자는 Audiowide(`@fontsource/audiowide`, 400 하나, 라틴만), 한글은 프리젠테이션을 쓰고, 한글 큰 제목만 학교안심 별빛하늘을 씁니다. `src/app/styles/global.css`의 `--font-sans`·`--font-display`가 둘 다 `'Audiowide', 'Freesentation', …` 순서라 영문·숫자는 Audiowide, 한글은 프리젠테이션으로 그립니다.
 
-- Raleway는 옛 숫자가 기본이라 `html`에 `font-variant-numeric: lining-nums`를 둡니다. 이 속성은 한 번에 덮어쓰므로 고정폭 숫자를 원하는 곳도 `lining-nums tabular-nums`로 함께 적습니다(Raleway에는 고정폭 숫자가 없어 다른 글꼴로 바뀔 때만 효과가 있음).
+- `html`에 `font-variant-numeric: lining-nums`를 둡니다. 이 속성은 한 번에 덮어쓰므로 고정폭 숫자를 원하는 곳도 `lining-nums tabular-nums`로 함께 적습니다(Audiowide에는 고정폭 숫자가 없어 다른 글꼴로 바뀔 때만 효과가 있음). Audiowide는 굵기가 400 하나라 `html`에 `font-synthesis-weight: none`을 둡니다.
 - 프리젠테이션은 저장소에 넣어 같은 사이트에서 제공합니다. 원본(200·300·400·600·700)과 라이선스는 `scripts/fonts/freesentation/`, 설정은 `scripts/fonts/config.json`에 있습니다.
 - `pnpm fonts`가 `src/app/styles/fonts/`에 두 가지를 만듭니다.
   - `freesentation.css`, `freesentation/freesentation-<굵기>-ui.woff2`: 소스의 문자열·템플릿·JSX 글자(주석 제외)와 JSON에 쓰인 한글·기호만 담은 파일입니다. `entry-client.tsx`가 불러와 첫 화면과 함께 받습니다.
@@ -129,7 +129,7 @@
 - 작은 조각(대부분 4KB 미만)을 Vite가 CSS에 base64로 넣지 않도록 `vite.config.ts`의 `assetsInlineLimit`에서 woff2를 뺍니다. 생성한 CSS는 Prettier 검사에서 뺍니다.
 - Storybook(`.storybook/preview.tsx`)은 글꼴 CSS를 바로 불러옵니다.
 - 소개 화면의 필기체 로고는 글꼴을 내려받지 않고 그림으로 씁니다. `pnpm logotype`이 `scripts/fonts/herr-von-muellerhoff/`의 Herr Von Muellerhoff(SIL OFL 1.1, 예약 글꼴 이름 있음)로 ‘Original Universe’를 HarfBuzz로 짜서 글자 윤곽을 SVG 경로 하나로 만들고 `src/shared/ui/logotype/paths.ts`에 씁니다(`Logotype` 컴포넌트). 고친 글꼴 파일을 내보내지 않으므로 예약 글꼴 이름 조항에 걸리지 않습니다. 소개 화면의 좌표·진행 표시는 시스템 고정폭 글꼴(`--font-mono`)에 한글은 프리젠테이션을 이어 씁니다.
-- 한글 큰 제목(패널 제목 `.panelTitle`, 천체 이름 카드 `PassportCard`의 `.title`, 미션 결과 창 `.dialogTitle`, 머리글 `h1`)은 `--font-title`(`'Raleway Variable', 'Hakgyoansim Byeolbichhaneul', 'Freesentation', …`)로 학교안심 별빛하늘을 씁니다. 원본(Bold)과 라이선스는 `scripts/fonts/byeolbichhaneul/`에 있습니다.
+- 한글 큰 제목(패널 제목 `.panelTitle`, 천체 이름 카드 `PassportCard`의 `.title`, 미션 결과 창 `.dialogTitle`, 머리글 `h1`)은 `--font-title`(`'Audiowide', 'Hakgyoansim Byeolbichhaneul', 'Freesentation', …`)로 학교안심 별빛하늘을 씁니다. 원본(Bold)과 라이선스는 `scripts/fonts/byeolbichhaneul/`에 있습니다.
   - 제목에만 쓰므로 `scripts/fonts/config.json`의 `text`로 담을 글자를 좁힙니다. `messages`는 `messages.ts`의 제목 키(`page.controls`·`page.status`·`mission.wonTitle`·`mission.lostTitle`), `props`는 `src/pages/universe/model`의 `name` 속성(천체·구조물·침입 천체 이름), `extra`는 `태양`입니다. 제목 글자를 바꾸거나 제목 자리를 늘리면 이 목록도 고칩니다.
   - `hangulOnly: true`라 한글만 담고(기호·영문은 다음 글꼴), `rest: false`라 나머지 글자 조각을 만들지 않습니다. 제목 글자가 모두 화면 글자 파일에 들어 있고 빠지면 `fonts.test.ts`가 실패하기 때문입니다.
 
