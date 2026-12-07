@@ -1,4 +1,5 @@
-import { Show, createSignal } from 'solid-js'
+import { Show, createSignal, onCleanup } from 'solid-js'
+import { prefersReducedMotion } from '@/shared/lib'
 import { IntroJourney } from './IntroJourney'
 import { IntroLoader } from './IntroLoader'
 import { stopElementId } from './journey'
@@ -11,14 +12,14 @@ const LEAVE_MS = 700
 export function Intro(props: { onStart: () => void }) {
   let loader: HTMLDivElement | undefined
   const [leaving, setLeaving] = createSignal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // 사라지는 도중에 '건너뛰기'로 소개 화면을 닫았으면 둘러보기로 넘기지 않음
+  onCleanup(() => clearTimeout(timer))
 
   const done = () => {
     if (leaving()) return
     setLeaving(true)
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-    setTimeout(
+    timer = setTimeout(
       () => {
         // 건너뛰기 버튼에 있던 초점은 사라지므로 첫 구간으로 옮김
         const hadFocus = loader?.contains(document.activeElement)
@@ -28,7 +29,7 @@ export function Intro(props: { onStart: () => void }) {
             .getElementById(stopElementId('earth'))
             ?.focus({ preventScroll: true })
       },
-      reduced ? 0 : LEAVE_MS,
+      prefersReducedMotion() ? 0 : LEAVE_MS,
     )
   }
 

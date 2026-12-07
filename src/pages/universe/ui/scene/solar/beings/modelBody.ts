@@ -4,6 +4,7 @@
  * 모프·움직임 없는 모델은 몸 위에 고르게 고른 정점을 별로 삼아 가장 짧은 선으로 잇습니다.
  * 덧붙이는 것(날개·후광 등)은 머리·등·엉덩이·꼬리 자리(뼈나 정점)를 매 프레임 따라갑니다.
  */
+import { keysOf } from '@/shared/lib'
 import {
   AnimationMixer,
   Group,
@@ -187,7 +188,7 @@ export function createModelBody(
       out.setFromMatrixPosition(bone.matrixWorld).applyMatrix4(toPose)
     starAt = (i, out) => boneAt(bones[i], out)
     const anchorBones = new Map<Anchor, Bone>()
-    for (const name of Object.keys(ANCHOR_BONES) as Anchor[]) {
+    for (const name of keysOf(ANCHOR_BONES)) {
       for (const pattern of ANCHOR_BONES[name]) {
         // 꼬리는 가장 끝 마디
         const found =

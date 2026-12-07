@@ -1,12 +1,23 @@
-import { For, createUniqueId } from 'solid-js'
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  onMount,
+  untrack,
+} from 'solid-js'
 import type { JSX } from 'solid-js'
-import { cn } from '@/shared/lib'
+import { cn, sameList, whenIdle } from '@/shared/lib'
 import styles from './Tabs.module.css'
 
 export interface TabItem {
   id: string
   label: string
-  content: JSX.Element
+  /** 패널 내용을 만드는 함수. 그 탭을 처음 그릴 때 한 번만 부릅니다 */
+  content: () => JSX.Element
 }
 
 interface TabsProps {
@@ -20,21 +31,52 @@ interface TabsProps {
   columns?: number
 }
 
-/** WAI-ARIA APG 탭 패턴 (자동 활성화, 화살표·Home·End 이동, roving tabindex) */
+/** 가려진 탭을 미리 그릴 때 기다리는 한도 (밀리초) */
+const PRELOAD_TIMEOUT_MS = 2000
+
+/**
+ * WAI-ARIA APG 탭 패턴 (자동 활성화, 화살표·Home·End 이동, roving tabindex).
+ * 처음에는 고른 탭의 패널만 그리고, 나머지는 한가할 때 하나씩 미리 그려 둡니다.
+ * 한 번 그린 패널은 가려져도 그대로 두어 입력값이 남습니다.
+ */
 export function Tabs(props: TabsProps) {
   const baseId = createUniqueId()
   const tabRefs: HTMLButtonElement[] = []
   const tabId = (id: string) => `${baseId}-tab-${id}`
   const panelId = (id: string) => `${baseId}-panel-${id}`
+  // 탭 이름만 바뀌면(언어 전환) 같은 목록으로 보아 탭과 패널을 다시 만들지 않음
+  const ids = createMemo(() => props.items.map((item) => item.id), undefined, {
+    equals: sameList,
+  })
+  const labelOf = (id: string) =>
+    props.items.find((item) => item.id === id)?.label
   const columns = () =>
     props.columns ??
-    (props.items.length > 4
-      ? Math.ceil(props.items.length / 2)
-      : props.items.length)
+    (ids().length > 4 ? Math.ceil(ids().length / 2) : ids().length)
+
+  /** 한 번이라도 그린 탭 */
+  const [mounted, setMounted] = createSignal<ReadonlySet<string>>(
+    new Set([untrack(() => props.value)]),
+  )
+  const mount = (id: string) =>
+    setMounted((before) => (before.has(id) ? before : new Set(before).add(id)))
+  createEffect(() => mount(props.value))
+  // 처음 누를 때 기다리지 않도록 가려진 탭을 한가할 때 하나씩 그려 둠
+  onMount(() => {
+    let cancel = () => {}
+    const next = () => {
+      const id = ids().find((item) => !mounted().has(item))
+      if (id === undefined) return
+      mount(id)
+      cancel = whenIdle(next, PRELOAD_TIMEOUT_MS)
+    }
+    cancel = whenIdle(next, PRELOAD_TIMEOUT_MS)
+    onCleanup(() => cancel())
+  })
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const count = props.items.length
-    const current = props.items.findIndex((item) => item.id === props.value)
+    const count = ids().length
+    const current = ids().indexOf(props.value)
     let next: number
     switch (event.key) {
       case 'ArrowRight':
@@ -53,7 +95,7 @@ export function Tabs(props: TabsProps) {
         return
     }
     event.preventDefault()
-    props.onChange(props.items[next].id)
+    props.onChange(ids()[next])
     tabRefs[next]?.focus()
   }
 
@@ -67,39 +109,43 @@ export function Tabs(props: TabsProps) {
           'grid-template-columns': `repeat(${columns()}, minmax(0, 1fr))`,
         }}
       >
-        <For each={props.items}>
-          {(item, index) => {
-            const selected = () => item.id === props.value
+        <For each={ids()}>
+          {(id, index) => {
+            const selected = () => id === props.value
             return (
               <button
                 ref={(el) => (tabRefs[index()] = el)}
                 type="button"
                 role="tab"
-                id={tabId(item.id)}
+                id={tabId(id)}
                 aria-selected={selected() ? 'true' : 'false'}
-                aria-controls={panelId(item.id)}
+                aria-controls={panelId(id)}
                 tabIndex={selected() ? 0 : -1}
                 onKeyDown={onKeyDown}
-                onClick={() => props.onChange(item.id)}
+                onClick={() => props.onChange(id)}
                 class={cn(styles.tab, selected() && styles.selected)}
               >
-                {item.label}
+                {labelOf(id)}
               </button>
             )
           }}
         </For>
       </div>
-      <For each={props.items}>
-        {(item) => (
+      <For each={ids()}>
+        {(id) => (
           <div
             role="tabpanel"
-            id={panelId(item.id)}
-            aria-labelledby={tabId(item.id)}
+            id={panelId(id)}
+            aria-labelledby={tabId(id)}
             tabIndex={0}
-            hidden={item.id !== props.value}
+            hidden={id !== props.value}
             class={styles.panel}
           >
-            {item.content}
+            <Show when={mounted().has(id) || id === props.value}>
+              {untrack(() =>
+                props.items.find((item) => item.id === id)?.content(),
+              )}
+            </Show>
           </div>
         )}
       </For>

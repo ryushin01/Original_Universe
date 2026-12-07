@@ -37,7 +37,7 @@ export const Default: Story = {
         items={ITEMS.map((label) => ({
           id: label,
           label,
-          content: <p>{label} 설정</p>,
+          content: () => <p>{label} 설정</p>,
         }))}
       />
     )

@@ -1,6 +1,6 @@
 import { createEffect, createSignal, onCleanup, onMount } from 'solid-js'
 import { Logotype } from '@/shared/ui'
-import { cn } from '@/shared/lib'
+import { cn, prefersReducedMotion } from '@/shared/lib'
 import { sceneLoad } from '../viewport/sceneLoad'
 import { t } from '../i18n'
 import type { MessageKey } from '../i18n'
@@ -39,13 +39,12 @@ export function IntroLoader(props: {
 
   onMount(() => {
     void document.fonts.ready.then(() => setFonts(true))
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     // 보이는 진행률은 목표를 부드럽게 따라감 (줄어들지는 않음)
     let frame = 0
     const tick = () => {
       const goal = target()
       setShown((now) => {
-        if (reduced.matches) return Math.max(now, goal)
+        if (prefersReducedMotion()) return Math.max(now, goal)
         const next = now + (goal - now) * 0.08
         return goal - next < 0.004 ? Math.max(now, goal) : Math.max(now, next)
       })

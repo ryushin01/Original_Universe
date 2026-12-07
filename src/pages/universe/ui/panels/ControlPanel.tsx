@@ -21,15 +21,31 @@ export function ControlPanel() {
       onChange={setTab}
       columns={3}
       items={[
-        { id: 'impact', label: t('tabs.impact'), content: <ImpactPanel /> },
-        { id: 'storm', label: t('tabs.storm'), content: <StormPanel /> },
-        { id: 'blast', label: t('tabs.blast'), content: <BlastPanel /> },
-        { id: 'hole', label: t('tabs.hole'), content: <BlackHolePanel /> },
-        { id: 'meteor', label: t('tabs.meteor'), content: <MeteorPanel /> },
-        { id: 'sun', label: t('tabs.sun'), content: <SunPanel /> },
-        { id: 'build', label: t('tabs.build'), content: <BuildPanel /> },
-        { id: 'mythic', label: t('tabs.mythic'), content: <MythicPanel /> },
-        { id: 'war', label: t('tabs.war'), content: <WarPanel /> },
+        {
+          id: 'impact',
+          label: t('tabs.impact'),
+          content: () => <ImpactPanel />,
+        },
+        { id: 'storm', label: t('tabs.storm'), content: () => <StormPanel /> },
+        { id: 'blast', label: t('tabs.blast'), content: () => <BlastPanel /> },
+        {
+          id: 'hole',
+          label: t('tabs.hole'),
+          content: () => <BlackHolePanel />,
+        },
+        {
+          id: 'meteor',
+          label: t('tabs.meteor'),
+          content: () => <MeteorPanel />,
+        },
+        { id: 'sun', label: t('tabs.sun'), content: () => <SunPanel /> },
+        { id: 'build', label: t('tabs.build'), content: () => <BuildPanel /> },
+        {
+          id: 'mythic',
+          label: t('tabs.mythic'),
+          content: () => <MythicPanel />,
+        },
+        { id: 'war', label: t('tabs.war'), content: () => <WarPanel /> },
       ]}
     />
   )

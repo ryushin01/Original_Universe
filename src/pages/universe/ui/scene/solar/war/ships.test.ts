@@ -1,6 +1,6 @@
+import { keysOf } from '@/shared/lib'
 import { describe, expect, it } from 'vitest'
 import { FACTIONS, SHIP_CLASSES } from '../../../../model/war/catalog'
-import type { ShipClassId } from '../../../../model/war/catalog'
 import { MODEL_IDS } from '../beings/models'
 import { buildShip, lookOf } from './ships'
 import type { BuildId } from './ships'
@@ -32,7 +32,7 @@ describe('우주 대전 함선 모양', () => {
 
   it('세력·함급마다 있는 모델이나 지을 함선을 가리킨다', () => {
     for (const faction of FACTIONS)
-      for (const cls of Object.keys(SHIP_CLASSES) as ShipClassId[]) {
+      for (const cls of keysOf(SHIP_CLASSES)) {
         const look = lookOf(faction.id, cls)
         if ('model' in look)
           expect(MODEL_IDS, `${faction.id}/${cls}`).toContain(look.model)

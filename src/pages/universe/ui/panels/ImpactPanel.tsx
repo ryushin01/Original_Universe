@@ -7,7 +7,7 @@ import {
   SelectField,
   StatusMessage,
 } from '@/shared/ui'
-import { formatMoney, formatSig, formatSigned } from '@/shared/lib'
+import { formatMoney, formatSig, formatSigned, keysOf } from '@/shared/lib'
 import { BODIES } from '../../model/solar/bodies'
 import type { BodyId } from '../../model/solar/bodies'
 import {
@@ -133,8 +133,8 @@ function IncomingCard(props: { id: number }) {
       <SelectField
         label={t('impact.method')}
         value={method()}
-        onChange={(v) => setMethod(v as DeflectMethod)}
-        options={(Object.keys(DEFLECT_METHODS) as DeflectMethod[]).map((m) => ({
+        onChange={setMethod}
+        options={keysOf(DEFLECT_METHODS).map((m) => ({
           value: m,
           label: pick(DEFLECT_METHODS[m].name),
         }))}
@@ -232,7 +232,7 @@ export function ImpactPanel() {
       <SelectField
         label={t('impact.target')}
         value={target()}
-        onChange={(v) => setTarget(v as BodyId)}
+        onChange={setTarget}
         options={IMPACT_TARGETS.map((id) => ({
           value: id,
           label: bothNames(BODIES[id].name),
@@ -244,7 +244,7 @@ export function ImpactPanel() {
         value={kind()}
         onChange={setKind}
         columns={3}
-        choices={(Object.keys(IMPACTOR_KINDS) as ImpactorKind[]).map((k) => ({
+        choices={keysOf(IMPACTOR_KINDS).map((k) => ({
           value: k,
           label: pick(IMPACTOR_KINDS[k].name),
           hint:

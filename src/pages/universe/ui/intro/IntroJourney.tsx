@@ -8,7 +8,7 @@ import {
   onMount,
 } from 'solid-js'
 import { Button, Logotype } from '@/shared/ui'
-import { cn } from '@/shared/lib'
+import { cn, prefersReducedMotion } from '@/shared/lib'
 import { viewActions } from '../../model/view'
 import { t } from '../i18n'
 import { JOURNEY, stopElementId } from './journey'
@@ -33,6 +33,8 @@ function flyTo(stop: JourneyStop) {
  */
 export function IntroJourney(props: { onStart: () => void }) {
   let scroller!: HTMLDivElement
+  /** 구간 요소 → 구간 id (관찰자가 알려 준 요소가 어느 구간인지 찾음) */
+  const stopOf = new Map<Element, StopId>()
   const [enhanced, setEnhanced] = createSignal(false)
   const [seen, setSeen] = createSignal(new Set<StopId>(['earth']))
   const index = () => JOURNEY.findIndex((stop) => stop.id === activeStop())
@@ -43,15 +45,15 @@ export function IntroJourney(props: { onStart: () => void }) {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
-          const id = (entry.target as HTMLElement).dataset.stop as StopId
+          const id = stopOf.get(entry.target)
+          if (!id) continue
           journeyActions.setActiveStop(id)
           setSeen((before) => new Set(before).add(id))
         }
       },
       { root: scroller, threshold: 0.55 },
     )
-    for (const section of scroller.querySelectorAll('section'))
-      observer.observe(section)
+    for (const section of stopOf.keys()) observer.observe(section)
     onCleanup(() => observer.disconnect())
   })
 
@@ -67,10 +69,9 @@ export function IntroJourney(props: { onStart: () => void }) {
   const scrollToStop = (next: number) => {
     const stop = JOURNEY[next]
     if (!stop) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     document
       .getElementById(stopElementId(stop.id))
-      ?.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' })
+      ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
 
   return (
@@ -84,8 +85,8 @@ export function IntroJourney(props: { onStart: () => void }) {
           const headingId = `${stopElementId(stop.id)}-title`
           return (
             <section
+              ref={(el) => stopOf.set(el, stop.id)}
               id={stopElementId(stop.id)}
-              data-stop={stop.id}
               tabIndex={-1}
               aria-labelledby={headingId}
               class={cn(

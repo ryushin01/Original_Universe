@@ -1,3 +1,4 @@
+import { keysOf } from '@/shared/lib'
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import type { Elements } from './kepler'
@@ -742,7 +743,7 @@ export const BODIES: Record<BodyId, BodyInfo> = {
   },
 }
 
-export const BODY_IDS = Object.keys(BODIES) as BodyId[]
+export const BODY_IDS = keysOf(BODIES)
 
 /** 목적지 띠에 놓을 주요 천체 */
 export const MAIN_DESTINATIONS: BodyId[] = [

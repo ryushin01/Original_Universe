@@ -8,7 +8,12 @@ import {
   onMount,
 } from 'solid-js'
 import { Button, ToggleButton } from '@/shared/ui'
-import { cn } from '@/shared/lib'
+import {
+  REDUCED_MOTION_QUERY,
+  cn,
+  createMediaQuery,
+  whenIdle,
+} from '@/shared/lib'
 import { prefersSmallTextures } from '@/shared/config'
 import {
   cosmicAge,
@@ -38,7 +43,6 @@ import { sceneLoadActions } from './sceneLoad'
 import styles from './Viewport.module.css'
 
 const STEP = Math.PI / 12
-const MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 /** 소개 화면의 글이 왼쪽을 차지하는 넓은 화면 */
 const WIDE_QUERY = '(min-width: 960px)'
 /** 넓은 화면의 소개 화면에서 대상을 오른쪽으로 옮겨 보이는 비율 (화면 너비 기준) */
@@ -90,11 +94,8 @@ const BUTTONS: Array<{
 /** 첫 화면을 그리고 글꼴을 받은 뒤의 유휴 시간 (메인 스레드에서 그릴 때) */
 const afterPaint = () =>
   new Promise<void>((resolve) => {
-    const idle = () =>
-      'requestIdleCallback' in window
-        ? window.requestIdleCallback(() => resolve(), { timeout: 1500 })
-        : setTimeout(resolve, 200)
-    document.fonts.ready.then(() =>
+    const idle = () => whenIdle(resolve, 1500, 200)
+    void document.fonts.ready.then(() =>
       requestAnimationFrame(() => requestAnimationFrame(idle)),
     )
   })
@@ -106,26 +107,27 @@ export function Viewport(props: { hintId: string; controls: boolean }) {
   const [status, setStatus] = createSignal<'loading' | 'ready' | 'error'>(
     'loading',
   )
-  const [reduced, setReduced] = createSignal(false)
-  const [wide, setWide] = createSignal(false)
+  const reduced = createMediaQuery(REDUCED_MOTION_QUERY)
+  const wide = createMediaQuery(WIDE_QUERY)
   const [moreOpen, setMoreOpen] = createSignal(false)
   const frameShift = () => (intro() && wide() ? INTRO_SHIFT : 0)
   // 소개 화면의 불러오기 표시가 읽도록 알림
   createEffect(() => sceneLoadActions.update({ status: status() }))
   const optionsId = createUniqueId()
   const labels = new Map<string, HTMLElement>()
+  /** 이름표 목록이 바뀔 때마다 새로 만드는 id 배열 (매 프레임 다시 만들지 않으려고 기억해 둠) */
+  let labelIds: string[] = []
+  const trackLabel = (id: string, el: HTMLElement | null) => {
+    if (el) labels.set(id, el)
+    else labels.delete(id)
+    labelIds = [...labels.keys()]
+  }
 
   onMount(() => {
-    const query = window.matchMedia(MOTION_QUERY)
-    setReduced(query.matches)
-    const onMotion = () => setReduced(query.matches)
-    query.addEventListener('change', onMotion)
-    onCleanup(() => query.removeEventListener('change', onMotion))
-    const wideQuery = window.matchMedia(WIDE_QUERY)
-    setWide(wideQuery.matches)
-    const onWide = () => setWide(wideQuery.matches)
-    wideQuery.addEventListener('change', onWide)
-    onCleanup(() => wideQuery.removeEventListener('change', onWide))
+    // 이 컴포넌트가 문서·창에 붙인 리스너는 화면을 떠날 때 신호 하나로 모두 뗌
+    const controller = new AbortController()
+    const { signal } = controller
+    onCleanup(() => controller.abort())
 
     let disposed = false
     let frame = 0
@@ -290,10 +292,7 @@ export function Viewport(props: { hintId: string; controls: boolean }) {
       if (document.hidden) clearTimeout(watchdog)
       else if (client?.mode === 'worker' && status() === 'loading') watch()
     }
-    document.addEventListener('visibilitychange', onVisibility)
-    onCleanup(() =>
-      document.removeEventListener('visibilitychange', onVisibility),
-    )
+    document.addEventListener('visibilitychange', onVisibility, { signal })
 
     const observer = new ResizeObserver(() => client?.resize(measure()))
     observer.observe(container)
@@ -303,19 +302,14 @@ export function Viewport(props: { hintId: string; controls: boolean }) {
       if (event.key === 'Control' && client?.mode === 'worker')
         client.forward({ type: event.type, key: event.key })
     }
-    window.addEventListener('keydown', forwardControl, true)
-    window.addEventListener('keyup', forwardControl, true)
-    onCleanup(() => {
-      window.removeEventListener('keydown', forwardControl, true)
-      window.removeEventListener('keyup', forwardControl, true)
-    })
+    for (const type of ['keydown', 'keyup'] as const)
+      window.addEventListener(type, forwardControl, { capture: true, signal })
 
     // 화면 상태가 바뀐 프레임에만 엔진에 넘김 (시뮬레이션 상태는 사건 기록을 빼고)
     const push = () => {
       frame = requestAnimationFrame(push)
       if (!client) return
       const world = currentWorld()
-      const labelIds = [...labels.keys()]
       const parts = [
         world,
         scale(),
@@ -326,7 +320,7 @@ export function Viewport(props: { hintId: string; controls: boolean }) {
         frameShift(),
         cosmicAge(),
         reduced(),
-        labelIds.join('|'),
+        labelIds,
       ]
       if (parts.every((part, i) => part === lastSent[i])) return
       lastSent = parts
@@ -393,10 +387,10 @@ export function Viewport(props: { hintId: string; controls: boolean }) {
         <Show when={options().labels}>
           <For each={labelObjects()}>
             {(item) => {
-              onCleanup(() => labels.delete(item.id))
+              onCleanup(() => trackLabel(item.id, null))
               return (
                 <span
-                  ref={(el) => labels.set(item.id, el)}
+                  ref={(el) => trackLabel(item.id, el)}
                   class={cn(
                     styles.label,
                     selection()[scale()] === item.id && styles.selected,
