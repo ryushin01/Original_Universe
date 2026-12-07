@@ -55,7 +55,11 @@ import {
   step,
   withoutBodies,
 } from '../hazards/nbody'
-import { METEOR_SHOWERS, solarLongitude } from '../hazards/meteors'
+import {
+  METEOR_SHOWERS,
+  METEOR_STORM_FACTOR,
+  solarLongitude,
+} from '../hazards/meteors'
 import { PROJECT_BY_KIND } from '../projects/catalog'
 import {
   PRIMARY_BODIES,
@@ -1293,8 +1297,8 @@ function logMeteorPeaks(before: WorldState, after: WorldState): WorldState {
       s,
       compose((l) =>
         l === 'ko'
-          ? `${shower.name.ko} 극대입니다 (시간당 약 ${formatSig(storm ? shower.zhr * 200 : shower.zhr, l, 2)}개${storm ? ', 유성 폭풍' : ''}). 모천체: ${shower.parent.ko}`
-          : `${shower.name.en} peak (about ${formatSig(storm ? shower.zhr * 200 : shower.zhr, l, 2)} per hour${storm ? ', meteor storm' : ''}). Parent: ${shower.parent.en}`,
+          ? `${shower.name.ko} 극대입니다 (시간당 약 ${formatSig(storm ? shower.zhr * METEOR_STORM_FACTOR : shower.zhr, l, 2)}개${storm ? ', 유성 폭풍' : ''}). 모천체: ${shower.parent.ko}`
+          : `${shower.name.en} peak (about ${formatSig(storm ? shower.zhr * METEOR_STORM_FACTOR : shower.zhr, l, 2)} per hour${storm ? ', meteor storm' : ''}). Parent: ${shower.parent.en}`,
       ),
       storm ? 'warn' : 'info',
     )

@@ -21,7 +21,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three'
-import type { PerspectiveCamera } from 'three'
+import type { Object3D, PerspectiveCamera } from 'three'
 import { clamp, seededRandom } from '@/shared/lib'
 import { COSMIC_STRUCTURES } from '../../../model/cosmic/catalog'
 import type { CosmicStructure } from '../../../model/cosmic/catalog'
@@ -146,6 +146,8 @@ export function createCosmicScene(): ScaleScene {
 
   // 실제 구조 표지
   const markers = new Map<string, Group>()
+  // 카메라를 보게 돌릴 원·호 (표지 묶음 → 그 물체)
+  const billboards = new Map<Group, Object3D>()
   const pickables: Mesh[] = []
   const random = seededRandom(5)
   for (const s of COSMIC_STRUCTURES) {
@@ -199,7 +201,7 @@ export function createCosmicScene(): ScaleScene {
       )
       ring.scale.setScalar(size)
       group.add(ring)
-      group.userData.billboard = ring
+      billboards.set(group, ring)
       // 장성·거대 퀘이사군·고리: 시선에 수직인 호 위의 점들
     } else if (s.kind === 'wall' || s.kind === 'lqg' || s.kind === 'ring') {
       const count = s.kind === 'lqg' ? 80 : 420
@@ -249,7 +251,7 @@ export function createCosmicScene(): ScaleScene {
       )
       arc.frustumCulled = false
       group.add(arc)
-      group.userData.billboard = arc
+      billboards.set(group, arc)
       // 초은하단·은하군: 빛 번짐
     } else {
       const glow = makeGlow(
@@ -330,9 +332,8 @@ export function createCosmicScene(): ScaleScene {
       for (const group of markers.values()) {
         const glow = group.userData.glow as Mesh | undefined
         if (glow) faceCamera(glow, ctx.camera)
-        const board = group.userData.billboard as
-          { quaternion: Vector3 } | undefined
-        if (board) faceCamera(board as never, ctx.camera)
+        const board = billboards.get(group)
+        if (board) faceCamera(board, ctx.camera)
         for (const child of group.children)
           if (child instanceof Points)
             (child.material as ShaderMaterial).uniforms.uPixelRatio.value =

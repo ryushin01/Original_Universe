@@ -4,7 +4,7 @@
  * 상태에는 꼭 필요한 값(시각, 구조물, 사건)만 두고, 태양의 지금 밝기·행성 위치·기온·인구·에너지처럼
  * 계산으로 얻을 수 있는 값은 저장하지 않고 여기서 그때그때 구합니다. 저장한 값끼리 어긋날 일이 없어집니다.
  */
-import { clamp, jdToYear, length, scale, yearToJd } from '@/shared/lib'
+import { clamp, jdToYear, length, yearToJd } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 import { BODIES, BODY_IDS } from '../solar/bodies'
 import type { BodyId } from '../solar/bodies'
@@ -568,6 +568,3 @@ export function habitabilityScore(state: WorldState, id: BodyId): number {
 export const PRIMARY_BODIES = BODY_IDS.filter(
   (id) => id !== 'sun' && !BODIES[id].parent,
 )
-
-/** 원래 궤도 크기를 몇 배로 */
-export const scaled = (p: Vec3, f: number) => scale(p, f)
