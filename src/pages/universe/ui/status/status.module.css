@@ -336,3 +336,41 @@ details.block > summary {
   font-size: 0.875rem;
   color: var(--ice);
 }
+
+/* 저장본 비교: 고르기 칸 두 개를 한 줄에, 좁으면 아래로 */
+.compare {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.compareSelects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+
+  & th,
+  & td {
+    padding: 0.3rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  & thead th,
+  & tbody th {
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  & td {
+    text-align: right;
+  }
+}
