@@ -17,7 +17,7 @@ const targets = {
  * 나중에 받는 설명(전승·천체 설명)은 빼서 따로 받는 조각으로 둠
  */
 const LATER =
-  /\/ui\/scene\/|\/lib\/(shaders|galaxyModel|cosmicWeb)\.ts|\/ui\/panels\/(Storm|Blast|BlackHole|Meteor|Sun|Build|Mythic|War)Panel\.tsx|\/mythic\/lore\.ts|\/details\.ts/
+  /\/ui\/scene\/|\/lib\/(shaders|galaxyModel|cosmicWeb)\.ts|\/ui\/panels\/(Storm|Blast|BlackHole|Meteor|Sun|Build|Mythic|War)Panel\.tsx|\/ui\/panels\/DrakeCalculator\.tsx|\/galaxy\/drake\.ts|\/mythic\/lore\.ts|\/details\.ts/
 const isFirstScreenModule = (id: string) =>
   (/\/src\/(app|shared|pages)\//.test(id) ||
     /\/node_modules\/solid-js\//.test(id)) &&

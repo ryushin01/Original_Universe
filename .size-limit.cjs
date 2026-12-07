@@ -43,8 +43,9 @@ module.exports = [
     limit: '14 kB',
   },
   {
-    name: '나중에 받는 조각(처음 고르지 않는 패널 8개, 1.16.0)',
+    name: '나중에 받는 조각(처음 고르지 않는 패널 8개, 1.15.4)',
     path: 'dist/client/assets/*Panel-*.js',
-    limit: '14 kB',
+    // 1.15.4에 잰 값 13.7 kB로 14 kB를 두었고, 1.16.0에 드레이크 계산기(건설 패널)가 더해져 14.74 kB라 15 kB로 올림
+    limit: '15 kB',
   },
 ]
