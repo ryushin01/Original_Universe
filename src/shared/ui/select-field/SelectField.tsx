@@ -23,8 +23,8 @@ interface SelectFieldProps<T extends string> {
 export function SelectField<T extends string = string>(
   props: SelectFieldProps<T>,
 ) {
-  // eslint-disable-next-line solid/reactivity -- id는 처음 한 번만 정함
-  const id = props.id ?? createUniqueId()
+  const autoId = createUniqueId()
+  const id = () => props.id ?? autoId
   const groups = createMemo(
     () => [...new Set(props.options.map((o) => o.group ?? ''))],
     undefined,
@@ -55,19 +55,19 @@ export function SelectField<T extends string = string>(
   )
   return (
     <div class={styles.field}>
-      <label for={id} class="label-caps">
+      <label for={id()} class="label-caps">
         {props.label}
       </label>
       <div class={styles.control}>
         <select
-          id={id}
+          id={id()}
           value={props.value}
           onChange={(event) => {
             // 화면의 값(문자열)을 목록에서 찾아, 목록에 적힌 타입 그대로 넘김
             const picked = byValue().get(event.currentTarget.value)
             if (picked) props.onChange(picked.value)
           }}
-          aria-describedby={props.description ? `${id}-desc` : undefined}
+          aria-describedby={props.description ? `${id()}-desc` : undefined}
           class={styles.select}
         >
           <For each={groups()}>
@@ -99,7 +99,7 @@ export function SelectField<T extends string = string>(
         </svg>
       </div>
       <Show when={props.description}>
-        <p id={`${id}-desc`} class={styles.description}>
+        <p id={`${id()}-desc`} class={styles.description}>
           {props.description}
         </p>
       </Show>

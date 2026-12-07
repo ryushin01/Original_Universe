@@ -11,7 +11,7 @@
 - **공통화:** `shared/lib`에 `createMediaQuery`·`prefersReducedMotion`·`whenIdle`·`withViewTransition`(`browser.ts`), `keysOf`·`sameList`(`object.ts`)를 두고 뷰포트·소개 화면·글꼴 붙이기·지연 묶음이 따로 갖고 있던 코드를 바꿨습니다. 전승·천체 설명 묶음을 받는 코드는 `ui/lazyChunk.ts` 하나로 합쳤습니다
 - **최신 문법:** 리스너는 `AbortController`의 `signal` 하나로 떼고(뷰포트, 글꼴 붙이기, 미디어 쿼리), 오류 경계의 '다시 시도'는 View Transitions API로 겹쳐 바뀝니다(동작 줄이기와 지원하지 않는 브라우저에서는 바로). `SelectField`를 제네릭으로 바꾸고 `keysOf`를 써서 타입 단언(`as`) 24곳을 없앴습니다
 - **수정(소개):** 불러오기 화면이 사라지는 0.7초 사이에 '건너뛰기'를 누르면 남은 타이머가 뒤늦게 둘러보기 단계로 바꾸던 것을 정리했습니다
-- **정리:** `steiger.config.ts`에 남아 있던 다른 프로젝트(TanStack Router)의 제외 규칙을 지웠습니다
+- **정리:** `steiger.config.ts`에 남아 있던 다른 프로젝트(TanStack Router)의 제외 규칙을 지웠습니다. `SelectField`에 하나 남아 있던 `eslint-disable` 주석을 코드를 고쳐 없앴습니다
 - **크기:** 첫 화면 메인 스레드 JS 125.9 → 126.43 kB(예산 130), 나머지 묶음은 ±0.05 kB 안
 
 ## 1.14.5 - 2026-12-06
