@@ -71,7 +71,7 @@ const INFRARED = new Color('#ff7a52')
 const DYSON_GEOMETRY = new EdgesGeometry(new IcosahedronGeometry(1, 1))
 const dysonShell = () => {
   const shell = new LineSegments(DYSON_GEOMETRY, lineMaterial('#9ad5ff', 0.55))
-  // 함께 쓰는 모양이라 별 하나를 정리할 때 지우지 말라는 표시 (disposeObject가 봄)
+  // 함께 쓰는 모양이라는 표시 (우주 대전 층의 정리 함수와 같은 약속. 이 장면은 통째로만 정리하므로 지워져도 다시 쓸 때 GPU에 새로 올라감)
   shell.userData.sharedGeometry = true
   shell.visible = false
   return shell
