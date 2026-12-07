@@ -1,3 +1,6 @@
+/**
+ * 여러 장면이 함께 쓰는 3D 도우미입니다: 텍스처 불러오기, 좌표 변환, 빛 번짐·선택 표시·별 하늘 같은 공통 물체, 선 갱신, 자원 정리.
+ */
 import {
   AdditiveBlending,
   BackSide,
@@ -42,13 +45,14 @@ import {
   starPointsVertex,
 } from '../../lib/shaders'
 
-/* ── 텍스처 ───────────────────────────────────────────── */
-
+// ── 텍스처 ──
+// 불러온(또는 불러오는 중인) 텍스처. 같은 주소를 두 번 받지 않습니다
 const cache = new Map<string, Promise<Texture>>()
 
 /** 받기 시작한 텍스처와 끝난 텍스처 수 (소개 화면의 불러오기 표시에 씀) */
 let texturesStarted = 0
 let texturesSettled = 0
+// 진행을 듣는 함수 (엔진 하나)
 let progressListener: ((loaded: number, total: number) => void) | null = null
 
 /** 텍스처를 받기 시작하거나 끝낼 때마다 진행을 알림 (엔진 하나만 듣고, null이면 그만 들음) */
@@ -59,9 +63,10 @@ export function onTextureProgress(
   listener?.(texturesSettled, texturesStarted)
 }
 
-/** 진행에 넣는 텍스처를 다 받을 때를 기다리는 쪽 */
+/** 진행에 넣는 텍스처를 다 받을 때를 기다리는 쪽 (Promise를 끝내는 함수들) */
 const idleWaiters: Array<() => void> = []
 
+// 다 받았으면 기다리던 쪽을 모두 깨움. splice(0)은 배열을 비우면서 내용을 돌려줍니다
 function flushIdle() {
   if (texturesSettled < texturesStarted) return
   for (const resolve of idleWaiters.splice(0)) resolve()
@@ -89,20 +94,25 @@ export function loadTexture(
   srgb = true,
   track = true,
 ): Promise<Texture> {
+  // 캐시 열쇠 (같은 그림도 색 공간이 다르면 따로)
   const key = `${url}|${srgb}`
   let promise = cache.get(key)
   if (!promise) {
+    // ImageBitmap으로 받으면 이미지 압축 풀기를 브라우저가 다른 스레드에서 합니다. 위아래를 뒤집어 받음
     const loader = new ImageBitmapLoader()
     loader.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' })
     promise = loader.loadAsync(url).then((bitmap) => {
+      // 받은 그림으로 텍스처를 만듦. 색 그림은 sRGB, 자료(높이·알파 등)는 색 공간 없이
       const texture = new Texture(bitmap as ImageBitmap)
       texture.flipY = false
       texture.colorSpace = srgb ? SRGBColorSpace : NoColorSpace
+      // 비스듬히 볼 때 흐려지지 않게 하는 필터 (4배)
       texture.anisotropy = 4
       texture.needsUpdate = true
       return texture
     })
     cache.set(key, promise)
+    // 진행에 넣는 텍스처면 시작과 끝을 셈
     if (track) {
       texturesStarted += 1
       progressListener?.(texturesSettled, texturesStarted)
@@ -125,11 +135,14 @@ export function loadTexture(
 export const loadTextureLater = (url: string, srgb = true) =>
   texturesIdle().then(() => loadTexture(url, srgb, false))
 
-/* ── 좌표 ─────────────────────────────────────────────── */
-
+// ── 좌표 ──
+// [x, y, z] 배열 → three.js 벡터
 export const toVector = (v: Vec3) => new Vector3(v[0], v[1], v[2])
 
-/** 천체 고정 축(황도 좌표)으로 메시 방향: 메시의 +X=경도 0°, +Y=북극, −Z=동경 90° */
+/**
+ * 천체 고정 축(황도 좌표)으로 메시 방향: 메시의 +X=경도 0°, +Y=북극, −Z=동경 90°.
+ * 세 축으로 회전 행렬을 만들고 사원수(회전을 나타내는 숫자 네 개)로 바꿉니다
+ */
 export function axesQuaternion(
   axes: { x: Vec3; y: Vec3; z: Vec3 },
   out = new Quaternion(),
@@ -161,9 +174,10 @@ export function raDecToGalacticScene(
   )
 }
 
-/* ── 공통 물체 ────────────────────────────────────────── */
-
-/** 카메라를 향하는 빛 번짐 판 */
+/**
+ * ── 공통 물체 ──
+ * 카메라를 향하는 빛 번짐 판 (별·태양·섬광의 빛)
+ */
 export function makeGlow(
   color: string | Color,
   size: number,
@@ -179,12 +193,14 @@ export function makeGlow(
       uRays: { value: rays },
       uTime: { value: 0 },
     },
+    // 투명하게, 깊이는 쓰지 않고(뒤의 것을 가리지 않음), 색을 더하는 가산 혼합
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
   })
   const mesh = new Mesh(new PlaneGeometry(1, 1), material)
   mesh.scale.setScalar(size)
+  // 다른 물체보다 나중에 그려 그 위에 빛이 얹히게 함
   mesh.renderOrder = 5
   return mesh
 }
@@ -195,12 +211,14 @@ export function makeGlow(
  */
 export const blastKey = (b: { id: number; year: number; sourceId: string }) =>
   `${b.id}:${b.year}:${b.sourceId}`
+// 충돌의 열쇠 (같은 까닭)
 export const impactKey = (im: {
   id: number
   createdYear: number
   designation: string
 }) => `${im.id}:${im.createdYear}:${im.designation}`
 
+// 계산에 다시 쓰는 임시 사원수 (매 프레임 새로 만들지 않으려고 밖에 둠)
 const parentQuaternion = new Quaternion()
 
 /**
@@ -216,7 +234,7 @@ export function faceCamera(object: Object3D, camera: Camera) {
   } else object.quaternion.copy(camera.quaternion)
 }
 
-/** Space Advisor의 측지선 와이어프레임: 고른 천체를 감싸는 정이십면체 */
+/** Space Advisor의 측지선 와이어프레임: 고른 천체를 감싸는 정이십면체 (모서리 선과 꼭짓점 점) */
 export function makeSelectionShell() {
   const group = new Group()
   const geometry = new IcosahedronGeometry(1, 1)
@@ -254,6 +272,7 @@ export function makeSky(options: {
   frame: 'ecliptic' | 'galactic'
 }) {
   const group = new Group()
+  // 은하 북극 방향 (은하수 띠가 어디에 놓일지). 황도 기준 장면이면 좌표를 바꿔 구함
   const pole =
     options.frame === 'ecliptic'
       ? toVector(
@@ -262,6 +281,7 @@ export function makeSky(options: {
           ),
         ).normalize()
       : new Vector3(0, 1, 0)
+  // 하늘 구: 큰 구의 안쪽 면(BackSide)에 은하수 셰이더를 그림
   const sky = new Mesh(
     new SphereGeometry(options.radius, 48, 24),
     new ShaderMaterial({
@@ -276,14 +296,17 @@ export function makeSky(options: {
       depthWrite: false,
     }),
   )
+  // 가장 먼저 그려 모든 것의 뒤에 깔림
   sky.renderOrder = -10
   group.add(sky)
 
+  // 별: 시드 난수로 늘 같은 자리에
   const random = seededRandom(options.seed)
   const count = options.stars
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
   const sizes = new Float32Array(count)
+  // 별 색 (푸른 별부터 붉은 별까지)
   const palette = [
     new Color('#9bb0ff'),
     new Color('#cad7ff'),
@@ -295,8 +318,8 @@ export function makeSky(options: {
   const r = options.radius * 0.92
   for (let i = 0; i < count; i++) {
     let dir: Vector3
+    // 은하면 가까이 몰린 별 (은하수)
     if (options.milkyWay > 0 && random() < 0.45) {
-      // 은하면 가까이 몰린 별
       const lon = random() * Math.PI * 2
       const lat = gaussian(random) * 0.12
       const g: Vec3 = [
@@ -308,6 +331,7 @@ export function makeSky(options: {
         options.frame === 'ecliptic'
           ? galacticToEclipticScene(g)
           : toVector(galacticToScene(g))
+      // 나머지는 하늘 전체에 고르게
     } else {
       const z = random() * 2 - 1
       const t = random() * Math.PI * 2
@@ -316,11 +340,13 @@ export function makeSky(options: {
     }
     dir.normalize().multiplyScalar(r)
     positions.set([dir.x, dir.y, dir.z], i * 3)
+    // 색·밝기·크기: 대부분 어둡고 작으며 드물게 밝고 큰 별 (난수의 거듭제곱)
     const c = palette[Math.floor(random() ** 1.6 * palette.length)]
     const bright = 0.35 + random() ** 3 * 0.9
     colors.set([c.r * bright, c.g * bright, c.b * bright], i * 3)
     sizes[i] = 1.2 + random() ** 6 * 4.5
   }
+  // 점들의 위치·색·크기를 GPU에 올릴 속성으로 묶음
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(positions, 3))
   geometry.setAttribute('aColor', new BufferAttribute(colors, 3))
@@ -345,9 +371,8 @@ export function makeSky(options: {
   return { group, sky, stars }
 }
 
-/** 은하 좌표 단위 벡터 → 황도 좌표 장면 */
+/** 은하 좌표 단위 벡터 → 적도 좌표. 은하 → 적도는 회전 행렬의 전치(행과 열을 바꾼 것)입니다 */
 const GAL_TO_EQ = (() => {
-  // 은하 → 적도는 회전 행렬의 전치
   const e = [
     equatorialToGalactic([1, 0, 0]),
     equatorialToGalactic([0, 1, 0]),
@@ -360,6 +385,7 @@ const GAL_TO_EQ = (() => {
   ]
 })()
 
+// 은하 좌표 단위 벡터 → 황도 좌표 장면
 export function galacticToEclipticScene(g: Vec3): Vector3 {
   return toVector(eclipticToScene(equatorialToEcliptic(GAL_TO_EQ(g))))
 }
@@ -376,11 +402,13 @@ export function setLine(
     BufferAttribute | undefined
   if (current && current.count === points.length) {
     points.forEach((p, i) => current.setXYZ(i, p.x, p.y, p.z))
+    // 값이 바뀌었으니 GPU로 다시 올리라고 표시
     current.needsUpdate = true
-    // 화면 밖 판정(frustum culling)이 옛 위치로 하지 않도록
+    // 화면 밖 판정(frustum culling)이 옛 위치로 하지 않도록 경계를 다시 계산
     line.geometry.computeBoundingSphere()
     return
   }
+  // 점 수가 달라졌으면 버퍼를 새로 만듦 (옛 것은 dispose로 GPU 메모리를 풂)
   const positions = new Float32Array(points.length * 3)
   points.forEach((p, i) => positions.set([p.x, p.y, p.z], i * 3))
   line.geometry.dispose()
@@ -388,7 +416,10 @@ export function setLine(
   line.geometry.setAttribute('position', new BufferAttribute(positions, 3))
 }
 
-/** 원형 점 텍스처 없이 부드러운 원으로 그리는 점 재질 */
+/**
+ * 물체와 그 아래 모든 것의 지오메트리·재질을 정리합니다.
+ * three.js의 GPU 자원은 자바스크립트 객체를 버려도 저절로 풀리지 않아 dispose를 직접 불러야 합니다
+ */
 export function disposeObject(object: {
   traverse: (cb: (o: unknown) => void) => void
 }) {
