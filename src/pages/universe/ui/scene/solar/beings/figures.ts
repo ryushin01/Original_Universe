@@ -1,15 +1,18 @@
 /**
- * 우주적 존재의 모습: 별자리처럼 선(획)과 별(마디)로 그립니다.
+ * 우주적 존재의 별자리 모습입니다: 선(획)과 별(마디)로 그립니다.
+ * 3D 몸을 받는 동안이나 받지 못했을 때 존재 층(BeingLayer)이 이 그림을 씁니다.
  * 좌표는 존재의 반지름을 1로 한 값이고, 'screen' 그림은 카메라를 향한 판에,
  * 'world' 그림(고리·바퀴·구체 무리 등)은 공간에 그대로 놓습니다.
- * t는 실제로 흐른 초 (동작 줄이기면 0으로 고정).
+ * t는 실제로 흐른 초 (동작 줄이기면 0으로 고정). 같은 t면 늘 같은 그림이 나오는 순수 함수들입니다.
  */
 import type { BeingForm, FormOptions } from '../../../../model/mythic/catalog'
 
 /** 획 하나: [x, y, z, x, y, z, ...] */
 export type Stroke = number[]
 
+// 그림 하나
 export interface Drawing {
+  // 획들과 그림을 놓는 공간
   strokes: Stroke[]
   space: 'screen' | 'world'
   /** 획과 따로 빛나는 별 [x, y, z, 크기] */
@@ -20,14 +23,14 @@ export interface Drawing {
   core?: number
 }
 
+// 한 바퀴 (2π)
 const TAU = Math.PI * 2
 
-/* ── 획 도우미 ────────────────────────────────────── */
-
+// 점 몇 개를 잇는 꺾은선 (z는 0)
 const line = (...pts: Array<[number, number]>): Stroke =>
   pts.flatMap(([x, y]) => [x, y, 0])
 
-/** 2차 베지어 */
+/** 2차 베지어: 시작 a, 조절점 c, 끝 b 사이의 곡선을 n칸으로 */
 function quad(
   a: [number, number],
   c: [number, number],
@@ -47,6 +50,7 @@ function quad(
   return out
 }
 
+// 타원 호: 가운데 (cx, cy), 반지름 (rx, ry), 각도 a0→a1
 function arc(
   cx: number,
   cy: number,
@@ -64,12 +68,14 @@ function arc(
   return out
 }
 
+// 원
 const circle = (cx: number, cy: number, r: number, n = 16) =>
   arc(cx, cy, r, r, 0, TAU, n)
 
-/** x를 뒤집은 획 (좌우 대칭) */
+/** x를 뒤집은 획 (좌우 대칭). 세 값마다 첫째(x)만 부호를 바꿈 */
 const mirror = (s: Stroke): Stroke => s.map((v, i) => (i % 3 === 0 ? -v : v))
 
+// 획을 옮기고 키움
 function shift(s: Stroke, dx: number, dy: number, scale = 1): Stroke {
   return s.map((v, i) =>
     i % 3 === 0 ? v * scale + dx : i % 3 === 1 ? v * scale + dy : v,
@@ -90,7 +96,7 @@ function rotate(s: Stroke, px: number, py: number, a: number): Stroke {
   return out
 }
 
-/** 굽이치는 등뼈: from→to 사이를 n점으로, 진폭·파수·위상 */
+/** 굽이치는 등뼈: from→to 사이를 n점으로, 진폭·파수·위상 (진행 방향에 수직으로 흔듦) */
 function spine(
   from: [number, number],
   to: [number, number],
@@ -114,7 +120,7 @@ function spine(
   return out
 }
 
-/** 획을 법선 방향으로 띄운 획 (몸통 두께) */
+/** 획을 법선 방향으로 띄운 획 (몸통 두께). taper면 양 끝을 가늘게 */
 function offset(s: Stroke, d: number, taper = true): Stroke {
   const out: Stroke = []
   const n = s.length / 3
@@ -140,9 +146,8 @@ const pointOf = (s: Stroke, i: number): [number, number] => {
   return [s[k], s[k + 1]]
 }
 
+// 획의 마지막 점
 const endOf = (s: Stroke) => pointOf(s, s.length / 3 - 1)
-
-/* ── 날개 ─────────────────────────────────────────── */
 
 /** 펼친 날개 (오른쪽): 어깨에서 끝까지 앞날개, 뒷날개, 깃 */
 function wing(
@@ -176,10 +181,11 @@ function wing(
   return out
 }
 
+// 획들과 그 좌우 대칭
 const both = (strokes: Stroke[]) => [...strokes, ...strokes.map(mirror)]
 
-/* ── 꼴별 그림 ────────────────────────────────────── */
-
+// ── 꼴마다의 그림 ──
+// 새 (봉황·주작·피닉스 등): 몸, 머리, 날갯짓하는 두 날개, 꼬리
 function bird(o: FormOptions, t: number): Drawing {
   const flap = Math.sin(t * TAU * 0.35) * 0.28
   const strokes: Stroke[] = [
@@ -296,6 +302,7 @@ function serpentine(o: FormOptions, t: number, dragon: boolean): Drawing {
   return { strokes, space: 'screen', stars: [hx, hy + 0.04, 0, 1.4] }
 }
 
+// 머리 여럿인 뱀
 function hydra(o: FormOptions, t: number): Drawing {
   const heads = o.heads ?? 7
   const strokes: Stroke[] = [
@@ -324,6 +331,7 @@ function hydra(o: FormOptions, t: number): Drawing {
   return { strokes, space: 'screen', stars }
 }
 
+// 네발짐승: 등과 배, 걷는 다리 넷, 목과 머리, 귀, 꼬리 (키메라는 뱀 꼬리와 염소 머리)
 function beast(o: FormOptions, t: number): Drawing {
   const gait = t * 3.2
   const heavy = o.heavy ? 1.3 : 1
@@ -449,6 +457,7 @@ function beast(o: FormOptions, t: number): Drawing {
   return { strokes, space: 'screen', stars: [hx + 0.03, hy - 0.02, 0, 1.2] }
 }
 
+// 거북 (현무): 등딱지, 머리, 지느러미발, 등딱지를 휘감은 뱀
 function turtle(t: number): Drawing {
   const paddle = Math.sin(t * 1.5) * 0.12
   const strokes: Stroke[] = [
@@ -516,6 +525,7 @@ function ring(t: number): Drawing {
   return { strokes, space: 'world', stars: [head[0], 0, head[2], 1.6] }
 }
 
+// 거인이 손에 든 무기
 function weapon(
   kind: FormOptions['weapon'],
   hand: [number, number],
@@ -575,6 +585,7 @@ function weapon(
   }
 }
 
+// 거인·신 (사람 모양): 머리, 몸통, 팔, 다리, 무기, 날개·뿔·후광
 function giant(o: FormOptions, t: number): Drawing {
   const breathe = Math.sin(t * 0.8) * 0.02
   const strokes: Stroke[] = []
@@ -679,6 +690,7 @@ function giant(o: FormOptions, t: number): Drawing {
   return { strokes, space: 'screen', stars }
 }
 
+// 문어 (크툴루): 머리와 물결치는 촉수
 function octopus(o: FormOptions, t: number): Drawing {
   const strokes: Stroke[] = [
     arc(0, 0.35, 0.42, 0.48, 0, Math.PI, 16),
@@ -707,6 +719,7 @@ function octopus(o: FormOptions, t: number): Drawing {
   }
 }
 
+// 물고기·고래: 몸, 꼬리, 지느러미, 숨구멍 물보라
 function fish(o: FormOptions, t: number): Drawing {
   const sway = Math.sin(t * 1.6) * 0.12
   const len = o.whale ? 1 : 0.85
@@ -740,6 +753,7 @@ function fish(o: FormOptions, t: number): Drawing {
   return { strokes, space: 'screen', stars }
 }
 
+// 해파리: 갓과 늘어진 촉수
 function jelly(t: number): Drawing {
   const pulse = 1 + Math.sin(t * 1.4) * 0.06
   const strokes: Stroke[] = [arc(0, 0, 0.6 * pulse, 0.5, 0, Math.PI, 18)]
@@ -758,6 +772,7 @@ function jelly(t: number): Drawing {
   return { strokes, space: 'screen', stars: [0, 0.2, 0, 1.4] }
 }
 
+// 벌레 (별을 갉는 것): 마디진 몸
 function worm(t: number): Drawing {
   const body = spine([-1.1, -0.4], [0.6, 0.25], 26, 0.25, 1.1, t * 1.2)
   const strokes: Stroke[] = [
@@ -789,6 +804,7 @@ function worm(t: number): Drawing {
   }
 }
 
+// 형체 없는 것: 일렁이는 덩어리 윤곽, 아래로 늘어진 발, 날개 두 쌍
 function formless(t: number): Drawing {
   const blob: Stroke = []
   for (let i = 0; i <= 32; i++) {
@@ -809,6 +825,7 @@ function formless(t: number): Drawing {
   return { strokes, space: 'screen', stars: [] }
 }
 
+// 공허: 검은 핵, 일렁이는 고리 넷, 바깥으로 소용돌이치는 줄기 아홉
 function voidForm(t: number): Drawing {
   const strokes: Stroke[] = []
   for (let k = 0; k < 4; k++) {
@@ -834,6 +851,7 @@ function voidForm(t: number): Drawing {
   return { strokes, space: 'screen', stars: [], core: 0.42 }
 }
 
+// 빛 구체 무리 (공간에 놓임): 구면에 고르게 놓은 별 15개(황금각 2.399 라디안씩 돌림)를 넷 건너 하나씩 이음
 function globes(t: number): Drawing {
   const stars: number[] = []
   const strokes: Stroke[] = []
@@ -854,6 +872,7 @@ function globes(t: number): Drawing {
   return { strokes, space: 'world', stars }
 }
 
+// 무리를 낳는 것: 가운데 입자 구름과 사방으로 꿈틀대며 뻗는 줄기 아홉
 function brood(t: number): Drawing {
   const strokes: Stroke[] = []
   for (let k = 0; k < 9; k++) {
@@ -877,6 +896,7 @@ function brood(t: number): Drawing {
   }
 }
 
+// 거대한 눈
 function eye(t: number): Drawing {
   const look = Math.sin(t * 0.35) * 0.12
   const strokes: Stroke[] = [
@@ -896,6 +916,7 @@ function eye(t: number): Drawing {
   return { strokes, space: 'screen', stars: [look, 0, 0, 2], core: 0.16 }
 }
 
+// 바퀴 속의 바퀴 (공간에 놓임)
 function wheels(t: number): Drawing {
   const strokes: Stroke[] = []
   const stars: number[] = []
@@ -927,6 +948,7 @@ function wheels(t: number): Drawing {
   return { strokes, space: 'world', stars }
 }
 
+// 천사: 빛 핵과 날개 여러 쌍
 function angel(o: FormOptions, t: number): Drawing {
   const wings = o.wings ?? 6
   const strokes: Stroke[] = [
@@ -954,6 +976,7 @@ function angel(o: FormOptions, t: number): Drawing {
   return { strokes, space: 'screen', stars: [0, 0.18, 0, 2.2] }
 }
 
+// 거대 로봇: 머리, 가슴, 어깨, 팔, 허리와 다리, 등 날개판
 function mecha(o: FormOptions, t: number): Drawing {
   const h = o.heavy ? 1.25 : 1
   const sway = Math.sin(t * 0.6) * 0.03
@@ -1009,6 +1032,7 @@ function mecha(o: FormOptions, t: number): Drawing {
   return { strokes, space: 'screen', stars: [0, 0.32, 0, 2.6, 0, 0.7, 0, 1.2] }
 }
 
+// 항성 수확기 (공간에 놓임): 물결치는 고리와 가운데로 모이는 채굴 빔 여덟
 function harvester(t: number): Drawing {
   const strokes: Stroke[] = []
   const stars: number[] = []
@@ -1029,6 +1053,7 @@ function harvester(t: number): Drawing {
   return { strokes, space: 'world', stars }
 }
 
+// 떼: 획 없이 맴도는 입자 무리
 function swarm(): Drawing {
   return {
     strokes: [],
@@ -1038,6 +1063,7 @@ function swarm(): Drawing {
   }
 }
 
+// 색채: 획 없이 일렁이는 빛 입자
 function colour(): Drawing {
   return {
     strokes: [],
@@ -1091,6 +1117,7 @@ export function drawBeing(form: BeingForm, o: FormOptions, t: number): Drawing {
       return globes(t)
     case 'brood':
       return brood(t)
+    // 3.2초마다 다음 얼굴로
     case 'masks':
       return MASKS[Math.floor(t / 3.2) % MASKS.length](t)
     case 'eye':
