@@ -1,4 +1,22 @@
-/** 3D 심플렉스 잡음 (Ashima Arts, MIT) */
+/**
+ * GLSL 셰이더 모음입니다. 셰이더는 GPU에서 도는 작은 프로그램으로, 문자열로 적어 three.js(ShaderMaterial)에 넘깁니다.
+ *
+ * 알아 둘 기초
+ * - 정점 셰이더(…Vertex): 꼭짓점마다 한 번 돌며 "화면의 어디에 찍힐지"(gl_Position)를 정합니다.
+ * - 프래그먼트 셰이더(…Fragment): 화면의 픽셀마다 한 번 돌며 "무슨 색일지"(gl_FragColor)를 정합니다.
+ * - uniform: JS가 넘겨 주는 값(시간, 색, 텍스처). 그리는 동안 모든 픽셀에 같습니다.
+ * - attribute: 꼭짓점마다 다른 값(위치, 색, 크기).
+ * - varying: 정점 셰이더가 프래그먼트 셰이더로 넘기는 값. 꼭짓점 사이는 GPU가 보간해 줍니다.
+ * - sampler2D: 텍스처. texture2D(텍스처, uv)로 그 자리의 색을 읽습니다.
+ *
+ * 주의: 템플릿 문자열 안의 글자는 "화면 글자"로 세어져 글꼴 파일에 들어가고(pnpm fonts), 빌드 결과에도 그대로 실립니다.
+ * 그래서 설명은 문자열 밖의 이 주석에 쓰고, 문자열 안에는 새 한글 주석을 넣지 않습니다.
+ * 문자열 앞의 glsl 꼬리표 주석은 편집기가 그 문자열을 GLSL로 색칠하게 하는 표시입니다.
+ */
+/**
+ * 3D 심플렉스 잡음 (Ashima Arts, MIT). 좌표를 넣으면 −1~1의 부드럽게 변하는 무작위 값을 돌려주는 함수입니다.
+ * 구름·쌀알 무늬·일렁임처럼 "자연스럽게 불규칙한" 무늬를 만들 때 다른 셰이더들이 앞에 이어 붙여 씁니다
+ */
 export const NOISE = /* glsl */ `
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -57,7 +75,10 @@ float fbm(vec3 p) {
 }
 `
 
-/** 행성·위성 표면 (텍스처 또는 잡음으로 그린 표면, 밤 불빛, 크레이터, 오로라, 기후 변화) */
+/**
+ * 행성·위성 표면 (텍스처 또는 잡음으로 그린 표면, 밤 불빛, 크레이터, 오로라, 기후 변화).
+ * 정점 셰이더는 프래그먼트 셰이더가 쓸 uv·법선·위치를 넘겨 줍니다
+ */
 export const planetVertex = /* glsl */ `
 varying vec3 vWorldPos;
 varying vec3 vNormalW;
@@ -73,8 +94,12 @@ void main() {
 }
 `
 
+// 한 천체에 그릴 수 있는 흔적(크레이터·대기 흔적·기지 불빛)의 최대 수. GLSL 배열은 길이가 고정이라 상수로 둡니다
 export const MAX_MARKS = 8
 
+// 행성 표면의 색을 정하는 프래그먼트 셰이더 하나가 다음을 모두 처리합니다:
+// 텍스처(없으면 3D 잡음 표면), 태양 쪽 조명, 바다가 마른 모습, 얼어붙음, 테라포밍, 충돌 흔적, 기지 불빛,
+// 지구 밤 불빛, 뜨거운 표면의 용암 빛, 오로라. 천체마다 셰이더를 따로 두지 않고 uniform 값으로 켜고 끕니다
 export const planetFragment = /* glsl */ `
 ${NOISE}
 uniform sampler2D uMap;
@@ -185,7 +210,7 @@ void main() {
 }
 `
 
-/** 대기 가장자리 빛 (뒷면 구) */
+/** 대기 가장자리 빛 (뒷면 구). 행성보다 조금 큰 구의 "안쪽 면"을 그려, 가장자리에서만 빛나는 얇은 대기를 만듭니다 */
 export const atmosphereVertex = /* glsl */ `
 varying vec3 vNormalW;
 varying vec3 vWorldPos;
@@ -197,6 +222,7 @@ void main() {
 }
 `
 
+// 시선이 스치는 가장자리일수록, 그리고 태양 쪽일수록 밝게
 export const atmosphereFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform float uStrength;
@@ -215,7 +241,7 @@ void main() {
 }
 `
 
-/** 구름층 (알파 텍스처) */
+/** 구름층 (알파 텍스처). 구름 양은 텍스처의 알파 채널에 들어 있습니다 (색 채널은 압축으로 깨져 있음) */
 export const cloudFragment = /* glsl */ `
 uniform sampler2D uMap;
 uniform vec3 uSunPos;
@@ -254,7 +280,7 @@ const SUN_MAP_MEAN = 0.6
 /**
  * 표면 지도(쌀알 무늬·밝은 활동 영역)는 밝기만 써서 온도에 따른 색은 그대로 두고,
  * 잔 잡음으로 일렁이게 함. 거성이 되면 지도 대신 큰 대류 세포만 남음.
- * (셰이더 문자열 안의 글자는 화면 글꼴 하위 집합에 들어가므로 설명은 여기에 씀)
+ * 주연 감광은 가장자리로 갈수록 어두워 보이는 현상이고, 흑점은 드물게(강한 잡음 꼭대기만) 나옵니다.
  */
 export const sunFragment = /* glsl */ `
 ${NOISE}
@@ -316,7 +342,7 @@ void main() {
 }
 `
 
-/** 빛 번짐 (가산 혼합 스프라이트) */
+/** 빛 번짐 (가산 혼합 스프라이트). 가산 혼합은 색을 더해 겹칠수록 밝아지는 방식이라 빛을 그릴 때 씁니다 */
 export const glowVertex = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -325,6 +351,7 @@ void main() {
 }
 `
 
+// 가운데가 밝고 바깥으로 부드럽게 사라지는 둥근 빛
 export const glowFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform float uIntensity;
@@ -343,7 +370,7 @@ void main() {
 }
 `
 
-/** 하늘 배경: 은하수 띠와 성운 (방향 벡터로 계산) */
+/** 하늘 배경: 은하수 띠와 성운 (방향 벡터로 계산). 아주 큰 구의 안쪽에 그려 어느 쪽을 봐도 배경이 됩니다 */
 export const skyVertex = /* glsl */ `
 varying vec3 vDir;
 void main() {
@@ -352,6 +379,7 @@ void main() {
 }
 `
 
+// 은하면 가까이는 밝은 띠로, 그 가운데에는 먼지 띠를 어둡게
 export const skyFragment = /* glsl */ `
 ${NOISE}
 uniform vec3 uGalacticPole;
@@ -375,7 +403,7 @@ void main() {
 }
 `
 
-/** 별 점 (크기·색은 속성, 화면 픽셀 고정) */
+/** 별 점 (크기·색은 속성, 화면 픽셀 고정). 멀어도 크기가 줄지 않는 점으로 별을 찍습니다 */
 export const starPointsVertex = /* glsl */ `
 attribute float aSize;
 attribute vec3 aColor;
@@ -390,6 +418,7 @@ void main() {
 }
 `
 
+// 점을 네모가 아니라 가장자리가 부드러운 원으로
 export const starPointsFragment = /* glsl */ `
 uniform float uOpacity;
 varying vec3 vColor;
@@ -417,7 +446,10 @@ void main() {
 }
 `
 
-/** 소행성대·카이퍼 벨트: 정점마다 궤도 요소를 받아 셰이더에서 케플러 방정식을 풂 */
+/**
+ * 소행성대·카이퍼 벨트: 정점마다 궤도 요소를 받아 셰이더에서 케플러 방정식을 풂.
+ * 수천 개 소천체의 위치를 JS에서 매 프레임 계산해 올리는 대신, 시간만 uniform으로 넘기고 GPU가 각자 계산합니다
+ */
 export const beltVertex = /* glsl */ `
 attribute vec4 aOrbit;   // a, e, i, Ω (rad)
 attribute vec2 aPhase;   // ω (rad), M0 (rad)
@@ -454,6 +486,7 @@ void main() {
 }
 `
 
+// 소천체 하나를 작은 둥근 점으로
 export const beltFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform float uOpacity;
@@ -479,6 +512,7 @@ void main() {
 }
 `
 
+// 얇은 껍질은 시선이 스치는 가장자리가 밝고(주연 증광) 정면은 비칩니다
 export const shellFragment = /* glsl */ `
 ${NOISE}
 uniform vec3 uColor;
@@ -499,7 +533,8 @@ void main() {
 
 /**
  * 블랙홀: 화면에 붙인 사각형에서 빛이 휘는 정도를 근사해
- * 배경 별빛을 비틀고, 그림자와 광자 고리, 강착 원반 빛을 그림
+ * 배경 별빛을 비틀고, 그림자와 광자 고리, 강착 원반 빛을 그림.
+ * 아인슈타인 고리처럼 휘어 모인 배경 빛과, 기울어진 강착 원반에서 다가오는 쪽이 더 밝은 도플러 증폭을 흉내 냅니다
  */
 export const blackHoleFragment = /* glsl */ `
 ${NOISE}
