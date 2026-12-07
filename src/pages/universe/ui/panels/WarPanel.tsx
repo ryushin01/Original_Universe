@@ -199,8 +199,7 @@ export function WarPanel() {
   // 그 전장에서 겨눌 수 있는 천체
   const targets = () => superweaponTargets(world(), site())
   /** 전장을 바꾸면 그 전장에 없는 표적은 비움 */
-  const chosenTarget = () =>
-    targets().includes(target() as never) ? target() : ''
+  const chosenTarget = () => targets().find((id) => id === target()) ?? ''
 
   /** 세력을 고르면 그 세력의 수호 존재와 대표 병기로 (상대 편에 같은 존재가 있으면 거기서 뺌) */
   const useDefaults = (side: 'a' | 'b', faction: Faction) => {

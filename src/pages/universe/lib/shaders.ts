@@ -97,9 +97,13 @@ void main() {
 // 한 천체에 그릴 수 있는 흔적(크레이터·대기 흔적·기지 불빛)의 최대 수. GLSL 배열은 길이가 고정이라 상수로 둡니다
 export const MAX_MARKS = 8
 
-// 행성 표면의 색을 정하는 프래그먼트 셰이더 하나가 다음을 모두 처리합니다:
-// 텍스처(없으면 3D 잡음 표면), 태양 쪽 조명, 바다가 마른 모습, 얼어붙음, 테라포밍, 충돌 흔적, 기지 불빛,
-// 지구 밤 불빛, 뜨거운 표면의 용암 빛, 오로라. 천체마다 셰이더를 따로 두지 않고 uniform 값으로 켜고 끕니다
+// 행성 표면의 색을 정하는 프래그먼트 셰이더 하나가 다음을 이 순서로 처리합니다:
+// 텍스처(없으면 3D 잡음 표면) → 태양 쪽 조명 → 바다가 마르면 파란 곳이 소금 사막으로(uDry) →
+// 높은 위도부터 하얗게 얼어붙음(uIce) → 테라포밍: 어두운 저지대에 물, 나머지에 초록(uTerraform) →
+// 흔적 배열(uMarks): 크레이터는 어두운 바닥과 밝은 테두리, 가스 행성은 대기 흔적, 기지 불빛은 밤에만 →
+// 지구 밤 불빛 → 뜨거운 표면의 용암 빛(uHeat) → 위도 약 67° 띠의 오로라(uAurora).
+// 천체마다 셰이더를 따로 두지 않고 uniform 값으로 켜고 끕니다.
+// (설명을 GLSL 문자열 밖에 두는 까닭: 문자열 안 한글은 묶음 크기와 화면 글꼴 글자 수에 들어갑니다)
 export const planetFragment = /* glsl */ `
 ${NOISE}
 uniform sampler2D uMap;
@@ -148,18 +152,14 @@ void main() {
   float day = smoothstep(-0.08, 0.22, ndl);
   vec3 albedo = surface();
 
-  // 바다가 마르면 파란 곳이 소금 사막으로
   float ocean = smoothstep(0.02, 0.12, albedo.b - max(albedo.r, albedo.g));
   albedo = mix(albedo, vec3(0.62, 0.55, 0.46) * (0.7 + 0.3 * albedo.b), ocean * uDry);
-  // 얼어붙음: 높은 위도부터 하얗게
   float lat = abs(vLocal.y);
   albedo = mix(albedo, vec3(0.92, 0.95, 1.0), clamp(uIce * (0.6 + lat), 0.0, 1.0));
-  // 테라포밍: 어두운 저지대에 물, 나머지에 초록
   float low = 1.0 - smoothstep(0.18, 0.42, dot(albedo, vec3(0.33)));
   vec3 terra = mix(albedo * vec3(0.55, 0.85, 0.5), vec3(0.08, 0.22, 0.45), low);
   albedo = mix(albedo, terra, uTerraform);
 
-  // 충돌 흔적
   vec3 emission = vec3(0.0);
   for (int i = 0; i < ${MAX_MARKS}; i++) {
     vec4 mark = uMarks[i];
@@ -168,18 +168,15 @@ void main() {
     float d = acos(clamp(dot(vLocal, normalize(mark.xyz)), -1.0, 1.0));
     float r = mark.w;
     if (info.x < 1.5) {
-      // 크레이터: 어두운 바닥과 밝은 테두리
       float floorMask = (1.0 - smoothstep(r * 0.6, r, d));
       float rim = (1.0 - smoothstep(r, r * 1.35, d)) * (1.0 - floorMask);
       albedo = mix(albedo, albedo * 0.45, floorMask * info.y);
       albedo = mix(albedo, albedo * 1.35 + 0.05, rim * info.y);
       emission += vec3(1.0, 0.45, 0.12) * floorMask * info.z;
     } else if (info.x < 2.5) {
-      // 가스 행성 대기 흔적
       float spot = (1.0 - smoothstep(r * 0.3, r, d));
       albedo = mix(albedo, vec3(0.12, 0.08, 0.06), spot * info.y);
     } else {
-      // 기지 불빛 (밤에만)
       float glow = (1.0 - smoothstep(0.0, r, d));
       float twinkle = 0.6 + 0.4 * snoise(vLocal * 140.0);
       emission += vec3(1.0, 0.78, 0.45) * glow * twinkle * info.y * (1.0 - day) * 1.6;
@@ -188,17 +185,14 @@ void main() {
 
   float light = uLight * max(ndl, 0.0);
   vec3 color = albedo * (uSunColor * light + 0.035);
-  // 지구 밤 불빛
   if (uHasNight > 0.5) {
     vec3 lights = texture2D(uNight, vUv).rgb;
     color += lights * vec3(1.0, 0.82, 0.55) * (1.0 - day) * uCityLights * (1.0 - uDry) * (1.0 - uIce);
   }
-  // 뜨거운 표면: 용암 빛
   if (uHeat > 0.0) {
     float lava = smoothstep(0.1, 0.7, fbm(vLocal * 6.0 + uTime * 0.02) * 0.5 + 0.5);
     emission += mix(vec3(0.6, 0.08, 0.02), vec3(1.0, 0.55, 0.15), lava) * uHeat * (0.55 + 0.45 * lava);
   }
-  // 오로라: 위도 약 67° 띠
   if (uAurora > 0.0) {
     float band = exp(-pow((lat - 0.92) / 0.035, 2.0));
     float ripple = 0.55 + 0.45 * snoise(vec3(vLocal.xz * 9.0, uTime * 0.6));
@@ -252,7 +246,6 @@ varying vec3 vNormalW;
 varying vec3 vLocal;
 varying vec2 vUv;
 void main() {
-  // 구름 양은 알파 채널에 들어 있음 (색 채널은 압축으로 깨져 있음)
   float c = texture2D(uMap, vec2(fract(vUv.x + uOffset), vUv.y)).a;
   float a = smoothstep(0.12, 0.85, c);
   vec3 L = normalize(uSunPos - vWorldPos);
@@ -302,7 +295,6 @@ void main() {
     float detail = 1.0 + (lum - 1.0) * 0.45 + max(lum - 1.25, 0.0) * 0.35;
     cells = mix(detail * shimmer, cells, uGiant);
   }
-  // 흑점은 드물게 (강한 잡음 꼭대기만)
   float spots = smoothstep(0.8, 0.9, snoise(vLocal * 2.2 + uTime * 0.004)) * (1.0 - uGiant);
   float limb = pow(max(vNormalV.z, 0.0), 0.42);
   vec3 c = uColor * cells * (0.5 + 0.55 * limb) * (1.0 - spots * 0.65);
@@ -397,7 +389,6 @@ void main() {
   vec3 teal = vec3(0.02, 0.09, 0.12);
   vec3 c = deep + violet * smoothstep(0.45, 0.85, clouds) * 0.55 + teal * smoothstep(0.55, 0.9, fbm(d * 1.6 + 3.0) * 0.5 + 0.5) * 0.45;
   c += vec3(0.16, 0.15, 0.2) * band * (0.4 + 0.6 * fine) * smoothstep(0.25, 0.75, clouds + 0.2);
-  // 은하수 가운데 먼지 띠
   c *= 1.0 - band * 0.45 * smoothstep(0.55, 0.8, fbm(d * 5.0 + 7.0) * 0.5 + 0.5);
   gl_FragColor = vec4(c + uTint, 1.0);
 }
@@ -525,7 +516,6 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorldPos);
   float edge = 1.0 - abs(dot(V, normalize(vNormalW)));
   float n = fbm(normalize(vLocal) * 5.0 + uTime * 0.25) * 0.5 + 0.5;
-  // 얇은 껍질은 시선이 스치는 가장자리가 밝고(주연 증광) 정면은 비침
   float a = uOpacity * (0.08 + 0.92 * pow(edge, 2.4)) * (0.55 + 0.6 * n);
   gl_FragColor = vec4(uColor * a, a);
 }
@@ -546,13 +536,11 @@ void main() {
   float r = length(p);
   float shadow = 0.26;
   float ring = exp(-pow((r - shadow * 1.08) / 0.012, 2.0)) * 1.6;
-  // 아인슈타인 고리처럼 휘어 모인 배경 빛
   float lens = exp(-pow((r - shadow * 1.6) / 0.08, 2.0)) * 0.35;
   float stars = smoothstep(0.82, 1.0, snoise(vec3(normalize(p) * (3.0 + 0.6 / max(r, 0.05)), 1.3)));
   vec3 c = vec3(0.9, 0.85, 1.0) * (lens + stars * 0.35 * smoothstep(shadow * 1.3, 0.9, r));
   c += vec3(1.0, 0.82, 0.55) * ring;
   if (uDisk > 0.0) {
-    // 기울어진 강착 원반: 다가오는 쪽이 더 밝음 (도플러 증폭)
     vec2 q = vec2(p.x, p.y * 3.2);
     float dr = length(q);
     float disk = (1.0 - smoothstep(0.55, 0.95, dr)) * smoothstep(shadow * 1.05, shadow * 1.6, dr);

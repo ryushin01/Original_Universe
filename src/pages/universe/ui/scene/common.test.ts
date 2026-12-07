@@ -1,8 +1,15 @@
 /**
- * 테스트: 선 갱신
+ * 테스트: 선 갱신, 자원 정리
  */
-import { BufferAttribute, BufferGeometry, Line, Vector3 } from 'three'
-import { setLine } from './common'
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Group,
+  Line,
+  LineBasicMaterial,
+  Vector3,
+} from 'three'
+import { disposeObject, setLine } from './common'
 
 const points = (n: number, x = 0) =>
   Array.from({ length: n }, (_, i) => new Vector3(i + x, 0, 0))
@@ -30,5 +37,25 @@ describe('선 갱신', () => {
     setLine(line, points(6))
     expect(line.geometry).not.toBe(geometry)
     expect(line.geometry.getAttribute('position').count).toBe(6)
+  })
+})
+
+describe('자원 정리', () => {
+  it('함께 쓰는 모양(userData.sharedGeometry)은 남기고 나머지 모양·재질만 정리한다', () => {
+    const shared = new BufferGeometry()
+    const own = new BufferGeometry()
+    const material = new LineBasicMaterial()
+    const group = new Group()
+    const sharedLine = new Line(shared, material)
+    sharedLine.userData.sharedGeometry = true
+    group.add(sharedLine, new Line(own, material))
+    const disposed: string[] = []
+    shared.addEventListener('dispose', () => disposed.push('shared'))
+    own.addEventListener('dispose', () => disposed.push('own'))
+    material.addEventListener('dispose', () => disposed.push('material'))
+    disposeObject(group)
+    expect(disposed).toContain('own')
+    expect(disposed).toContain('material')
+    expect(disposed).not.toContain('shared')
   })
 })

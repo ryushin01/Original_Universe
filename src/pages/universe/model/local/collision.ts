@@ -7,7 +7,7 @@
  * 별끼리의 중력까지 계산하면(완전한 N체) 별 수의 제곱만큼 느려지므로,
  * "별은 두 은하 중심에만 끌린다"고 단순화해 수만 개 별을 매 프레임 계산합니다.
  */
-import { gaussian, seededRandom } from '@/shared/lib'
+import { cross, gaussian, normalize, seededRandom } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 import { NOW_YEAR } from '../solar/sun'
 
@@ -162,21 +162,6 @@ export function createCollision(options: {
     sunIndex,
     merged: false,
   }
-}
-
-// 외적
-function cross(a: Vec3, b: Vec3): Vec3 {
-  return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ]
-}
-
-// 길이 1로 (길이가 0이면 그대로)
-function normalize(a: Vec3): Vec3 {
-  const l = Math.hypot(...a) || 1
-  return [a[0] / l, a[1] / l, a[2] / l]
 }
 
 // 은하 g가 점 (x, y, z)를 끄는 가속도를 out에 더함 (플러머 퍼텐셜: 중심에서 발산하지 않는 부드러운 중력)

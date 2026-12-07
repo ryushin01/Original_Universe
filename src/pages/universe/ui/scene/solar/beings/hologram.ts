@@ -80,13 +80,11 @@ uniform float uTime;
 varying vec3 vViewPos;
 varying float vHeight;
 void main() {
-  // 면 법선을 화면에서 구해 깎은 면(로우 폴리)이 보이게
   vec3 n = normalize(cross(dFdx(vViewPos), dFdy(vViewPos)));
   vec3 v = normalize(-vViewPos);
   if (dot(n, v) < 0.0) n = -n;
   float rim = pow(1.0 - dot(n, v), 2.0);
   float facet = 0.5 + 0.5 * dot(n, normalize(vec3(0.35, 0.8, 0.45)));
-  // 천천히 흐르는 띠로 별빛 같은 떨림
   float band = 0.88 + 0.12 * sin(vHeight * 14.0 - uTime * 1.5);
   float glow = (0.04 + rim * 0.85 + facet * facet * 0.2) * band;
   gl_FragColor = vec4(uColor, glow * uOpacity);

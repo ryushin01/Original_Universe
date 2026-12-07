@@ -413,24 +413,3 @@ export const GALAXY_OBJECT_BY_ID = Object.fromEntries(
 export const SUN_GALACTOCENTRIC_LY = 26_670
 /** 은하 1년 (년): 태양이 은하 중심을 한 바퀴 도는 시간 */
 export const GALACTIC_YEAR = 2.3e8
-
-/** 드레이크 방정식: N = R* · fp · ne · fl · fi · fc · L (우리 은하에서 교신할 수 있는 문명의 수 어림) */
-export interface DrakeInput {
-  starFormation: number
-  planetFraction: number
-  habitablePerSystem: number
-  lifeFraction: number
-  intelligenceFraction: number
-  communicationFraction: number
-  lifetimeYears: number
-}
-
-// 일곱 값을 모두 곱함
-export const drake = (d: DrakeInput) =>
-  d.starFormation *
-  d.planetFraction *
-  d.habitablePerSystem *
-  d.lifeFraction *
-  d.intelligenceFraction *
-  d.communicationFraction *
-  d.lifetimeYears

@@ -418,7 +418,8 @@ export function setLine(
 
 /**
  * 물체와 그 아래 모든 것의 지오메트리·재질을 정리합니다.
- * three.js의 GPU 자원은 자바스크립트 객체를 버려도 저절로 풀리지 않아 dispose를 직접 불러야 합니다
+ * three.js의 GPU 자원은 자바스크립트 객체를 버려도 저절로 풀리지 않아 dispose를 직접 불러야 합니다.
+ * 여러 물체가 함께 쓰는 모양은 userData.sharedGeometry를 켜 두면 남깁니다 (다른 물체가 아직 씀)
  */
 export function disposeObject(object: {
   traverse: (cb: (o: unknown) => void) => void
@@ -427,8 +428,9 @@ export function disposeObject(object: {
     const mesh = o as {
       geometry?: { dispose: () => void }
       material?: { dispose: () => void } | Array<{ dispose: () => void }>
+      userData?: { sharedGeometry?: boolean }
     }
-    mesh.geometry?.dispose()
+    if (!mesh.userData?.sharedGeometry) mesh.geometry?.dispose()
     const material = mesh.material
     if (Array.isArray(material)) material.forEach((m) => m.dispose())
     else material?.dispose()
