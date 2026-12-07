@@ -16,7 +16,8 @@ describe('attachRestFonts', () => {
     expect(restLink()).toBeNull()
 
     vi.advanceTimersByTime(1000)
-    // jsdom에는 requestIdleCallback이 없어 바로 붙임
+    // jsdom에는 requestIdleCallback이 없어 바로 다음 타이머에서 붙임
+    vi.runOnlyPendingTimers()
     const link = restLink()
     expect(link?.rel).toBe('stylesheet')
     expect(link?.media).toBe('print')

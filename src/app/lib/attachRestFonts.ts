@@ -1,3 +1,5 @@
+import { whenIdle } from '@/shared/lib'
+
 /** 페이지를 다 받은 뒤 기다리는 시간. 첫 화면 그리기와 겹치지 않게 함 */
 const DELAY_MS = 1000
 const IDLE_TIMEOUT_MS = 2000
@@ -7,10 +9,12 @@ const IDLE_TIMEOUT_MS = 2000
  * 조각 파일은 그 글자를 화면에 쓸 때만 받습니다. 취소 함수를 돌려줍니다.
  */
 export function attachRestFonts(href: string): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let idle: number | undefined
+  // 취소하면 기다리던 load 이벤트·타이머·유휴 콜백을 한 번에 끊음
+  const controller = new AbortController()
+  const { signal } = controller
   let link: HTMLLinkElement | undefined
   const attach = () => {
+    if (signal.aborted) return
     link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = href
@@ -22,18 +26,16 @@ export function attachRestFonts(href: string): () => void {
     document.head.append(link)
   }
   const schedule = () => {
-    timer = setTimeout(() => {
-      if (typeof window.requestIdleCallback === 'function')
-        idle = window.requestIdleCallback(attach, { timeout: IDLE_TIMEOUT_MS })
-      else attach()
+    const timer = setTimeout(() => {
+      const cancelIdle = whenIdle(attach, IDLE_TIMEOUT_MS)
+      signal.addEventListener('abort', cancelIdle, { once: true })
     }, DELAY_MS)
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
   }
   if (document.readyState === 'complete') schedule()
-  else window.addEventListener('load', schedule, { once: true })
+  else window.addEventListener('load', schedule, { once: true, signal })
   return () => {
-    clearTimeout(timer)
-    window.removeEventListener('load', schedule)
-    if (idle !== undefined) window.cancelIdleCallback(idle)
+    controller.abort()
     link?.remove()
   }
 }

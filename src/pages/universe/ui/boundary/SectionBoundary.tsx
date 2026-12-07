@@ -1,6 +1,7 @@
 import { ErrorBoundary, onMount } from 'solid-js'
 import type { JSX } from 'solid-js'
 import { Button } from '@/shared/ui'
+import { withViewTransition } from '@/shared/lib'
 import { t } from '../i18n'
 import styles from '../panels/panels.module.css'
 
@@ -26,7 +27,8 @@ export function SectionBoundary(props: SectionBoundaryProps) {
           onCrash={props.onCrash}
           retry={() => {
             props.onCrash('')
-            reset()
+            // 안내가 원래 화면으로 겹쳐 바뀌게 함 (동작 줄이기에서는 바로)
+            withViewTransition(reset)
           }}
         />
       )}

@@ -50,10 +50,13 @@ import { championsLine } from '../warChampions'
 import { BeingRoster } from './BeingRoster'
 import styles from './panels.module.css'
 
-const factionOptions = (): SelectOption[] =>
+const factionOptions = (): Array<SelectOption<FactionId>> =>
   FACTIONS.map((f) => ({ value: f.id, label: pick(f.name) }))
 
-const weaponOptions = (): SelectOption[] => [
+/** 대형 병기 선택: 빈 문자열은 '없음' */
+type WeaponChoice = MegaweaponId | ''
+
+const weaponOptions = (): Array<SelectOption<WeaponChoice>> => [
   { value: '', label: t('war.noWeapon') },
   ...MEGAWEAPON_IDS.map((id) => ({
     value: id,
@@ -150,10 +153,10 @@ export function WarPanel() {
   const [bId, setBId] = createSignal<FactionId>('alliance')
   const [aBeings, setABeings] = createSignal([FACTION_BY_ID.axis.patron])
   const [bBeings, setBBeings] = createSignal([FACTION_BY_ID.alliance.patron])
-  const [aWeapon, setAWeapon] = createSignal<string>(
+  const [aWeapon, setAWeapon] = createSignal<WeaponChoice>(
     FACTION_BY_ID.axis.megaweapon,
   )
-  const [bWeapon, setBWeapon] = createSignal<string>(
+  const [bWeapon, setBWeapon] = createSignal<WeaponChoice>(
     FACTION_BY_ID.alliance.megaweapon,
   )
   const [size, setSize] = createSignal<FleetSize>('fleet')
@@ -166,8 +169,8 @@ export function WarPanel() {
   const extras = (): WarExtras => ({
     aBeings: aBeings(),
     bBeings: bBeings(),
-    aWeapon: (aWeapon() || null) as MegaweaponId | null,
-    bWeapon: (bWeapon() || null) as MegaweaponId | null,
+    aWeapon: aWeapon() || null,
+    bWeapon: bWeapon() || null,
   })
   const support = () => warSupport(world(), site())
   const odds = createMemo(() =>
@@ -194,18 +197,18 @@ export function WarPanel() {
       setBWeapon(faction.megaweapon)
     }
   }
-  const chooseA = (id: string) => {
-    setAId(id as FactionId)
-    useDefaults('a', FACTION_BY_ID[id as FactionId])
+  const chooseA = (id: FactionId) => {
+    setAId(id)
+    useDefaults('a', FACTION_BY_ID[id])
     if (id === bId()) {
       const other = FACTIONS.find((f) => f.id !== id)!
       setBId(other.id)
       useDefaults('b', other)
     }
   }
-  const chooseB = (id: string) => {
-    setBId(id as FactionId)
-    useDefaults('b', FACTION_BY_ID[id as FactionId])
+  const chooseB = (id: FactionId) => {
+    setBId(id)
+    useDefaults('b', FACTION_BY_ID[id])
     if (id === aId()) {
       const other = FACTIONS.find((f) => f.id !== id)!
       setAId(other.id)
@@ -221,8 +224,10 @@ export function WarPanel() {
 
   const beingNames = (ids: string[]) =>
     ids.map((id) => pick(BEING_BY_ID[id].name)).join(' · ') || t('war.none')
-  const weaponName = (id: string) =>
-    id ? pick(MEGAWEAPONS[id as MegaweaponId].name) : t('war.none')
+  const weaponSummary = (id: WeaponChoice) =>
+    id ? pick(MEGAWEAPONS[id].summary) : undefined
+  const weaponName = (id: WeaponChoice) =>
+    id ? pick(MEGAWEAPONS[id].name) : t('war.none')
 
   const declare = () =>
     feedback.report(
@@ -260,11 +265,7 @@ export function WarPanel() {
         value={aWeapon()}
         onChange={setAWeapon}
         options={weaponOptions()}
-        description={
-          aWeapon()
-            ? pick(MEGAWEAPONS[aWeapon() as MegaweaponId].summary)
-            : undefined
-        }
+        description={weaponSummary(aWeapon())}
       />
       <SelectField
         label={t('war.b')}
@@ -285,11 +286,7 @@ export function WarPanel() {
         value={bWeapon()}
         onChange={setBWeapon}
         options={weaponOptions()}
-        description={
-          bWeapon()
-            ? pick(MEGAWEAPONS[bWeapon() as MegaweaponId].summary)
-            : undefined
-        }
+        description={weaponSummary(bWeapon())}
       />
       <ChoiceGroup<FleetSize>
         legend={t('war.size')}

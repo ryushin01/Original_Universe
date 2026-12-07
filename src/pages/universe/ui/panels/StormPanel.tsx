@@ -1,7 +1,7 @@
 import { For, Show, createSignal } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import { Button, ChoiceGroup, SelectField, StatusMessage } from '@/shared/ui'
-import { formatMoney, formatPercent, formatSig } from '@/shared/lib'
+import { formatMoney, formatPercent, formatSig, keysOf } from '@/shared/lib'
 import { BODIES } from '../../model/solar/bodies'
 import type { BodyId } from '../../model/solar/bodies'
 import { STORM_CLASSES, stormMitigation } from '../../model/hazards/storm'
@@ -53,7 +53,7 @@ export function StormPanel() {
         value={cls()}
         onChange={setCls}
         columns={2}
-        choices={(Object.keys(STORM_CLASSES) as StormClass[]).map((c) => ({
+        choices={keysOf(STORM_CLASSES).map((c) => ({
           value: c,
           label: pick(STORM_CLASSES[c].name),
           hint: pick(STORM_CLASSES[c].note),
@@ -62,7 +62,7 @@ export function StormPanel() {
       <SelectField
         label={t('storm.direction')}
         value={target()}
-        onChange={(v) => setTarget(v as BodyId | 'random')}
+        onChange={setTarget}
         options={TARGETS.map((id) => ({
           value: id,
           label: id === 'random' ? t('storm.random') : pick(BODIES[id].name),

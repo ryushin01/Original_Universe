@@ -1,4 +1,4 @@
-import { For, Show } from 'solid-js'
+import { Index, Show } from 'solid-js'
 import type { JSX } from 'solid-js'
 import styles from './PassportCard.module.css'
 
@@ -32,6 +32,7 @@ const ROWS = [10, 42, 74]
 
 /** Space Advisor의 Space Passport처럼 가운데 원과 둘레 항목을 선으로 잇는 카드 */
 export function PassportCard(props: PassportCardProps) {
+  // 항목은 시뮬레이션 상태가 바뀔 때마다 새 객체로 오므로, 자리(Index)로 그려 글자만 고침
   const left = () => props.fields.slice(0, 3)
   const right = () => props.fields.slice(3, 6)
   const ringLength = 2 * Math.PI * 46
@@ -51,26 +52,26 @@ export function PassportCard(props: PassportCardProps) {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <For each={left()}>
+          <Index each={left()}>
             {(_, i) => (
               <line
                 x1="31"
-                y1={ROWS[i()] + 5}
+                y1={ROWS[i] + 5}
                 x2="38"
-                y2={42 + (ROWS[i()] - 42) * 0.35 + 6}
+                y2={42 + (ROWS[i] - 42) * 0.35 + 6}
               />
             )}
-          </For>
-          <For each={right()}>
+          </Index>
+          <Index each={right()}>
             {(_, i) => (
               <line
                 x1="69"
-                y1={ROWS[i()] + 5}
+                y1={ROWS[i] + 5}
                 x2="62"
-                y2={42 + (ROWS[i()] - 42) * 0.35 + 6}
+                y2={42 + (ROWS[i] - 42) * 0.35 + 6}
               />
             )}
-          </For>
+          </Index>
         </svg>
         <div class={styles.center}>
           <div
@@ -98,30 +99,30 @@ export function PassportCard(props: PassportCardProps) {
           </Show>
         </div>
         <dl class={styles.fields}>
-          <For each={left()}>
+          <Index each={left()}>
             {(field, i) => (
               <div
                 class={styles.field}
-                style={{ '--row': `${ROWS[i()]}%` }}
+                style={{ '--row': `${ROWS[i]}%` }}
                 data-side="left"
               >
-                <dt>{field.label}</dt>
-                <dd>{field.value}</dd>
+                <dt>{field().label}</dt>
+                <dd>{field().value}</dd>
               </div>
             )}
-          </For>
-          <For each={right()}>
+          </Index>
+          <Index each={right()}>
             {(field, i) => (
               <div
                 class={styles.field}
-                style={{ '--row': `${ROWS[i()]}%` }}
+                style={{ '--row': `${ROWS[i]}%` }}
                 data-side="right"
               >
-                <dt>{field.label}</dt>
-                <dd>{field.value}</dd>
+                <dt>{field().label}</dt>
+                <dd>{field().value}</dd>
               </div>
             )}
-          </For>
+          </Index>
         </dl>
       </div>
       <Show when={props.ringLabel || props.badgeLabel}>

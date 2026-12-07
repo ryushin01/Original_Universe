@@ -1,30 +1,58 @@
-import { For, Show, createUniqueId } from 'solid-js'
+import { For, Show, createMemo, createUniqueId } from 'solid-js'
+import { sameList } from '@/shared/lib'
 import styles from './SelectField.module.css'
 
-export interface SelectOption {
-  value: string
+export interface SelectOption<T extends string = string> {
+  value: T
   label: string
   group?: string
   disabled?: boolean
 }
 
-interface SelectFieldProps {
+interface SelectFieldProps<T extends string> {
   label: string
-  value: string
-  options: SelectOption[]
-  onChange: (value: string) => void
+  value: T
+  options: Array<SelectOption<T>>
+  onChange: (value: T) => void
   description?: string
   /** 다른 곳에서 초점을 옮길 수 있게 정하는 id (없으면 자동) */
   id?: string
 }
 
 /** 네이티브 select (그룹이 있으면 optgroup으로 묶음) */
-export function SelectField(props: SelectFieldProps) {
+export function SelectField<T extends string = string>(
+  props: SelectFieldProps<T>,
+) {
   // eslint-disable-next-line solid/reactivity -- id는 처음 한 번만 정함
   const id = props.id ?? createUniqueId()
-  const groups = () => [...new Set(props.options.map((o) => o.group ?? ''))]
-  const optionsOf = (group: string) =>
-    props.options.filter((o) => (o.group ?? '') === group)
+  const groups = createMemo(
+    () => [...new Set(props.options.map((o) => o.group ?? ''))],
+    undefined,
+    { equals: sameList },
+  )
+  const byValue = createMemo(
+    () =>
+      new Map<string, SelectOption<T>>(props.options.map((o) => [o.value, o])),
+  )
+  /**
+   * 한 묶음의 값 목록. 패널은 시뮬레이션 상태가 바뀔 때마다 목록을 새 객체로 만들어 넘기므로,
+   * 객체가 아니라 값(문자열)으로 그려 같은 값의 option은 다시 만들지 않고 바뀐 속성만 고칩니다.
+   */
+  const valuesOf = (group: string) =>
+    props.options.filter((o) => (o.group ?? '') === group).map((o) => o.value)
+  const Options = (local: { group: string }) => (
+    <For each={valuesOf(local.group)}>
+      {(value) => (
+        <option
+          value={value}
+          disabled={byValue().get(value)?.disabled}
+          selected={value === props.value}
+        >
+          {byValue().get(value)?.label}
+        </option>
+      )}
+    </For>
+  )
   return (
     <div class={styles.field}>
       <label for={id} class="label-caps">
@@ -34,40 +62,19 @@ export function SelectField(props: SelectFieldProps) {
         <select
           id={id}
           value={props.value}
-          onChange={(event) => props.onChange(event.currentTarget.value)}
+          onChange={(event) => {
+            // 화면의 값(문자열)을 목록에서 찾아, 목록에 적힌 타입 그대로 넘김
+            const picked = byValue().get(event.currentTarget.value)
+            if (picked) props.onChange(picked.value)
+          }}
           aria-describedby={props.description ? `${id}-desc` : undefined}
           class={styles.select}
         >
           <For each={groups()}>
             {(group) => (
-              <Show
-                when={group}
-                fallback={
-                  <For each={optionsOf('')}>
-                    {(o) => (
-                      <option
-                        value={o.value}
-                        disabled={o.disabled}
-                        selected={o.value === props.value}
-                      >
-                        {o.label}
-                      </option>
-                    )}
-                  </For>
-                }
-              >
+              <Show when={group} fallback={<Options group="" />}>
                 <optgroup label={group}>
-                  <For each={optionsOf(group)}>
-                    {(o) => (
-                      <option
-                        value={o.value}
-                        disabled={o.disabled}
-                        selected={o.value === props.value}
-                      >
-                        {o.label}
-                      </option>
-                    )}
-                  </For>
+                  <Options group={group} />
                 </optgroup>
               </Show>
             )}

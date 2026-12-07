@@ -28,4 +28,16 @@ describe('placeLabels', () => {
     placeLabels(elements, [])
     expect(earth.style.visibility).toBe('hidden')
   })
+
+  it('같은 위치가 다시 오면 스타일을 다시 쓰지 않는다', () => {
+    const earth = document.createElement('span')
+    const elements = new Map([['earth', earth]])
+    const position = { id: 'earth', x: 10, y: 20, centered: false }
+    placeLabels(elements, [position])
+    const write = vi.spyOn(earth.style, 'transform', 'set')
+    placeLabels(elements, [{ ...position }])
+    expect(write).not.toHaveBeenCalled()
+    placeLabels(elements, [{ ...position, x: 11 }])
+    expect(write).toHaveBeenCalledTimes(1)
+  })
 })

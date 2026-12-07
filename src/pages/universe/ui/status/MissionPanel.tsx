@@ -20,7 +20,8 @@ export function MissionPanel() {
   createEffect(() => {
     const m = mission()
     if (m && m.status !== 'running' && dialog && !dialog.open) {
-      opener = document.activeElement as HTMLElement | null
+      const active = document.activeElement
+      opener = active instanceof HTMLElement ? active : null
       dialog.showModal()
     }
   })

@@ -3,6 +3,7 @@
  * 나무위키 「스페이스 오페라」 4. 주요 소재에 나오는 소재 이름을 모두 쓰도록 꾸렸습니다
  * (이름만 참고하고 설명·세력·함선은 이 프로젝트에서 지음, 특정 작품의 이름·설정은 쓰지 않음).
  */
+import { keysOf } from '@/shared/lib'
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
@@ -86,7 +87,7 @@ export const MOTIFS: Record<MotifId, Text> = {
   magitech: both('마도공학', 'Magitech'),
 }
 
-export const MOTIF_IDS = Object.keys(MOTIFS) as MotifId[]
+export const MOTIF_IDS = keysOf(MOTIFS)
 
 /* ── 함급 ─────────────────────────────────────────── */
 
@@ -672,7 +673,7 @@ export const MEGAWEAPONS: Record<MegaweaponId, Megaweapon> = {
   },
 }
 
-export const MEGAWEAPON_IDS = Object.keys(MEGAWEAPONS) as MegaweaponId[]
+export const MEGAWEAPON_IDS = keysOf(MEGAWEAPONS)
 
 export const isMegaweaponId = (id: string): id is MegaweaponId =>
   Object.hasOwn(MEGAWEAPONS, id)
@@ -966,7 +967,7 @@ export const FLEET_SIZES: Record<FleetSize, { name: Text; scale: number }> = {
   total: { name: both('총력전', 'Total war'), scale: 8 },
 }
 
-export const FLEET_SIZE_IDS = Object.keys(FLEET_SIZES) as FleetSize[]
+export const FLEET_SIZE_IDS = keysOf(FLEET_SIZES)
 
 export const isFleetSize = (id: string): id is FleetSize =>
   Object.hasOwn(FLEET_SIZES, id)
@@ -977,7 +978,7 @@ export function fleetOf(
   size: FleetSize,
 ): Array<{ cls: ShipClass; count: number }> {
   const scale = FLEET_SIZES[size].scale
-  return (Object.keys(faction.fleet) as ShipClassId[]).map((id) => ({
+  return keysOf(faction.fleet).map((id) => ({
     cls: SHIP_CLASSES[id],
     count: Math.round(faction.fleet[id]! * scale),
   }))

@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js'
 import { render, screen } from '@solidjs/testing-library'
 import { PassportCard } from './PassportCard'
 
@@ -24,5 +25,22 @@ describe('PassportCard', () => {
     container
       .querySelectorAll('svg')
       .forEach((svg) => expect(svg).toHaveAttribute('aria-hidden', 'true'))
+  })
+
+  it('값이 바뀌어도 항목을 다시 만들지 않고 글자만 고친다', () => {
+    const [mass, setMass] = createSignal('1 M☉')
+    render(() => (
+      <PassportCard
+        title="태양"
+        subtitle="항성"
+        image="#fc0"
+        ring={null}
+        // 그릴 때마다 새 객체 배열 (정보 카드가 시뮬레이션 상태로 항목을 만드는 방식)
+        fields={[{ label: '질량', value: mass() }]}
+      />
+    ))
+    const before = screen.getByText('1 M☉')
+    setMass('0.9 M☉')
+    expect(screen.getByText('0.9 M☉')).toBe(before)
   })
 })

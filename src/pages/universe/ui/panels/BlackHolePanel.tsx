@@ -1,7 +1,7 @@
 import { Show, createSignal } from 'solid-js'
 import { both, locale } from '@/shared/i18n'
 import { Button, ChoiceGroup, RangeField, StatusMessage } from '@/shared/ui'
-import { formatSig, length } from '@/shared/lib'
+import { formatSig, length, keysOf } from '@/shared/lib'
 import {
   FLYBY_PRESETS,
   INTRUDERS,
@@ -125,7 +125,7 @@ export function BlackHolePanel() {
           value={kind()}
           onChange={setKind}
           columns={2}
-          choices={(Object.keys(INTRUDERS) as IntruderKind[]).map((k) => ({
+          choices={keysOf(INTRUDERS).map((k) => ({
             value: k,
             label: bothNames(INTRUDERS[k].name),
           }))}
