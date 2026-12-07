@@ -35,7 +35,7 @@ Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScri
 
 ## 지연 불러오기
 
-첫 화면 묶음을 가볍게 하려고 다음은 필요할 때 따로 받습니다: 3D 엔진(워커 안 또는 대체 경로), 우주적 존재 전승 설명(`mythicLore.ts`), 별·은하 설명(`skyDetails.ts`, 둘 다 `lazyChunk.ts`로 한 번만 받고 실패하면 다음에 다시), 존재 3D 몸과 GLTFLoader, 작은 천체의 실제 모양, 나머지 한글 글꼴 조각(`attachRestFonts`).
+첫 화면 묶음을 가볍게 하려고 다음은 필요할 때 따로 받습니다: 처음 고르지 않는 패널 8개(`ControlPanel`의 `lazy`, 한가할 때 미리 받음), 3D 엔진(워커 안 또는 대체 경로), 우주적 존재 전승 설명(`mythicLore.ts`), 별·은하 설명(`skyDetails.ts`, 둘 다 `lazyChunk.ts`로 한 번만 받고 실패하면 다음에 다시), 존재 3D 몸과 GLTFLoader, 작은 천체의 실제 모양, 나머지 한글 글꼴 조각(`attachRestFonts`).
 
 ## 언어
 
@@ -44,6 +44,8 @@ Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScri
 ## 오프라인
 
 실행 중 외부 요청이 없고, 서비스 워커가 설치 때 `assets/`·텍스처·모델·아이콘(약 8 MB)을 받아 둡니다. 서버까지 끊긴 다시 방문에서도 3D가 뜹니다(`docs/deployment.md`).
+
+첫 화면에서 바로 쓰는 앱 코드는 `vite.config.ts`의 `codeSplitting.groups`로 한 조각(`app-*.js`)에 모읍니다. 그대로 두면 Rolldown이 따로 받는 조각과 함께 쓰는 모듈을 작은 조각 여러 개로 나눠 압축 효율이 떨어집니다. 새로 뗄 모듈은 그 설정의 `LATER` 목록에도 더합니다.
 
 ## 주석
 

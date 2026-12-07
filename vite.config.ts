@@ -12,6 +12,17 @@ const targets = {
   safari: (16 << 16) | (4 << 8),
 }
 
+/**
+ * 첫 화면 묶음(app 조각)에 넣을 모듈인지. 3D 장면·셰이더(워커·엔진 조각), 처음 고르지 않는 패널,
+ * 나중에 받는 설명(전승·천체 설명)은 빼서 따로 받는 조각으로 둠
+ */
+const LATER =
+  /\/ui\/scene\/|\/lib\/(shaders|galaxyModel|cosmicWeb)\.ts|\/ui\/panels\/(Storm|Blast|BlackHole|Meteor|Sun|Build|Mythic|War)Panel\.tsx|\/mythic\/lore\.ts|\/details\.ts/
+const isFirstScreenModule = (id: string) =>
+  (/\/src\/(app|shared|pages)\//.test(id) ||
+    /\/node_modules\/solid-js\//.test(id)) &&
+  !LATER.test(id)
+
 export default defineConfig({
   base,
   // 첫 화면은 빌드 때 HTML로 그려 두고(scripts/prerender.mjs) 브라우저에서 이어받음
@@ -29,6 +40,15 @@ export default defineConfig({
       filePath.endsWith('.woff2') ? false : undefined,
     target: 'es2022',
     cssMinify: 'lightningcss',
+    rolldownOptions: {
+      output: {
+        // 첫 화면에서 바로 쓰는 앱 코드를 한 조각(app)으로 모음. 그대로 두면 Rolldown이
+        // 따로 받는 패널과 함께 쓰는 모듈을 작은 조각 여러 개로 나눠 brotli 압축 효율이 떨어짐
+        codeSplitting: {
+          groups: [{ name: 'app', test: isFirstScreenModule }],
+        },
+      },
+    },
   },
   worker: { format: 'es' },
 })
