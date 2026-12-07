@@ -8,7 +8,7 @@ import { BufferAttribute, BufferGeometry, SphereGeometry } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { seededRandom } from '@/shared/lib'
 import type { BodyId } from '../../../model/solar/bodies'
-import type { PackedShape } from './shapeData'
+import type { PackedGrid, PackedMesh, PackedShape } from './shapeData'
 
 /** 근사 모양의 설정 */
 export interface ShapeSpec {
@@ -145,12 +145,62 @@ export function makeShapeGeometry(
 const fromBase64 = (text: string) =>
   Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer
 
+/** 메시 형식(아포피스): 16비트 정수(−32767~32767) 좌표를 −1~1로 되돌리고 삼각형 번호는 그대로 씀 */
+function meshArrays(packed: PackedMesh) {
+  const raw = new Int16Array(fromBase64(packed.positions))
+  return {
+    positions: Float32Array.from(raw, (v) => v / 32767),
+    indices: new Uint16Array(fromBase64(packed.indices)),
+  }
+}
+
+// 핼리 격자: 경도 0°~355°(72칸), 위도 −85°~85°(35줄), 5° 간격. 남극·북극에 꼭짓점이 하나씩 더 있음
+const GRID_LONS = 72
+const GRID_LATS = 35
+const GRID_STEP = (5 * Math.PI) / 180
+
+/**
+ * 격자 형식(핼리): 반지름만 담겨 있으므로 경위도에서 꼭짓점을 만들고, 규칙적인 격자라 삼각형도 여기서 짭니다.
+ * 꼭짓점 순서는 생성 스크립트(`scripts/build-shapes.mjs`)의 반지름 순서와 같아야 합니다(남극, 위도 줄마다 경도 순, 북극).
+ */
+function gridArrays(packed: PackedGrid) {
+  const radii = new Uint16Array(fromBase64(packed.radii))
+  const positions = new Float32Array(radii.length * 3)
+  // i번째 꼭짓점: 반지름(0~65535 → 0~1)을 경위도 방향으로 놓고, 천체 좌표(x, y, z)를 장면 좌표(x, z, −y)로 돌림
+  const put = (i: number, lon: number, lat: number) => {
+    const r = radii[i] / 65535
+    positions[3 * i] = r * Math.cos(lat) * Math.cos(lon)
+    positions[3 * i + 1] = r * Math.sin(lat)
+    positions[3 * i + 2] = -r * Math.cos(lat) * Math.sin(lon)
+  }
+  put(0, 0, -Math.PI / 2)
+  for (let row = 0; row < GRID_LATS; row++)
+    for (let col = 0; col < GRID_LONS; col++)
+      put(1 + row * GRID_LONS + col, col * GRID_STEP, (row - 17) * GRID_STEP)
+  const north = radii.length - 1
+  put(north, 0, Math.PI / 2)
+  // 경도는 한 바퀴 돌아 0°로 이어지므로 col % 72로 마지막 칸과 첫 칸을 붙임
+  const id = (row: number, col: number) =>
+    1 + row * GRID_LONS + (col % GRID_LONS)
+  const faces: number[] = []
+  // 남극 부채꼴 → 위도 줄 사이 사각형마다 삼각형 둘 → 북극 부채꼴
+  for (let c = 0; c < GRID_LONS; c++) faces.push(0, id(0, c + 1), id(0, c))
+  for (let r = 0; r < GRID_LATS - 1; r++)
+    for (let c = 0; c < GRID_LONS; c++)
+      faces.push(
+        ...[id(r, c), id(r, c + 1), id(r + 1, c + 1)],
+        ...[id(r, c), id(r + 1, c + 1), id(r + 1, c)],
+      )
+  for (let c = 0; c < GRID_LONS; c++)
+    faces.push(north, id(GRID_LATS - 1, c), id(GRID_LATS - 1, c + 1))
+  return { positions, indices: Uint16Array.from(faces) }
+}
+
 /** 실제 모양 모델을 메시로 풂: 가장 먼 점이 반지름 1, 면이 바깥을 보게(부피가 음수면 감는 방향을 뒤집음) */
 export function decodeShape(packed: PackedShape): BufferGeometry {
-  // 좌표는 16비트 정수(−32767~32767)로 줄여 저장해 두었으므로 −1~1로 되돌림
-  const raw = new Int16Array(fromBase64(packed.positions))
-  const positions = Float32Array.from(raw, (v) => v / 32767)
-  const indices = new Uint16Array(fromBase64(packed.indices))
+  // 반지름만 담긴 격자(핼리)인지, 꼭짓점·삼각형을 담은 메시(아포피스)인지에 따라 푸는 법이 다름
+  const { positions, indices } =
+    'radii' in packed ? gridArrays(packed) : meshArrays(packed)
   // 삼각형마다 원점과 이루는 사면체의 부피(부호 있음)를 더하면 메시의 부피가 됩니다
   let volume = 0
   for (let f = 0; f < indices.length; f += 3) {

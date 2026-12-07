@@ -61,6 +61,10 @@ describe('작은 천체의 울퉁불퉁한 모양', () => {
     const apophis = decodeShape(SHAPE_DATA.apophis)
     expect(apophis.getAttribute('position').count).toBe(2000)
     expect(apophis.index!.count).toBe(3996 * 3)
+    // 핼리는 반지름 격자만 담아 두고 꼭짓점(5° 격자 72 × 35 + 두 극)과 삼각형을 풀 때 만듦
+    const halleyMesh = decodeShape(SHAPE_DATA.halley)
+    expect(halleyMesh.getAttribute('position').count).toBe(72 * 35 + 2)
+    expect(halleyMesh.index!.count).toBe(72 * 2 * 35 * 3)
     for (const [id, packed] of Object.entries(SHAPE_DATA)) {
       const g = decodeShape(packed)
       const pos = g.getAttribute('position') as BufferAttribute
