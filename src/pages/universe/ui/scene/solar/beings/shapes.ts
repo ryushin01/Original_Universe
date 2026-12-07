@@ -1,5 +1,5 @@
 /**
- * 모델 없이 계산으로 만드는 그 밖의 몸
+ * 모델 없이 계산으로 만드는 그 밖의 몸입니다.
  * - void: 빛을 삼키는 검은 핵과 그 둘레를 도는 원반 (아자토스·별 없는 허기)
  * - globes: 서로 맞물려 맴도는 빛 구체 무리 (요그소토스)
  * - blob: 들끓는 덩어리와 촉수, 날개를 달 수도 (슈브니구라스·울부짖는 성운·혼돈)
@@ -8,6 +8,7 @@
  * - harvester: 고리와 집광판, 앞의 깔때기로 별을 거두는 기계 (항성 수확기)
  * - winged: 빛 핵을 감싼 날개 여러 쌍 (세라핌·케루빔)
  * - colour: 이름 붙일 수 없는 빛깔로 일렁이는 안개 (우주에서 온 색채)
+ * 모두 frame()이 주는 공통 바탕(재질·덮치기·가라앉기) 위에 저마다의 모양과 별자리를 더합니다.
  */
 import {
   BoxGeometry,
@@ -36,11 +37,13 @@ import { WingPair, hologramPair, setMaterials } from './extras'
 import { makeBodyMaterial, makeWireMaterial } from './hologram'
 import { Tube } from './tube'
 
+// 계산에 다시 쓰는 임시 값들
 const v = new Vector3()
 const w = new Vector3()
 const m = new Matrix4()
 const qa = new Quaternion()
 const one = new Vector3(1, 1, 1)
+// 물체의 화면 크기 배율 (별 크기 계산용)
 const scaleOf = (o: Object3D) => o.getWorldScale(w).x
 
 /** 공통 바탕: 재질 한 쌍, 공격 때 덮치기·질 때 가라앉기 */
@@ -57,6 +60,7 @@ function frame(color: string) {
     pose,
     body,
     wire,
+    // 매 프레임: 재질 값을 맞추고 덮치기·가라앉기를 진행
     step(f: BodyFrame) {
       setMaterials(body, wire, f)
       if (lunge >= 0) {
@@ -94,12 +98,14 @@ function orbitDisk(
   const random = seededRandom(seed)
   const seeds = Array.from({ length: count }, () => ({
     angle: random() * Math.PI * 2,
+    // 반지름: 1.6제곱으로 안쪽에 더 많이
     r: inner + (outer - inner) * random() ** 1.6,
     y: (random() - 0.5) * 0.06,
   }))
   const stars = new Constellation(color, count, new Uint16Array(0), 0.022)
   stars.sparkle = 0.5
   seeds.forEach((s, i) => {
+    // 안쪽 별은 더 밝고 흰빛
     const hot = 1 - (s.r - inner) / (outer - inner)
     stars.tint(i, 1 + hot * 0.8, 1 + hot * 0.7, 1 + hot * 0.5)
   })
@@ -108,6 +114,7 @@ function orbitDisk(
     update(f: BodyFrame, tilt: Matrix4, scale: number) {
       const t = f.reducedMotion ? 0 : f.time
       seeds.forEach((s, i) => {
+        // 케플러 법칙처럼 반지름의 1.5제곱에 반비례하는 빠르기로 돎
         const a = s.angle + t * 0.9 * (inner / s.r) ** 1.5
         stars.set(
           i,
@@ -121,8 +128,10 @@ function orbitDisk(
 
 /* ── 공허 ──────────────────────────────────────────────── */
 
+// 공허: 검은 핵, 사건의 지평선 같은 빛 껍질, 기운 원반
 export function createVoidBody(color: string, seed: number): Body3D {
   const base = frame(color)
+  // 빛을 삼키는 검은 구 (불투명도를 몸과 함께 올림)
   const core = new Mesh(
     new SphereGeometry(0.42, 32, 16),
     new MeshBasicMaterial({
@@ -133,6 +142,7 @@ export function createVoidBody(color: string, seed: number): Body3D {
     }),
   )
   core.renderOrder = 6
+  // 핵을 감싼 빛 껍질 (그물 선은 숨김)
   const horizon = hologramPair(
     new SphereGeometry(0.47, 32, 16),
     base.body,
@@ -163,6 +173,7 @@ export function createVoidBody(color: string, seed: number): Body3D {
 
 /* ── 구체 무리 ─────────────────────────────────────────── */
 
+// 구체 무리: 18개의 빛 구체가 저마다 맴돎 (InstancedMesh 하나로)
 export function createGlobesBody(color: string, seed: number): Body3D {
   const base = frame(color)
   const random = seededRandom(seed)
@@ -184,6 +195,7 @@ export function createGlobesBody(color: string, seed: number): Body3D {
   for (const o of [fill, lines]) o.frustumCulled = false
   fill.renderOrder = 7
   lines.renderOrder = 8
+  // 처음 자리로 가장 짧은 선을 정함
   const centers = new Float32Array(count * 3)
   globes.forEach((g, i) =>
     v
@@ -204,8 +216,8 @@ export function createGlobesBody(color: string, seed: number): Body3D {
     update(f) {
       base.step(f)
       const t = f.reducedMotion ? 0 : f.time
+      // 저마다 다른 축으로 천천히 맴돌며 부풀었다 줄어듦
       globes.forEach((g, i) => {
-        // 저마다 다른 축으로 천천히 맴돌며 부풀었다 줄어듦
         v.copy(g.dir)
           .multiplyScalar(g.r)
           .applyAxisAngle(
@@ -233,7 +245,7 @@ export function createGlobesBody(color: string, seed: number): Body3D {
 
 /* ── 들끓는 덩어리 ─────────────────────────────────────── */
 
-/** 덩어리 표면을 들끓게 하는 값 (-1~1 언저리) */
+/** 덩어리 표면을 들끓게 하는 값 (−1~1 언저리): 사인 물결 몇 개를 곱하고 더함 */
 function boil(x: number, y: number, z: number, t: number) {
   return (
     Math.sin(x * 3.1 + t * 0.7) *
@@ -243,6 +255,7 @@ function boil(x: number, y: number, z: number, t: number) {
   )
 }
 
+// 들끓는 구: 쉬는 자세의 정점을 기억해 두고 매 프레임 반지름 방향으로 부풀림
 function boilingSphere(radius: number) {
   const geometry = new IcosahedronGeometry(radius, 3)
   const position = geometry.attributes.position
@@ -266,6 +279,7 @@ function boilingSphere(radius: number) {
   }
 }
 
+// 들끓는 덩어리
 export function createBlobBody(
   color: string,
   seed: number,
@@ -288,6 +302,7 @@ export function createBlobBody(
     base.pose.add(hologramPair(tube.geometry, base.body, base.wire))
     return { dir, tube, phase: random() * 6.28, length: 0.6 + random() * 0.35 }
   })
+  // 날개 두 쌍 (혼돈)
   const wings = winged
     ? [0, 1].map((k) => {
         const pair = new WingPair(
@@ -304,7 +319,7 @@ export function createBlobBody(
         return pair
       })
     : []
-  // 표면의 눈·입 같은 별
+  // 표면의 눈·입 같은 별 26개와 촉수 끝의 별
   const picked = spreadPick(blob.rest, blob.rest.length / 3, 26)
   const tips = tentacles.length
   const stars = new Constellation(
@@ -326,6 +341,7 @@ export function createBlobBody(
       picked.forEach((i, k) => stars.set(k, v.fromBufferAttribute(position, i)))
       tentacles.forEach((ten, k) => {
         side.crossVectors(ten.dir, w.set(0, 1, 0)).normalize()
+        // 촉수의 등뼈: 뿌리에서 뻗으며 옆·위아래로 물결침
         for (let i = 0; i < ten.tube.count; i++) {
           const s = i / (ten.tube.count - 1)
           v.copy(ten.dir)
@@ -358,6 +374,7 @@ export function createBlobBody(
 
 /* ── 눈 ────────────────────────────────────────────────── */
 
+// 눈: 눈알, 홍채, 검은 눈동자, 위아래 눈꺼풀, 핏줄, 둘레 원반
 export function createEyeBody(color: string, seed: number): Body3D {
   const base = frame(color)
   const eye = new Group()
@@ -367,6 +384,7 @@ export function createEyeBody(color: string, seed: number): Body3D {
   eye.add(hologramPair(ball, base.body, base.wire))
   const irisMesh = hologramPair(iris, base.body, base.wire)
   irisMesh.position.z = 0.52
+  // 검은 눈동자 (홍채보다 조금 앞에, 나중에 그려 위에 덮임)
   const pupil = new Mesh(
     new CircleGeometry(0.15, 32),
     new MeshBasicMaterial({
@@ -379,6 +397,7 @@ export function createEyeBody(color: string, seed: number): Body3D {
   pupil.position.z = 0.53
   pupil.renderOrder = 9
   eye.add(irisMesh, pupil)
+  // 위아래 눈꺼풀 (고리의 일부를 납작하게)
   for (const k of [1, -1]) {
     const arc = hologramPair(lid, base.body, base.wire)
     arc.rotation.z = k > 0 ? Math.PI * 0.075 : Math.PI * 1.075
@@ -414,6 +433,7 @@ export function createEyeBody(color: string, seed: number): Body3D {
   const disk = orbitDisk(color, 260, 0.75, 1, seed)
   base.pose.add(eye, disk.stars.lines, disk.stars.stars)
   const tilt = new Matrix4().makeRotationX(1.2)
+  // 카메라 위치를 몸 좌표로 바꿀 때 쓰는 값
   const camera = new Vector3()
   const inverse = new Matrix4()
   return {
@@ -421,11 +441,12 @@ export function createEyeBody(color: string, seed: number): Body3D {
     update(f) {
       base.step(f)
       const t = f.reducedMotion ? 0 : f.time
-      // 늘 보는 이(카메라)를 바라봄
+      // 늘 보는 이(카메라)를 바라봄: 카메라 위치를 몸 좌표로 바꿔 lookAt
       base.pose.updateMatrixWorld(true)
       inverse.copy(base.pose.matrixWorld).invert()
       camera.setFromMatrixPosition(f.camera.matrixWorld).applyMatrix4(inverse)
       eye.lookAt(camera)
+      // 눈동자가 천천히 커졌다 작아짐
       pupil.scale.setScalar(1 + 0.25 * Math.sin(t * 0.7))
       ;(pupil.material as MeshBasicMaterial).opacity = 0.92 * f.opacity
       const scale = scaleOf(base.pose)
@@ -446,6 +467,7 @@ export function createEyeBody(color: string, seed: number): Body3D {
 
 /* ── 바퀴 속의 바퀴 ────────────────────────────────────── */
 
+// 바퀴 속의 바퀴: 바퀴 셋과 빛 핵, 테두리의 눈
 export function createWheelsBody(color: string): Body3D {
   const base = frame(color)
   const torus = new TorusGeometry(0.8, 0.04, 6, 72)
@@ -482,8 +504,8 @@ export function createWheelsBody(color: string): Body3D {
       wheels.forEach((wheel, k) => {
         wheel.updateMatrix()
         const r = k === 2 ? 0.55 : 0.8
+        // 테두리에 가득한 눈
         for (let i = 0; i < perWheel; i++) {
-          // 테두리에 가득한 눈
           const a = (i / perWheel) * Math.PI * 2
           stars.set(
             k * perWheel + i,
@@ -511,6 +533,7 @@ export function createWheelsBody(color: string): Body3D {
 
 /* ── 항성 수확기 ───────────────────────────────────────── */
 
+// 항성 수확기: 팔면체 핵, 고리 둘, 앞의 깔때기, 팔 셋, 집광판 20장
 export function createHarvesterBody(color: string): Body3D {
   const base = frame(color)
   const geometries: BufferGeometry[] = [
@@ -531,7 +554,7 @@ export function createHarvesterBody(color: string): Body3D {
   funnel.rotation.x = -Math.PI / 2
   funnel.position.z = 0.62
   base.pose.add(core, ringA, ringB, funnel)
-  // 깔때기 가장자리와 핵을 잇는 팔 셋
+  // 깔때기 가장자리와 핵을 잇는 팔 셋 (원기둥을 두 점 사이에 놓음)
   for (let k = 0; k < 3; k++) {
     const a = (k / 3) * Math.PI * 2
     const arm = hologramPair(armG, base.body, base.wire)
@@ -545,6 +568,7 @@ export function createHarvesterBody(color: string): Body3D {
     arm.scale.set(1, from.distanceTo(to), 1)
     base.pose.add(arm)
   }
+  // 바깥 고리에 붙은 집광판 (InstancedMesh)
   const panels = 20
   const fill = new InstancedMesh(panelG, base.body, panels)
   const lines = new InstancedMesh(panelG, base.wire, panels)
@@ -560,6 +584,7 @@ export function createHarvesterBody(color: string): Body3D {
     fill.setMatrixAt(i, m.compose(v, qa, one))
   }
   fill.instanceMatrix.needsUpdate = true
+  // 별: 집광판마다 하나, 빨려 드는 빛 12개, 핵 하나
   const stars = new Constellation(color, panels + 13, new Uint16Array(0), 0.05)
   base.pose.add(stars.lines, stars.stars)
   return {
@@ -571,6 +596,7 @@ export function createHarvesterBody(color: string): Body3D {
       ringA.rotation.set(Math.PI / 2, 0, t * 0.35)
       ringB.rotation.set(0.45, 0, -t * 0.22)
       ringB.updateMatrix()
+      // 집광판 별은 도는 고리를 따라감
       for (let i = 0; i < panels; i++) {
         const a = (i / panels) * Math.PI * 2
         stars.set(
@@ -580,8 +606,8 @@ export function createHarvesterBody(color: string): Body3D {
             .applyMatrix4(ringB.matrix),
         )
       }
+      // 깔때기 입구에서 빨려 드는 빛 (0→1로 흐르다 다시 처음부터)
       for (let i = 0; i < 12; i++) {
-        // 깔때기 입구에서 빨려 드는 빛
         const a = (i / 12) * Math.PI * 2 + t * 1.2
         const k = (t * 0.6 + i / 12) % 1
         stars.set(
@@ -609,6 +635,7 @@ export function createHarvesterBody(color: string): Body3D {
 
 /* ── 날개 여러 쌍 (천사) ───────────────────────────────── */
 
+// 날개 여러 쌍 (천사): 빛 핵, 날개, 둘레를 도는 얼굴, 후광
 export function createWingedBody(
   color: string,
   pairs: number,
@@ -641,6 +668,7 @@ export function createWingedBody(
     base.pose.add(pair.object)
     return pair
   })
+  // 핵 둘레를 도는 얼굴들 (케루빔은 넷)
   const ring = new Group()
   const faceMeshes = Array.from({ length: faces }, (_, k) => {
     const mesh = hologramPair(faceG, base.body, base.wire)
@@ -663,6 +691,7 @@ export function createWingedBody(
       const t = f.reducedMotion ? 0 : f.time
       ring.rotation.y = t * 0.3
       ring.updateMatrix()
+      // 핵 둘레를 도는 별 12개
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2 - t * 0.4
         stars.set(
@@ -691,6 +720,7 @@ export function createWingedBody(
 
 /* ── 색채 ──────────────────────────────────────────────── */
 
+// 색채: 들끓는 안개와 600개의 빛 티끌
 export function createColourBody(color: string, seed: number): Body3D {
   const base = frame(color)
   const random = seededRandom(seed)
@@ -712,10 +742,11 @@ export function createColourBody(color: string, seed: number): Body3D {
       base.step(f)
       const t = f.reducedMotion ? 0 : f.time
       blob.update(t, 0.22)
-      // 몸 빛깔도 천천히 이름 없는 색으로 바뀜
+      // 몸 빛깔도 천천히 이름 없는 색으로 바뀜 (색상환을 25초에 한 바퀴)
       hue.setHSL((t * 0.04) % 1, 0.65, 0.62)
       base.body.uniforms.uColor.value.copy(hue)
       base.wire.uniforms.uColor.value.copy(hue)
+      // 티끌은 무리 몸처럼 리사주 곡선을 그리며, 저마다 다른 빛깔
       motes.forEach((d, i) => {
         const a = d.u * 6.283 + t * (0.4 + d.speed * 8)
         const b = d.s * 6.283 + t * (0.3 + d.speed * 6)
