@@ -168,6 +168,11 @@
   color: var(--muted);
 }
 
+/* 사건 다시 보기 단추: 줄 끝으로 밀어 날짜·종류 글자와 겹치지 않게 함 */
+.eventView {
+  margin-left: auto;
+}
+
 .tag {
   padding: 0 0.35rem;
   border: 1px solid currentcolor;

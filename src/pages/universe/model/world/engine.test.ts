@@ -151,6 +151,15 @@ describe('별 폭발', () => {
     expect(far.earth.ozone).toBeGreaterThan(0.98)
     expect(texts(far)).toMatch(/반달|보름달|낮에도/)
   })
+
+  it('사건 다시 보기: 실제 별은 그 규모의 천체로, 가상 원천은 볼 곳 없이 기록한다', () => {
+    const real = triggerBlast(fresh(), 'betelgeuse').state
+    expect(real.events[0].focus).toEqual({ scale: 'stars', id: 'betelgeuse' })
+    const magnetar = triggerBlast(fresh(), 'sgr1806').state
+    expect(magnetar.events[0].focus).toEqual({ scale: 'galaxy', id: 'sgr1806' })
+    const imaginary = triggerBlast(fresh(), 'near-25').state
+    expect(imaginary.events[0].focus).toBeUndefined()
+  })
 })
 
 describe('태양의 미래', () => {

@@ -7,6 +7,7 @@
  */
 import type { Text } from '@/shared/i18n'
 import type { Vec3 } from '@/shared/lib'
+import type { ScaleId } from '../view'
 import type { BodyId } from '../solar/bodies'
 import type { OrbitOverride } from '../solar/ephemeris'
 import type {
@@ -237,11 +238,19 @@ export interface War {
 export type Tone = 'info' | 'warn' | 'danger' | 'good'
 
 // 사건 기록 한 줄
+/** 사건 기록에서 '보기'를 누르면 옮겨 갈 곳 (규모와 그 규모의 장면 대상 ID) */
+export interface LogFocus {
+  scale: ScaleId
+  id: string
+}
+
 export interface LogEvent {
   id: number
   year: number
   text: Text
   tone: Tone
+  // 대상이 분명한 사건에만 있음. 사건 기록은 저장·공유하지 않으므로 옛 저장본과 호환 걱정이 없습니다
+  focus?: LogFocus
 }
 
 // 미션 종류

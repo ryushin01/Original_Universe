@@ -404,6 +404,7 @@ export const MESSAGES = {
   'log.warn': ['주의', 'Caution'],
   'log.danger': ['경보', 'Alert'],
   'log.good': ['완료', 'Done'],
+  'log.view': ['보기', 'View'],
   // 미션
   'mission.title': ['미션', 'Missions'],
   'mission.start': ['시작', 'Start'],

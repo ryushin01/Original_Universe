@@ -75,7 +75,8 @@ import {
   josa,
   nameOf,
 } from './text'
-import type { MissionId, WorldState } from './types'
+import type { LogFocus, MissionId, WorldState } from './types'
+import { beingSceneId, objectName, warSceneId } from '../objects'
 import {
   CIV_LEVEL_BY_ID,
   civLevel,
@@ -181,6 +182,13 @@ export function jumpTo(state: WorldState, year: number): Outcome {
 
 // ── 충돌 ──
 // 소행성·혜성을 충돌 궤도에 올림
+/** 별 폭발 사건의 '보기' 대상: 실제 천체만 별·은하 규모 목록에 있어 그 규모로 옮기고, 가상 원천은 대상 없음 */
+function blastFocus(id: string): LogFocus | undefined {
+  if (objectName('stars', id)) return { scale: 'stars', id }
+  if (objectName('galaxy', id)) return { scale: 'galaxy', id }
+  return undefined
+}
+
 export function launchImpact(state: WorldState, input: ImpactInput): Outcome {
   if (isRemoved(state, input.target))
     return fail(
@@ -205,6 +213,7 @@ export function launchImpact(state: WorldState, input: ImpactInput): Outcome {
         : `${impact.designation}: a ${formatKm(input.diameterM / 1000, l)} ${kind.toLowerCase()} will hit ${nameOf(input.target, l)} in ${formatDuration(input.warningYears, l)}.`
     }),
     'warn',
+    { scale: 'solar', id: input.target },
   )
   // 행성 방위 요격망이 있으면 자동으로 요격 임무를 보냄
   s = autoIntercept(s)
@@ -293,6 +302,7 @@ export function launchStorm(
         : `A ${spec.name.en} CME erupts at ${formatSig(spec.speedKms, l)} km/s. ${reach ? `In its path: ${reach}` : 'It misses every planet.'}`
     }),
     'warn',
+    { scale: 'solar', id: 'sun' },
   )
   return done(
     s,
@@ -381,6 +391,7 @@ export function triggerBlast(state: WorldState, sourceId: string): Outcome {
     }),
     // 피해 크기에 따라 사건의 성격을 정함
     loss >= 0.3 ? 'danger' : loss >= 0.05 ? 'warn' : 'info',
+    blastFocus(source.id),
   )
   return done(
     s,
@@ -432,6 +443,7 @@ export function launchFlyby(state: WorldState, input: FlybyInput): Outcome {
         : `${flyby.name.en}: closest approach of ${closest} AU in ${when}.${engine}`
     }),
     'warn',
+    { scale: 'solar', id: 'intruder' },
   )
   return done(
     s,
@@ -486,6 +498,7 @@ export function startMeteorStorm(state: WorldState, showerId: string): Outcome {
         : `Earth will cross a dense dust trail from ${shower.parent.en}: the ${shower.name.en} become a meteor storm on ${formatSimDate(peak, l)}.`,
     ),
     'warn',
+    { scale: 'solar', id: 'earth' },
   )
   return done(
     s,
@@ -593,6 +606,7 @@ export function summon(state: WorldState, raw: SummonInput): Outcome {
           : `${rival.name.en} rises against ${a.name.en} ${site.name.en.toLowerCase()}; the clash lasts until ${formatSimDate(battle.endYear, l)}.`,
       ),
       'warn',
+      { scale: 'solar', id: beingSceneId(input.being) },
     )
     return done(
       s,
@@ -627,6 +641,7 @@ export function summon(state: WorldState, raw: SummonInput): Outcome {
         : `${a.name.en} and ${rival.name.en} clash (${site.name.en}) until ${formatSimDate(battle.endYear, l)}.`
     }),
     rival ? 'warn' : 'danger',
+    { scale: 'solar', id: beingSceneId(a.id) },
   )
   return done(
     s,
@@ -1036,6 +1051,7 @@ export function declareWar(state: WorldState, input: WarDeclaration): Outcome {
         : `A space war breaks out ${site.name.en.toLowerCase()}: ${title.en} (${FLEET_SIZES[war.size].name.en.toLowerCase()}, strength ${Math.round(war.aPower)} vs ${Math.round(war.bPower)}). It should end around ${formatSimDate(war.endYear, l)}.`,
     ),
     'danger',
+    { scale: 'solar', id: warSceneId(war.id) },
   )
   return done(
     s,
