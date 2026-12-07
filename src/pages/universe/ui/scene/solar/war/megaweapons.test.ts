@@ -1,3 +1,6 @@
+/**
+ * 테스트: 대형 병기 3D 꼴
+ */
 import { describe, expect, it } from 'vitest'
 import { MEGAWEAPONS, MEGAWEAPON_IDS } from '../../../../model/war/catalog'
 import { buildMegaweapon, megaweaponShape } from './megaweapons'

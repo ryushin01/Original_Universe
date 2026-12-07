@@ -1,9 +1,12 @@
 /**
- * 우주 대전 3D: 두 세력의 함대를 싸움터 양쪽에 대형으로 세우고, 광선·탄과 폭발, 도착 연출
+ * 우주 대전 3D 층입니다. 두 세력의 함대를 싸움터 양쪽에 대형으로 세우고, 광선·탄과 폭발, 도착 연출
  * (워프 진입, 차원 균열, 시간의 틈, 벌레떼, 고대 요새의 깨어남), 행성 파괴포 발사를 그립니다.
  * 남은 전력(world/war.ts의 warStrength)만큼 함선이 남고, 줄어든 만큼 폭발하며 사라집니다.
  * 함대 옆에는 대형 병기가 떠서 깨어나 차례마다 쏘고, 함대 뒤 위쪽에는 가세한 신적 존재가
  * 거대한 몸으로 서서 신의 일격을 내리치며, 두 존재는 결투해 진 쪽이 쓰러집니다.
+ *
+ * 구조: 전쟁 하나마다 Visual(물체 묶음)을 만들고, 매 프레임 updateVisual이 함대·광선·병기·존재·탄을 차례로 고칩니다.
+ * 같은 모양의 함선은 InstancedMesh 하나로 모아 그려 그리기 호출을 줄입니다.
  */
 import {
   AdditiveBlending,
@@ -85,7 +88,7 @@ const VISIBLE_MAX: Record<ShipClassId, number> = {
   fortress: 1,
 }
 
-/** 함대 대형의 줄 (앞 +z가 적 쪽) */
+/** 함대 대형의 줄 (앞 +z가 적 쪽): 작은 함선은 앞에, 큰 함선은 뒤에 */
 const ROW: Record<ShipClassId, number> = {
   fighter: 0.55,
   interceptor: 0.55,
@@ -108,6 +111,7 @@ const ROW: Record<ShipClassId, number> = {
 const HALF_GAP = 1.9
 /** 동시에 그리는 광선·탄 수 */
 const BEAMS = 28
+// 폭발, 행성 파괴포, 도착 연출이 이어지는 시간 (초)
 const BOOM_SECONDS = 0.9
 const KILLER_SECONDS = 2.6
 const ARRIVAL_SECONDS = 1.4
@@ -119,7 +123,10 @@ const CHAMPION_ROW = 5
 /** 대형 병기가 깨어나며 펼쳐지는 시간 (초) */
 const AWAKEN_SECONDS = 3
 
-/** 신적 존재의 3D 몸 묶음 (존재 층과 같은 묶음을 따로 받음) */
+/**
+ * 신적 존재의 3D 몸 묶음 (존재 층과 같은 묶음을 따로 받음).
+ * ??= 는 "비어 있을 때만 넣기"라 import를 한 번만 시작합니다
+ */
 let bodiesModule: Promise<typeof import('../beings/bodies')> | null = null
 const loadBodies = () => (bodiesModule ??= import('../beings/bodies'))
 
@@ -132,10 +139,12 @@ const SPIN: Partial<Record<string, { axis: Vector3; speed: number }>> = {
   prism: { axis: new Vector3(0, 1, 0), speed: 0.15 },
 }
 
+// 함선 한 척의 자리
 interface Slot {
   cls: ShipClassId
   /** 함대 안 자리: x 옆, y 위, z 앞(적 쪽) */
   home: Vector3
+  // 흔들림 위상, 작은 함선인지, 모양 열쇠, 그 모양 InstancedMesh 안의 번호, 살아 있는지
   phase: number
   small: boolean
   key: string
@@ -145,6 +154,7 @@ interface Slot {
   pos: Vector3
 }
 
+// 한 편의 함대
 interface Fleet {
   faction: Faction
   /** a는 +1, b는 −1 (싸움터 축의 어느 쪽인지) */
@@ -155,13 +165,16 @@ interface Fleet {
   side: Vector3
   turn: Quaternion
   slots: Slot[]
+  // 모양 열쇠 → 몸·선 InstancedMesh (모양을 받으면 채움)
   meshes: Map<string, { body: InstancedMesh; wire: InstancedMesh }>
+  // 세력 색의 홀로그램 재질 (몸과 선), 도착 문, 지금 불투명도
   bodyMaterial: ShaderMaterial
   wireMaterial: ShaderMaterial
   portal: Group | null
   opacity: number
 }
 
+// 광선 하나 (쏜 함선, 맞는 함선, 쏜 편, 시작, 수명, 색)
 interface Beam {
   from: Slot | null
   to: Slot | null
@@ -171,6 +184,7 @@ interface Beam {
   color: string
 }
 
+// 폭발 하나
 interface Boom {
   mesh: Mesh
   start: number
@@ -194,6 +208,7 @@ interface Champion {
   side: 0 | 1
   /** 그 편에서 내세운 순번 (결투 짝·자리) */
   index: number
+  // 묶음, 빛무리, 3D 몸(받기 전에는 null), 몸이 나타난 정도, 불투명도, 쓰러졌는지
   root: Group
   aura: Mesh
   body: Body3D | null
@@ -202,6 +217,7 @@ interface Champion {
   fell: boolean
   /** 이미 그린 일격 수 */
   struck: number
+  // 바라보는 방향
   facing: Vector3
 }
 
@@ -217,23 +233,28 @@ interface Shot {
   meshes: Mesh[]
   /** 무리 탄의 옆 흔들림 */
   offsets: Vector3[]
+  // 맞았는지 (폭발을 한 번만 일으키려고)
   hit: boolean
 }
 
+// 전쟁 하나를 그리는 물체 묶음
 interface Visual {
   id: number
   root: Group
   fleets: [Fleet, Fleet]
   beams: Beam[]
+  // 함대 사이 광선들 (선분 하나에 광선 하나)
   lines: LineSegments
   /** 전장 밖으로 길게 뻗는 장거리 레이저 (붉은색이 많음) */
   lances: LaserStorm
   booms: Boom[]
+  // 고르기용 구, 싸움터 가운데, 크기
   pick: Mesh
   center: Vector3
   radius: number
   /** 처음 그린 시각 (장면 시간, 도착 연출) */
   appear: number | null
+  // 행성 파괴포: 쏜 시각, 표적 위치, 광선, 섬광
   killer: {
     firedAt: number | null
     target: Vector3 | null
@@ -247,9 +268,11 @@ interface Visual {
   /** 결투 장면을 그린 진 존재들 */
   dueled: Set<string>
   shots: Shot[]
+  // 정리했는지 (늦게 도착한 모양·몸을 붙이지 않으려고)
   disposed: boolean
 }
 
+// 태양계 장면이 쓰는 인터페이스
 export interface WarLayer {
   group: Group
   pickables: Mesh[]
@@ -260,6 +283,7 @@ export interface WarLayer {
   dispose(): void
 }
 
+// 계산에 다시 쓰는 임시 값들 (매 프레임 새로 만들지 않으려고)
 const m4 = new Matrix4()
 const q4 = new Quaternion()
 const s3 = new Vector3()
@@ -279,11 +303,13 @@ function makeSlots(faction: Faction, war: War): Slot[] {
   const slots: Slot[] = []
   const keyCount = new Map<string, number>()
   for (const { cls, count } of fleetOf(faction, war.size)) {
+    // 함급마다 보일 척 수
     const shown = Math.min(VISIBLE_MAX[cls.id], count)
     const small = SMALL_CLASSES.includes(cls.id)
     const key = lookKey(lookOf(faction.id, cls.id))
     for (let i = 0; i < shown; i++) {
       const spread = small ? 1.3 : 0.32 + shown * 0.12
+      // 작은 함선은 넓게 흩어지고, 큰 함선은 옆으로 나란히 섬
       const home = small
         ? new Vector3(
             (random() - 0.5) * 2 * spread,
@@ -295,6 +321,7 @@ function makeSlots(faction: Faction, war: War): Slot[] {
             (random() - 0.5) * 0.25,
             ROW[cls.id] + (random() - 0.5) * 0.1,
           )
+      // 같은 모양끼리 InstancedMesh 안의 번호를 차례로
       const index = keyCount.get(key) ?? 0
       keyCount.set(key, index + 1)
       slots.push({
@@ -312,10 +339,11 @@ function makeSlots(faction: Faction, war: War): Slot[] {
   return slots
 }
 
-/** 균열·시간의 틈 같은 도착 문 */
+/** 균열·시간의 틈 같은 도착 문 (그 밖의 도착 방식은 없음) */
 function makePortal(faction: Faction): Group | null {
   if (faction.arrival !== 'rift' && faction.arrival !== 'time') return null
   const portal = new Group()
+  // 세력 색의 빛나는 재질
   const material = () =>
     new MeshBasicMaterial({
       color: faction.color,
@@ -324,12 +352,14 @@ function makePortal(faction: Faction): Group | null {
       depthWrite: false,
       blending: AdditiveBlending,
     })
+  // 차원 균열: 고리 하나와 빛
   if (faction.arrival === 'rift') {
     const glow = makeGlow(faction.color, 1.7, 0.9)
+    // 매 프레임 카메라를 보게 할 빛이라는 표시
     glow.userData.glow = true
     portal.add(new Mesh(new TorusGeometry(0.95, 0.05, 8, 48), material()), glow)
+    // 시간의 틈: 서로 반대로 도는 두 고리와 빛
   } else {
-    // 시간의 틈: 서로 반대로 도는 두 고리와 눈금
     const outer = new Mesh(new TorusGeometry(0.9, 0.025, 6, 60), material())
     const inner = new Mesh(new TorusGeometry(0.62, 0.02, 6, 48), material())
     outer.name = 'outer'
@@ -341,6 +371,7 @@ function makePortal(faction: Faction): Group | null {
   return portal
 }
 
+// 한 편의 함대를 만듦
 function makeFleet(faction: Faction, war: War, sign: 1 | -1): Fleet {
   return {
     faction,
@@ -358,6 +389,7 @@ function makeFleet(faction: Faction, war: War, sign: 1 | -1): Fleet {
   }
 }
 
+// 전쟁 하나의 물체 묶음을 만듦
 function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
   const root = new Group()
   const fleets: [Fleet, Fleet] = [
@@ -365,7 +397,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
     makeFleet(FACTION_BY_ID[war.b], war, -1),
   ]
   for (const fleet of fleets) if (fleet.portal) root.add(fleet.portal)
-  // 광선·탄: 선분마다 색 (덧셈 섞기라 어두우면 흐려짐)
+  // 광선·탄: 선분마다 색 (가산 혼합이라 어두우면 흐려짐)
   const geometry = new BufferGeometry()
   geometry.setAttribute(
     'position',
@@ -389,7 +421,9 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
     new SphereGeometry(1, 12, 8),
     new MeshBasicMaterial({ visible: false }),
   )
+  // 고르면 `war:<번호>`
   pick.userData.id = warSceneId(war.id)
+  // 행성 파괴포 광선과 섬광
   const killerBeam = new Mesh(
     new CylinderGeometry(1, 1, 1, 10, 1, true),
     new MeshBasicMaterial({
@@ -403,6 +437,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
   killerBeam.visible = false
   const killerFlash = makeGlow('#fff2c9', 1, 2.2)
   killerFlash.visible = false
+  // 결투 짝의 번개
   const pairs = Math.min(war.aBeings.length, war.bBeings.length)
   const arcs = Array.from({ length: pairs }, () => {
     const arc = new Line(
@@ -428,6 +463,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
     beams: Array.from({ length: BEAMS }, (_, k) => ({
       from: null,
       to: null,
+      // 광선은 두 편이 번갈아 쏨
       side: (k % 2) as 0 | 1,
       start: -1,
       life: 0,
@@ -468,9 +504,11 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
       const body = new Mesh(shape.geometry, fleet.bodyMaterial)
       const wire = new Mesh(shape.geometry, fleet.wireMaterial)
       for (const mesh of [body, wire]) {
+        // 함께 쓰는 꼴이라 이 전쟁을 정리할 때 지우지 않음 (disposeVisual이 봄)
         mesh.userData.sharedGeometry = true
         mesh.frustumCulled = false
       }
+      // 빛나는 핵 (세력의 첫 레이저 색)
       const core = makeGlow(
         fleet.faction.lasers[0] ?? fleet.faction.color,
         1,
@@ -489,6 +527,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
         fired: 0,
       })
     }
+    // 가세한 신적 존재
     beings.forEach((being, index) => {
       const info = BEING_BY_ID[being]
       if (!info) return
@@ -511,7 +550,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
         facing: new Vector3(0, 0, 1),
       }
       visual.champions.push(champion)
-      // 3D 몸은 따로 받아 오면 붙임 (그동안은 빛무리만)
+      // 3D 몸은 따로 받아 오면 붙임 (그동안은 빛무리만). 그사이 전쟁이 끝나 정리됐으면 버림
       loadBodies()
         .then((m) => m.createBody(info))
         .then((b) => {
@@ -528,6 +567,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
   })
   // 함선 모양은 따로 받아 오면 붙임 (같은 모양은 여러 전쟁이 함께 씀)
   for (const fleet of fleets) {
+    // 모양마다 몇 척인지 세어 InstancedMesh 크기로
     const counts = new Map<string, number>()
     for (const slot of fleet.slots)
       counts.set(slot.key, (counts.get(slot.key) ?? 0) + 1)
@@ -541,6 +581,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
           for (const mesh of [body, wire]) {
             mesh.frustumCulled = false
             mesh.userData.sharedGeometry = true
+            // 처음에는 크기 0으로 숨겨 둠 (다음 프레임에 자리를 잡음)
             m4.makeScale(0, 0, 0)
             for (let i = 0; i < count; i++) mesh.setMatrixAt(i, m4)
           }
@@ -553,6 +594,7 @@ function makeVisual(war: War, group: Group, pickables: Mesh[]): Visual {
   return visual
 }
 
+// 전쟁 하나의 물체를 모두 정리
 function disposeVisual(v: Visual, pickables: Mesh[]) {
   v.disposed = true
   // 신적 존재의 몸은 모델 틀을 함께 쓰므로 몸이 스스로 정리함
@@ -565,6 +607,7 @@ function disposeVisual(v: Visual, pickables: Mesh[]) {
   v.root.removeFromParent()
   const i = pickables.indexOf(v.pick)
   if (i >= 0) pickables.splice(i, 1)
+  // 함께 쓰는 모양은 남기고 나머지 모양·재질을 풂
   v.root.traverse((o) => {
     const mesh = o as Mesh
     if (!mesh.isMesh && !(o as LineSegments).isLineSegments) return
@@ -579,18 +622,23 @@ function disposeVisual(v: Visual, pickables: Mesh[]) {
   v.lances.dispose()
 }
 
+// 처음엔 빠르고 끝에서 느려지는 곡선 (0→1)
 const ease = (t: number) => 1 - (1 - t) ** 3
 
+// 우주 대전 층을 만듦
 export function createWarLayer(): WarLayer {
   const group = new Group()
   const pickables: Mesh[] = []
   const visuals = new Map<number, Visual>()
+  // 이번 프레임의 하늘 섬광 세기
   let skyFlash = 0
 
+  // 살아 있는 함선
   function liveSlots(fleet: Fleet) {
     return fleet.slots.filter((s) => s.alive)
   }
 
+  // 전쟁 하나를 고침
   function updateVisual(
     v: Visual,
     war: War,
@@ -599,11 +647,13 @@ export function createWarLayer(): WarLayer {
     anchors: SiteAnchors,
   ) {
     const now = ctx.elapsed
+    // 처음 그리는 프레임의 시각을 기억
     v.appear ??= now
     const sinceAppear = now - v.appear
     const scale = SITE_SCALE[war.site]
     const center = siteCenter(war.site, anchors)
-    // 존재의 격돌과 겹치지 않게 싸움터 가운데에서 조금 비켜 남
+    // 존재의 격돌과 겹치지 않게 싸움터 가운데에서 조금 비켜 남.
+    // 태양에서 바깥 방향(radial)과 위(up)로 싸움터의 축(axis)과 들어 올림 방향(lift)을 만듦
     const radial = center.clone().normalize()
     const axis = new Vector3().crossVectors(radial, up)
     if (axis.lengthSq() < 1e-6) axis.set(1, 0, 0)
@@ -616,19 +666,24 @@ export function createWarLayer(): WarLayer {
     v.pick.position.copy(center)
     v.pick.scale.setScalar(v.radius * 0.8)
 
+    // 남은 전력, 끝났는지, 끝난 뒤 옅어지는 정도
     const strength = warStrength(war, world.year)
     const over = war.status === 'over'
     const fade = over
       ? clamp(1 - (world.year - war.endYear) / WAR_AFTERGLOW_YEARS, 0, 1)
       : 1
     const reduced = ctx.reducedMotion
+    // '동작 줄이기'면 흔들림을 멈춤
     const t = reduced ? 0 : now
 
+    // 함대마다
     v.fleets.forEach((fleet, k) => {
       const side = k === 0 ? 'a' : 'b'
+      // 진 편은 사라지고, 이긴 편은 여운 기간 동안 옅어짐
       const lost = over && war.winner !== side
       const left = lost ? 0 : Math.min(1, strength[side])
       const goal = lost ? 0 : fade
+      // 불투명도를 목표로 부드럽게 (초당 약 3배 빠르기)
       fleet.opacity += (goal - fleet.opacity) * Math.min(1, ctx.dt * 3)
       const forward = axis.clone().multiplyScalar(fleet.sign)
       const origin = center.clone().addScaledVector(forward, -HALF_GAP * scale)
@@ -642,7 +697,7 @@ export function createWarLayer(): WarLayer {
         fleet.faction.arrival === 'swarm' || fleet.faction.arrival === 'awaken'
           ? arrival
           : 1
-      // 함대 축: x 옆(lift×forward), y 위(lift), z 앞(forward)
+      // 함대 축: x 옆(lift×forward), y 위(lift), z 앞(forward). 세 축으로 회전을 만듦
       const side3 = new Vector3().crossVectors(lift, forward).normalize()
       basis.makeBasis(side3, lift, forward)
       q4.setFromRotationMatrix(basis)
@@ -650,7 +705,7 @@ export function createWarLayer(): WarLayer {
       fleet.forward.copy(forward)
       fleet.side.copy(side3)
       fleet.turn.copy(q4)
-      // 남은 전력만큼 함선을 남김 (큰 함선은 늦게 잃음)
+      // 남은 전력만큼 함선을 남김 (작은 함선부터 잃고 큰 함선은 늦게 잃음). 방금 잃은 함선은 폭발
       const order = fleet.slots
         .map((slot, i) => ({ slot, i }))
         .sort((x, y) => SHIP_SIZE[x.slot.cls] - SHIP_SIZE[y.slot.cls])
@@ -661,14 +716,16 @@ export function createWarLayer(): WarLayer {
           boom(v, slot.pos, SHIP_SIZE[slot.cls] * scale * 3, now)
         slot.alive = alive
       })
+      // 함선마다 자리를 정해 InstancedMesh 행렬에 적음
       for (const slot of fleet.slots) {
         const local = slot.home.clone()
+        // 작은 함선은 적 쪽으로 돌진했다 돌아오는 고리를 그림
         if (slot.small) {
-          // 작은 함선은 적 쪽으로 돌진했다 돌아오는 고리를 그림
           local.z += 0.55 * Math.sin(t * 0.9 + slot.phase)
           local.x += 0.25 * Math.sin(t * 0.6 + slot.phase * 1.7)
           local.y += 0.15 * Math.cos(t * 0.8 + slot.phase)
         } else local.y += 0.03 * Math.sin(t * 0.4 + slot.phase)
+        // 함대 축으로 함대 안 자리를 장면 위치로 바꿈
         slot.pos
           .copy(origin)
           .addScaledVector(side3, local.x * scale)
@@ -676,18 +733,21 @@ export function createWarLayer(): WarLayer {
           .addScaledVector(forward, local.z * scale)
         const meshes = fleet.meshes.get(slot.key)
         if (!meshes) continue
+        // 잃은 함선은 크기 0으로 숨김
         const size = slot.alive ? SHIP_SIZE[slot.cls] * scale * grow : 0
         s3.setScalar(size)
         m4.compose(slot.pos, q4, s3)
         meshes.body.setMatrixAt(slot.index, m4)
         meshes.wire.setMatrixAt(slot.index, m4)
       }
+      // 행렬을 고쳤으니 GPU로 다시 올림
       for (const { body, wire } of fleet.meshes.values()) {
         body.instanceMatrix.needsUpdate = true
         wire.instanceMatrix.needsUpdate = true
       }
       setBodyUniforms(fleet.bodyMaterial, fleet.opacity, now)
       setBodyUniforms(fleet.wireMaterial, fleet.opacity * 0.55, now)
+      // 도착 문: 함대 뒤에, 고리가 돎
       if (fleet.portal) {
         fleet.portal.visible = fleet.opacity > 0.01 && !over
         fleet.portal.position
@@ -705,6 +765,7 @@ export function createWarLayer(): WarLayer {
       }
     })
 
+    // 광선, 장거리 레이저, 폭발, 행성 파괴포, 대형 병기, 신적 존재, 날아가는 일격
     updateBeams(v, now, over || reduced)
     updateLances(v, now, over || reduced, scale)
     updateBooms(v, now, ctx)
@@ -742,15 +803,17 @@ export function createWarLayer(): WarLayer {
       const enemy = v.fleets[1 - m.side]
       m.root.visible = fleet.opacity > 0.01
       if (!m.root.visible) continue
+      // 위아래로 천천히 흔들림
       const bob = 0.06 * Math.sin(t * 0.5 + m.side * 2)
       // 화면에서 함대 아래쪽에 떠 있음 (위에는 신적 존재, 가운데는 함대):
-      // 내려다보는 각도에서도 가리지 않게 카메라의 위 방향으로 벌림
+      // 내려다보는 각도에서도 가리지 않게 카메라의 위 방향으로 벌림 (카메라 행렬의 둘째 열이 위 방향)
       camUp.setFromMatrixColumn(ctx.camera.matrixWorld, 1)
       m.root.position
         .copy(fleet.origin)
         .addScaledVector(camUp, (bob - 1.25) * scale)
         .addScaledVector(fleet.forward, -0.6 * scale)
       m.root.quaternion.copy(fleet.turn)
+      // 도는 꼴이면 돌림
       const spin = SPIN[MEGAWEAPONS[m.id].form]
       if (spin && !reduced) m.root.rotateOnAxis(spin.axis, t * spin.speed)
       // 깨어나며 커지고 핵이 밝아짐
@@ -763,6 +826,7 @@ export function createWarLayer(): WarLayer {
         (0.8 + (reduced ? 0 : 0.35 * Math.sin(t * 2.2)))
       glow.uTime.value = ctx.elapsed
       faceCamera(m.core, ctx.camera)
+      // 새로 끝난 발사 차례가 있으면 쏨 (쏘는 자리를 장면 좌표로 바꿔 적 함대 가운데로)
       const fired = doneCount(war, m.side, 'megaweapon')
       if (fired > m.fired) {
         m.fired = fired
@@ -795,15 +859,18 @@ export function createWarLayer(): WarLayer {
     const reduced = ctx.reducedMotion
     const t = reduced ? 0 : ctx.elapsed
     const fallen = fallenBeings(war, world.year)
+    // 장면 길이 1이 화면 몇 픽셀인지 (몸의 선 굵기 계산용)
     const pixelScale =
       (ctx.height / 2) * ctx.camera.projectionMatrix.elements[5]
     camUp.setFromMatrixColumn(ctx.camera.matrixWorld, 1)
     camRight.setFromMatrixColumn(ctx.camera.matrixWorld, 0)
+    // 편마다 몇 명인지
     const counts = [0, 0]
     for (const c of v.champions) counts[c.side]++
     for (const c of v.champions) {
       const fleet = v.fleets[c.side]
       const enemy = v.fleets[1 - c.side]
+      // 결투에 진 존재는 쓰러지는 몸짓을 하고 천천히 사라짐
       if (fallen.has(c.being.id) && !c.fell) {
         c.fell = true
         c.body?.fall()
@@ -813,6 +880,7 @@ export function createWarLayer(): WarLayer {
       if (reduced) c.opacity = goal
       c.root.visible = c.opacity > 0.01
       if (!c.root.visible) continue
+      // 존재의 크기 (전승의 크기 비율을 0.7~1.4로 제한)
       const radius = CHAMPION_SIZE * scale * clamp(c.being.size ?? 1, 0.7, 1.4)
       // 화면에서 함대 뒤 위쪽 (카메라의 위 방향으로 벌림), 여럿이면 한 줄에 5명씩 나란히
       const cols = Math.min(counts[c.side], CHAMPION_ROW)
@@ -834,6 +902,7 @@ export function createWarLayer(): WarLayer {
         .multiplyScalar(0.8)
         .addScaledVector(toCamera, 0.6)
         .normalize()
+      // 3D 몸: 서서히 나타나고, 바라보는 방향으로 부드럽게 돌고(slerp), 몸의 움직임을 진행
       if (c.body) {
         c.bodyMix = reduced ? 1 : clamp(c.bodyMix + ctx.dt * 1.2, 0, 1)
         const object = c.body.object
@@ -852,6 +921,7 @@ export function createWarLayer(): WarLayer {
           pixelRatio: ctx.pixelRatio,
         })
       }
+      // 빛무리는 몸이 나타날수록 옅게
       c.aura.scale.setScalar(radius * 3.2)
       const glow = (c.aura.material as ShaderMaterial).uniforms
       glow.uIntensity.value = 0.45 * c.opacity * (1 - 0.35 * c.bodyMix)
@@ -896,9 +966,11 @@ export function createWarLayer(): WarLayer {
         mat.opacity = 0
         return
       }
+      // 번개 모양은 1/12초마다 바뀜 (시각으로 시드를 정함)
       const random = seededRandom(Math.floor(ctx.elapsed * 12) + v.id * 7 + i)
       const pts: Vector3[] = []
       const span = a.root.position.distanceTo(b.root.position)
+      // 두 존재 사이 19점을 카메라 위 방향으로 흔들어 지그재그로
       for (let k = 0; k <= 18; k++) {
         const p = a.root.position.clone().lerp(b.root.position, k / 18)
         if (k > 0 && k < 18 && !reduced)
@@ -911,6 +983,7 @@ export function createWarLayer(): WarLayer {
         : (0.2 + 0.35 * Math.abs(Math.sin(ctx.elapsed * 6 + v.id + i))) *
           Math.min(a.opacity, b.opacity)
     })
+    // 지난 차례의 결투를 아직 안 그렸으면 그림
     for (const r of war.rounds) {
       if (r.year > world.year) break
       for (const x of r.specials) {
@@ -934,7 +1007,7 @@ export function createWarLayer(): WarLayer {
     }
   }
 
-  /** 대형 병기·신의 일격 한 발을 시작 */
+  /** 대형 병기·신의 일격 한 발을 시작 (꼴마다 다른 물체를 만들어 붙임) */
   function startShot(
     v: Visual,
     o: {
@@ -946,6 +1019,7 @@ export function createWarLayer(): WarLayer {
       now: number
     },
   ) {
+    // 빛나는 반투명 재질
     const additive = (color: string, opacity = 0.9) =>
       new MeshBasicMaterial({
         color,
@@ -958,6 +1032,7 @@ export function createWarLayer(): WarLayer {
     const offsets: Vector3[] = []
     let life = 1.2
     switch (o.kind) {
+      // 광선·신의 일격: 원통 줄기와 맞는 곳의 섬광
       case 'beam':
       case 'divine':
         meshes.push(
@@ -969,6 +1044,7 @@ export function createWarLayer(): WarLayer {
         )
         life = o.kind === 'divine' ? 1.1 : 1.5
         break
+      // 질량탄: 빛나는 탄과 가는 꼬리
       case 'slug':
         meshes.push(
           makeGlow('#ffffff', 1, 2.4),
@@ -979,6 +1055,7 @@ export function createWarLayer(): WarLayer {
         )
         life = 0.9
         break
+      // 특이점: 검은 구와 빛
       case 'orb': {
         const core = new Mesh(
           new SphereGeometry(1, 16, 12),
@@ -988,6 +1065,7 @@ export function createWarLayer(): WarLayer {
         life = 1.8
         break
       }
+      // 무리 탄: 빛 12개가 흩어져 날아감
       case 'swarm':
         for (let i = 0; i < 12; i++) {
           meshes.push(makeGlow(o.color, 1, 1.4))
@@ -1001,6 +1079,7 @@ export function createWarLayer(): WarLayer {
         }
         life = 1.4
         break
+      // 파동: 퍼지는 그물 구와 빛
       case 'pulse': {
         const shell = new Mesh(
           new SphereGeometry(1, 24, 14),
@@ -1017,6 +1096,7 @@ export function createWarLayer(): WarLayer {
         life = 1.7
         break
       }
+      // 차원 절단: 초승달 날
       case 'wave':
         meshes.push(
           new Mesh(
@@ -1046,6 +1126,7 @@ export function createWarLayer(): WarLayer {
     })
   }
 
+  // 날아가는 일격들을 고치고, 끝난 것은 치움
   function updateShots(
     v: Visual,
     now: number,
@@ -1068,6 +1149,7 @@ export function createWarLayer(): WarLayer {
       dir.normalize()
       const at = (u: number) => from.clone().lerp(to, u)
       const fade = 1 - k
+      // 진행이 u를 넘으면 맞은 것으로 (폭발과 하늘 섬광 한 번)
       const hitAt = (u: number) => {
         if (shot.hit || k < u) return
         shot.hit = true
@@ -1091,8 +1173,8 @@ export function createWarLayer(): WarLayer {
           hitAt(0.05)
           break
         }
+        // 날아가는 탄과 꼬리: 앞 55% 동안 날아가 맞음
         case 'slug': {
-          // 날아가는 탄과 꼬리: 앞 55% 동안 날아가 맞음
           const u = clamp(k / 0.55, 0, 1)
           const [head, trail] = shot.meshes
           head.position.copy(at(u))
@@ -1112,8 +1194,8 @@ export function createWarLayer(): WarLayer {
           hitAt(0.55)
           break
         }
+        // 검은 구가 천천히 날아가 함대 가운데서 무너짐
         case 'orb': {
-          // 검은 구가 천천히 날아가 함대 가운데서 무너짐
           const u = clamp(k / 0.7, 0, 1)
           const [core, glow] = shot.meshes
           const r = size * 0.18 * (u < 1 ? 1 : 1 - (k - 0.7) / 0.3)
@@ -1127,6 +1209,7 @@ export function createWarLayer(): WarLayer {
           hitAt(0.7)
           break
         }
+        // 빛마다 조금씩 늦게 출발해 옆으로 흔들리며 날아감
         case 'swarm':
           shot.meshes.forEach((mesh, i) => {
             const delay = (i / shot.meshes.length) * 0.35
@@ -1140,8 +1223,8 @@ export function createWarLayer(): WarLayer {
           })
           hitAt(0.75)
           break
+        // 핵에서 퍼지는 파동이 적 함대를 지나감
         case 'pulse': {
-          // 핵에서 퍼지는 파동이 적 함대를 지나감
           const [shell, glow] = shot.meshes
           shell.position.copy(from)
           shell.scale.setScalar(Math.max(1e-3, length * 1.15 * ease(k)))
@@ -1154,8 +1237,8 @@ export function createWarLayer(): WarLayer {
           hitAt(0.8)
           break
         }
+        // 초승달 날이 커지며 날아가 전열을 가름
         case 'wave': {
-          // 초승달 날이 커지며 날아가 전열을 가름
           const u = clamp(k / 0.6, 0, 1)
           const [arc] = shot.meshes
           arc.position.copy(at(u))
@@ -1171,6 +1254,7 @@ export function createWarLayer(): WarLayer {
     })
   }
 
+  // 폭발 하나를 더함 (한 전쟁에 24개까지)
   function boom(v: Visual, at: Vector3, size: number, now: number) {
     if (v.booms.length > 24) return
     const mesh = makeGlow('#ffd2a0', 1, 1.8)
@@ -1193,6 +1277,7 @@ export function createWarLayer(): WarLayer {
       const palette = v.fleets[k].faction.lasers
       const color = palette[Math.floor(random() * palette.length)]
       const far = (40 + random() * 50) * scale
+      // 65%는 쏜 함선에서 적을 지나 멀리 뻗음
       if (random() < 0.65)
         return {
           from: from.clone(),
@@ -1215,6 +1300,7 @@ export function createWarLayer(): WarLayer {
     })
   }
 
+  // 폭발: 커지며 옅어지다 0.9초 뒤 치움
   function updateBooms(v: Visual, now: number, ctx: FrameContext) {
     v.booms = v.booms.filter((b) => {
       const k = (now - b.start) / BOOM_SECONDS
@@ -1232,6 +1318,7 @@ export function createWarLayer(): WarLayer {
     })
   }
 
+  // 함대 사이 광선: 수명이 끝나면 살아 있는 두 함선을 새로 골라 쏨
   function updateBeams(v: Visual, now: number, idle: boolean) {
     const position = v.lines.geometry.getAttribute(
       'position',
@@ -1254,6 +1341,7 @@ export function createWarLayer(): WarLayer {
         const palette = shooter.faction.lasers
         beam.color = palette[Math.floor(random() * palette.length)]
       }
+      // 세력의 주포 모양 (줄기 또는 날아가는 탄)
       const weapon = WEAPONS[shooter.faction.weapon]
       const age = (now - beam.start) / Math.max(beam.life, 1e-3)
       const on =
@@ -1263,6 +1351,7 @@ export function createWarLayer(): WarLayer {
         age >= 0 &&
         age <= 1 &&
         shooter.opacity > 0.05
+      // 쉬는 광선은 색을 검게 (가산 혼합이라 안 보임)
       if (!on) {
         for (let j = 0; j < 2; j++) color.setXYZ(k * 2 + j, 0, 0, 0)
         return
@@ -1271,8 +1360,8 @@ export function createWarLayer(): WarLayer {
       const p1 = beam.to!.pos
       let a = 0
       let b = 1
+      // 날아가는 탄: 짧은 토막이 쏜 쪽에서 맞는 쪽으로
       if (weapon.look === 'bolt') {
-        // 날아가는 탄: 짧은 토막이 쏜 쪽에서 맞는 쪽으로
         a = age * 0.85
         b = a + 0.15
       }
@@ -1288,6 +1377,7 @@ export function createWarLayer(): WarLayer {
         p0.y + (p1.y - p0.y) * b,
         p0.z + (p1.z - p0.z) * b,
       )
+      // 줄기는 가운데에서 가장 밝게
       const flicker =
         (weapon.look === 'beam' ? Math.sin(age * Math.PI) : 1) * shooter.opacity
       tint.set(beam.color).multiplyScalar(flicker)
@@ -1298,6 +1388,7 @@ export function createWarLayer(): WarLayer {
     color.needsUpdate = true
   }
 
+  // 행성 파괴포: 기함(드레드노트)에서 표적 천체로 굵은 광선과 섬광 (2.6초)
   function updateKiller(
     v: Visual,
     war: War,
@@ -1311,6 +1402,7 @@ export function createWarLayer(): WarLayer {
       const p = anchors.positions.get(war.target as BodyId)
       if (p) killer.target = (killer.target ?? new Vector3()).copy(p)
     }
+    // 발사 차례가 지났으면 처음 본 시각을 기억
     const fired = war.rounds.some(
       (r) => r.done && r.specials.some((s) => s.id === 'planet-killer'),
     )
@@ -1321,6 +1413,7 @@ export function createWarLayer(): WarLayer {
     )
     const shooter = shooterIndex >= 0 ? v.fleets[shooterIndex] : null
     const flagship = shooter?.slots.find((s) => s.cls === 'dreadnought')
+    // 표적 천체가 없으면 상대 함대 첫 함선으로
     const target =
       killer.target ??
       (shooter ? v.fleets[1 - shooterIndex].slots[0]?.pos : null)
@@ -1351,6 +1444,7 @@ export function createWarLayer(): WarLayer {
   return {
     group,
     pickables,
+    // 한 프레임: 사라진 전쟁은 정리하고, 새 전쟁은 만들고, 모두 고침
     update(ctx, anchors) {
       skyFlash = 0
       const world = ctx.world
@@ -1370,6 +1464,7 @@ export function createWarLayer(): WarLayer {
         updateVisual(v, war, world, ctx, anchors)
       }
     },
+    // `war:<번호>` → 싸움터 가운데와 크기
     target(sceneId) {
       const id = warIdOf(sceneId)
       const v = id !== null ? visuals.get(id) : undefined

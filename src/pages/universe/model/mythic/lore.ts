@@ -1,10 +1,14 @@
-import { both } from '@/shared/i18n'
-import type { Text } from '@/shared/i18n'
-
 /**
  * 우주적 존재의 전승 설명 (직접 쓴 한두 문장, 존재 id → 두 언어).
  * 첫 화면 묶음과 3D 워커에 실리지 않도록 따로 두고, 우주적 존재 탭·정보 카드가 처음 필요할 때 받습니다.
+ *
+ * 이 파일의 글자는 화면 글꼴 파일에 넣지 않고 나머지 글꼴 조각으로 그립니다 (scripts/fonts/config.json의 restOnly).
+ * 첫 화면에 나오지 않는 긴 설명 때문에 화면 글자 파일이 커지지 않게 하려는 것입니다.
  */
+import { both } from '@/shared/i18n'
+import type { Text } from '@/shared/i18n'
+
+// 존재 id → 전승 설명
 export const LORE: Record<string, Text> = {
   azathoth: both(
     '우주 한가운데에서 끝없이 들끓으며 잠든 눈먼 혼돈. 둘레의 존재들이 피리와 북으로 그 잠을 달랩니다.',

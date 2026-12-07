@@ -2,6 +2,7 @@
  * 문명 단계 정하기 (카르다쇼프 척도): 지구 문명의 단계를 올리거나 내리면 그 단계 문명이 쓰는 에너지와
  * 가진 구조물·함대로 바뀝니다. 올리면 그 단계의 구조물을 바로 완공하고, 내리면 단계가 지은 것만 허뭅니다
  * (직접 지은 구조물은 그대로).
+ *
  * 지구에서 쓰는 에너지는 결국 열이 되어 지구에 남으므로(지구가 흡수하는 햇빛 약 1.22×10¹⁷ W에 더해짐)
  * 폐열만큼 지구가 더워집니다. 다이슨 구조물처럼 우주에서 쓰는 에너지는 지구를 데우지 않습니다.
  * '지금'은 자연 성장(해마다 1.5%)으로 돌아가며, 지구에 사는 사람들이 쓰는 에너지의 폐열도 더합니다
@@ -13,12 +14,14 @@ import { PROJECT_BY_KIND } from '../projects/catalog'
 import type { ProjectKind } from '../projects/catalog'
 import type { WorldState } from './types'
 
+// 문명 단계 id: 고대, 산업 혁명기, 지금, Ⅰ·Ⅱ·Ⅲ단계
 export type CivLevelId =
   'ancient' | 'industrial' | 'today' | 'type1' | 'type2' | 'type3'
 
 /** 지구(와 태양) 곁을 도는 함대 규모 */
 export type CivFleet = 'none' | 'patrol' | 'armada' | 'grand'
 
+// 문명 단계 한 개
 export interface CivLevel {
   id: CivLevelId
   /** 이 단계의 카르다쇼프 척도 */
@@ -39,6 +42,7 @@ export const EARTH_ABSORBED_W = 1.22e17
 /** 지구 평균 기온 (K) */
 const EARTH_KELVIN = 288.15
 
+// Ⅰ단계 문명이 가진 구조물
 const TYPE1: ProjectKind[] = [
   'sentinel',
   'defense-net',
@@ -49,6 +53,7 @@ const TYPE1: ProjectKind[] = [
   'oneill',
 ]
 
+// Ⅱ단계: Ⅰ단계의 것에 더해 (전개 구문 ...으로 앞 목록을 펼쳐 넣음)
 const TYPE2: ProjectKind[] = [
   ...TYPE1,
   'mars-shield',
@@ -60,6 +65,7 @@ const TYPE2: ProjectKind[] = [
   'stellar-engine',
 ]
 
+// 단계 목록
 export const CIV_LEVELS: CivLevel[] = [
   {
     id: 'ancient',
@@ -136,10 +142,13 @@ export const CIV_LEVELS: CivLevel[] = [
   },
 ]
 
+// id → 단계 표. Object.fromEntries는 [키, 값] 쌍의 배열을 객체로 만듭니다.
+// 결과 타입이 넓게 잡히므로(아무 문자열 키) 정확한 타입을 알려 줍니다
 export const CIV_LEVEL_BY_ID = Object.fromEntries(
   CIV_LEVELS.map((c) => [c.id, c]),
 ) as Record<CivLevelId, CivLevel>
 
+// 문자열이 단계 id인지 (타입 가드). 공유 링크의 값처럼 믿을 수 없는 입력을 확인할 때 씁니다
 export const isCivLevelId = (id: string): id is CivLevelId =>
   Object.hasOwn(CIV_LEVEL_BY_ID, id)
 
@@ -150,6 +159,7 @@ export const civLevel = (state: WorldState): CivLevel | null =>
 /** 먼저 있어야 하는 구조물까지 더해 짓는 순서대로 */
 export function withRequirements(kinds: ProjectKind[]): ProjectKind[] {
   const out: ProjectKind[] = []
+  // 깊이 우선 탐색: 필요한 구조물을 먼저 방문해 목록에 넣고, 그다음 자신을 넣습니다 (이미 넣은 것은 건너뜀)
   const visit = (kind: ProjectKind) => {
     if (out.includes(kind)) return
     for (const need of PROJECT_BY_KIND[kind].requires ?? []) visit(need)
@@ -159,7 +169,10 @@ export function withRequirements(kinds: ProjectKind[]): ProjectKind[] {
   return out
 }
 
-/** 지구에서 쓰는 에너지 power(W)의 폐열로 오르는 지구 기온 (°C, 복사 평형) */
+/**
+ * 지구에서 쓰는 에너지 power(W)의 폐열로 오르는 지구 기온 (°C, 복사 평형).
+ * 내보내는 열은 온도의 네제곱에 비례하므로, 들어오는 열이 (1 + 비율)배가 되면 온도는 그 ¼제곱배가 됩니다
+ */
 export const wasteHeatC = (power: number) =>
   EARTH_KELVIN * ((1 + power / EARTH_ABSORBED_W) ** 0.25 - 1)
 

@@ -1,3 +1,16 @@
+/**
+ * 시뮬레이션 엔진입니다. "지금 상태와 흐른 시간"을 받아 "다음 상태"를 돌려주는 순수 함수들입니다.
+ *
+ * 한 프레임의 흐름 (tick → advanceTo):
+ *   1. 속도에 맞춰 이번 프레임에 갈 목표 시각을 정합니다.
+ *   2. 목표까지 가는 길에 "다음 사건"(완공, 충돌, 폭풍 도달, 태양 단계 변화 등)이 언제인지 찾습니다.
+ *   3. 그 시각까지 연속 과정(기온, 바다, 예산, N체 운동)을 적분하고(integrate)
+ *   4. 그 시각의 사건을 처리하고(processDue) 조건을 점검합니다(checkConditions).
+ *   5. 목표에 닿을 때까지 2~4를 되풀이합니다.
+ * 이렇게 하면 1초에 10억 년을 흘려도 사건을 건너뛰지 않고 제 시각에 처리합니다.
+ *
+ * 상태는 불변이라 모든 함수가 `s = { ...s, 바뀐 것 }` 꼴로 새 상태를 만들어 이어 갑니다.
+ */
 import { compose } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import {
@@ -82,10 +95,12 @@ import {
 import { nextWarYear, resolveWars, warDone } from './war'
 import type { Flyby, WorldState } from './types'
 
+// 처음 예산 ($B)
 export const START_BUDGET = 500
 /** 한 번에 적분하는 최대 구간 (년) */
 const MAX_CHUNK_YEARS = 5e7
 
+// 그 해의 처음 상태: 아무 사건도 구조물도 없는 오늘의 태양계
 export function initialWorld(year: number): WorldState {
   return {
     year,
@@ -127,22 +142,32 @@ export function initialWorld(year: number): WorldState {
   }
 }
 
+// 사건 기록 함수를 여기서도 내보냄 (조작 함수들이 엔진에서 함께 가져다 씀)
 export { log }
 
-/* ── 프레임 진행 ──────────────────────────────────────── */
-
-/** 브라우저 프레임마다 호출: 속도에 맞춰 시간을 진행합니다 */
+/**
+ * ── 프레임 진행 ──
+ * 브라우저 프레임마다 호출: 속도에 맞춰 시간을 진행합니다
+ */
 export function tick(state: WorldState, dtSeconds: number): WorldState {
+  // 멈춰 있으면 같은 상태를 그대로 돌려줌 (같은 객체라 화면도 다시 그리지 않음)
   if (!state.running) return state
+  // 흐른 실제 시간을 한도로 자름 (탭을 떠났다 돌아왔을 때 크게 건너뛰지 않게)
   const dt = clamp(dtSeconds, 0, MAX_FRAME_SECONDS)
+  // 이번 프레임에 흐를 시뮬레이션 시간 (년)
   let dy = SPEEDS[state.speedIndex].yearsPerSecond * dt
+  // N체 계산 중에는 한 프레임에 갈 수 있는 날 수를 제한
   if (state.nbody) dy = Math.min(dy, NBODY_MAX_DAYS_PER_FRAME / 365.25)
+  // 목표 시각: 시뮬레이션의 끝과 미션의 끝을 넘지 않게
   let target = Math.min(state.year + dy, MAX_YEAR)
   if (state.mission?.status === 'running')
     target = Math.min(target, state.mission.endYear)
+  // 더 갈 곳이 없으면 멈춤
   if (target <= state.year) return { ...state, running: false }
   let next = advanceTo(state, target)
+  // 느린 속도(1개월/초 이하)에서만 유성우 극대를 기록 (빠르면 해마다 쏟아져 기록이 넘침)
   if (state.speedIndex <= 3) next = logMeteorPeaks(state, next)
+  // 방금 시뮬레이션의 끝에 닿았으면 멈추고 알림
   if (next.year >= MAX_YEAR && state.year < MAX_YEAR)
     next = log(
       { ...next, running: false },
@@ -161,7 +186,9 @@ export function tick(state: WorldState, dtSeconds: number): WorldState {
  * (N체는 하루 단위로 적분하므로 긴 구간을 한 번에 계산하면 브라우저가 멈춤).
  */
 export function advanceTo(state: WorldState, target: number): WorldState {
+  // 실제로 갈 끝 시각 (N체가 시작되면 앞당겨짐)
   let end = target
+  // 이번 진행 중에 N체 계산이 새로 시작됐으면 끝 시각을 한 프레임 분량으로 줄임
   const limitIfEncounter = (s: WorldState) => {
     if (s.nbody && !state.nbody)
       end = Math.min(end, s.year + NBODY_MAX_DAYS_PER_FRAME / 365.25)
@@ -169,15 +196,19 @@ export function advanceTo(state: WorldState, target: number): WorldState {
   // 지금 시각에 이미 닿은 사건(예: 곧바로 N체 구역에 들어오는 근접 통과)부터 처리
   let s = processDue(state)
   limitIfEncounter(s)
+  // 혹시 모를 무한 반복을 막는 안전장치 (2,000번까지만)
   let guard = 0
   while (s.year < end && guard++ < 2000) {
-    // 긴 구간도 5천만 년마다 상태를 점검해 이정표가 제때 기록되게 함
+    // 다음에 멈출 시각: 끝, 다음 사건, 5천만 년 뒤 중 가장 이른 때.
+    // 긴 구간도 5천만 년마다 상태를 점검해 이정표(바다가 마르는 때 등)가 제때 기록되게 합니다
     const next = Math.min(end, nextEventYear(s, end), s.year + MAX_CHUNK_YEARS)
-    // 부동소수점 누적 오차 없이 사건 시각에 정확히 맞춤
+    // 그 시각까지 적분. 더해서 생기는 부동소수점 누적 오차 없이 사건 시각에 정확히 맞춥니다
     s = { ...integrate(s, next - s.year), year: next }
+    // 그 시각의 사건을 처리하고 조건을 점검
     s = processDue(s)
     s = checkConditions(s)
     limitIfEncounter(s)
+    // 이번 진행 중에 미션이 끝났으면 멈춤
     if (
       state.mission?.status === 'running' &&
       s.mission?.status !== 'running'
@@ -186,7 +217,9 @@ export function advanceTo(state: WorldState, target: number): WorldState {
       break
     }
   }
+  // 느린 속도거나 N체 중이면 행성 위치 기준 시각을 따라오게 함 (빠른 속도에서는 멈춰 둠)
   if (!isOrbitFrozen(s.speedIndex) || s.nbody) s = { ...s, orbitYear: s.year }
+  // 끝난 사건을 정리
   return pruneFinished(s)
 }
 
@@ -204,12 +237,15 @@ const STORM_DRAW_AU = 45
  */
 export function pruneFinished(state: WorldState): WorldState {
   const year = state.year
+  // 태양 폭풍: 알렸고, 닿을 곳에 다 닿았고, 앞면이 그리는 범위를 벗어났으면 끝.
+  // WorldState['storms'][number]는 "storms 배열의 항목 하나"의 타입입니다
   const stormDone = (st: WorldState['storms'][number]) =>
     st.announced &&
     st.hits.every((h) => h.done) &&
     stormFrontAu(st, year, STORM_CLASSES[st.cls].speedKms) > STORM_DRAW_AU
-  // 천체마다 최근에 맞은 충돌만 (impactYear 순서)
+  // 맞은 충돌: 천체마다 최근 것만 남김 (impactYear 순서)
   const keptHits = new Set<number>()
+  // 천체별로 맞은 충돌을 모음
   const hitsByBody = new Map<BodyId, Array<{ id: number; year: number }>>()
   for (const im of state.impacts) {
     if (im.status !== 'hit') continue
@@ -217,15 +253,18 @@ export function pruneFinished(state: WorldState): WorldState {
     list.push({ id: im.id, year: im.impactYear })
     hitsByBody.set(im.target, list)
   }
+  // 천체마다 시각 순으로 정렬해 마지막 6개만 남길 목록에 넣음
   for (const list of hitsByBody.values())
     list
       .sort((a, b) => a.year - b.year)
       .slice(-SHOWN_HITS_PER_BODY)
       .forEach((h) => keptHits.add(h.id))
+  // 맞은 충돌은 남길 목록에 없으면 끝, 빗나간 충돌은 1년 뒤 끝
   const impactDone = (im: WorldState['impacts'][number]) =>
     im.status === 'hit'
       ? !keptHits.has(im.id)
       : im.status === 'missed' && year - im.impactYear > 1
+  // 별 폭발: 그리는 최근 4개, 실제 천체, 아직 잔해가 오지 않은 것은 남김
   const recentBlasts = new Set(
     state.blasts.slice(-SHOWN_BLASTS).map((b) => b.id),
   )
@@ -233,12 +272,14 @@ export function pruneFinished(state: WorldState): WorldState {
     !recentBlasts.has(b.id) &&
     !(BLAST_SOURCES.find((x) => x.id === b.sourceId)?.real ?? false) &&
     (b.debrisYear === null || b.debrisDone)
+  // 오로라: 보이는 기간이 지났으면 끝
   const auroraDone = (a: WorldState['auroras'][number]) => a.untilYear <= year
   // 끝난 격돌은 3D에서 이긴 존재가 사라지는 동안만 남김 (미션 판정은 끝날 때 이미 함)
   const battleDone = (b: WorldState['battles'][number]) =>
     b.status === 'over' && year - b.endYear > BATTLE_AFTERGLOW_YEARS
 
-  // 지울 것이 있을 때만 새 배열을 만들어 바뀌지 않은 목록은 그대로 둠
+  // 지울 것이 있을 때만 새 배열을 만들어, 바뀌지 않은 목록은 같은 객체로 둡니다.
+  // 그래야 화면과 3D가 "이 목록은 안 바뀌었다"고 알아 다시 그리지 않습니다
   let s = state
   if (s.storms.some(stormDone))
     s = { ...s, storms: s.storms.filter((x) => !stormDone(x)) }
@@ -255,6 +296,7 @@ export function pruneFinished(state: WorldState): WorldState {
   return s
 }
 
+// 태양 단계가 바뀌는 사건 [이정표 id, 태양 나이]
 const STAGE_EVENTS: Array<[string, number]> = [
   ['stage-subgiant', STAGE_AGES.subgiant],
   ['stage-redGiant', STAGE_AGES.redGiant],
@@ -272,44 +314,56 @@ export function flybyTriggerYear(f: Flyby): number {
     : f.closestYear - approachYears(f.closestAu + f.shiftAu, f.speedKms)
 }
 
+// 지금 이후 limit까지 가장 먼저 오는 사건의 시각 (없으면 Infinity)
 function nextEventYear(s: WorldState, limit: number): number {
   let t = Infinity
+  // 후보 시각 하나를 살펴 더 이르면 기억
   const consider = (y: number) => {
     if (y > s.year && y <= limit && y < t) t = y
   }
+  // 구조물 완공
   for (const st of s.structures) if (!st.done) consider(st.completeYear)
+  // 충돌과 편향 임무 도착
   for (const im of s.impacts) {
     if (im.status !== 'incoming') continue
     consider(im.impactYear)
     for (const m of im.missions) if (!m.applied) consider(m.arriveYear)
   }
+  // 태양 폭풍 분출과 천체 도달
   for (const storm of s.storms) {
     if (!storm.announced) consider(storm.launchYear)
     for (const h of storm.hits) if (!h.done) consider(h.year)
   }
+  // 별 폭발 잔해 도착
   for (const b of s.blasts)
     if (b.debrisYear !== null && !b.debrisDone) consider(b.debrisYear)
+  // 근접 통과 시작과 혜성 소나기 끝
   for (const f of s.flybys) {
     if (f.phase === 'approach') consider(flybyTriggerYear(f))
     if (f.showerUntil !== null) consider(f.showerUntil)
   }
+  // 태양 단계 변화 (블랙홀 사고 실험 중이면 없음)
   if (!s.sunBlackHole)
     for (const [id, age] of STAGE_EVENTS)
       if (!s.milestones.includes(id)) consider(yearAtSunAge(age))
+  // 미션 끝, 격돌과 우주 대전의 다음 차례
   if (s.mission?.status === 'running') consider(s.mission.endYear)
   consider(nextBattleYear(s))
   consider(nextWarYear(s))
   return t
 }
 
-/* ── 연속 과정 ────────────────────────────────────────── */
-
+// ── 연속 과정 ──
+// years 동안 서서히 변하는 것을 진행: 지구 기온·바다·생물권·오존·인구, 기지 회복, 예산, 햇빛 회복
 function integrate(state: WorldState, years: number): WorldState {
   if (years <= 0) return state
   let s = state
+  // 근접 통과 중이면 N체 운동부터
   if (s.nbody) s = stepNBody(s, years)
+  // 아주 긴 구간(2천만 년 초과)은 여러 걸음으로 나눠, 태양이 변하는 것을 따라가게 함
   const steps = years > 2e7 ? Math.min(80, Math.ceil(years / 2e7)) : 1
   const dt = years / steps
+  // 복사본을 만들어 이 함수 안에서만 고칩니다 (원래 상태는 건드리지 않음)
   const earth = { ...s.earth }
   const colonyHealth = { ...s.colonyHealth }
   let budget = s.budget
@@ -317,9 +371,10 @@ function integrate(state: WorldState, years: number): WorldState {
   let solarDim = s.solarDim
   for (let k = 0; k < steps; k++) {
     year += dt
-    // 우주적 존재가 문 해는 몇 달에 걸쳐 다시 밝아짐
+    // 우주적 존재가 문 해는 몇 달에 걸쳐 다시 밝아짐 (지수 감쇠: 남은 양에 비례해 줄어듦)
     if (solarDim > 0)
       solarDim = solarDim < 1e-4 ? 0 : solarDim * Math.exp(-dt / SOLAR_DIM_TAU)
+    // 이 걸음의 값으로 만든 임시 상태 (선택자에 넘겨 계산하려고)
     const probe: WorldState = { ...s, year, earth, colonyHealth, solarDim }
     if (!isRemoved(probe, 'earth')) {
       // 햇빛이 정하는 기온에 문명의 폐열을 더함 (자연 성장이면 더워져 줄어든 사람들의 폐열과 균형)
@@ -327,52 +382,64 @@ function integrate(state: WorldState, years: number): WorldState {
         probe,
         earthTemperature(bodyInsolation(probe, 'earth')),
       )
+      // 기온은 평형값을 2.4년 시간 상수로 따라감. e^(−dt/τ)는 "남은 차이의 비율"이라 dt가 길어도 넘치지 않습니다
       earth.tempC = target + (earth.tempC - target) * Math.exp(-dt / 2.4)
+      // 충돌 겨울은 3년 시간 상수로 풀림
       earth.coolingC *= Math.exp(-dt / 3)
       const t = earth.tempC + earth.coolingC
+      // 더우면 바다가 줄어듦
       earth.ocean = Math.max(0, earth.ocean - (oceanLossPerGyr(t) * dt) / 1e9)
+      // 생물권: 살 만하면 100으로 천천히(500만 년), 아니면 0으로 빠르게(20만 년)
       const bioTarget = livability(t, earth.ocean) > 0.15 ? 100 : 0
       const tau = bioTarget === 100 ? 5e6 : 2e5
       earth.biosphere =
         bioTarget + (earth.biosphere - bioTarget) * Math.exp(-dt / tau)
+      // 오존은 5년, 인구는 40년 시간 상수로 회복
       earth.ozone = 1 - (1 - earth.ozone) * Math.exp(-dt / 5)
       earth.popFactor = 1 - (1 - earth.popFactor) * Math.exp(-dt / 40)
+      // 궤도 이동 구조물: 태양이 밝아지는 만큼 (받는 햇빛 1을 유지하도록) 궤도를 넓힘
       if (!s.nbody && hasProject(probe, 'orbit-engine')) {
-        // 태양이 밝아지는 만큼 (받는 햇빛 1을 유지하도록) 궤도를 넓힘
         const base =
           bodyElements({ ...probe, earth: { ...earth, shiftAu: 0 } }, 'earth')
             ?.a ?? 1
         const lum =
           Math.max(sunState(probe).luminosity, 0) * (1 - shadeFraction(probe))
+        // 넓혀야 할 거리 (햇빛은 거리의 제곱에 반비례하므로 √광도에 비례)
         const wanted = clamp(Math.sqrt(lum) * 1.00000261 - base, 0, 20)
+        // 한 해에 옮길 수 있는 거리의 한도
         const maxMove = 3e-10 * dt
         earth.shiftAu += clamp(wanted - earth.shiftAu, -maxMove, maxMove)
       }
     }
+    // 기지는 20년 시간 상수로 회복
     for (const kind of Object.keys(colonyHealth) as Array<
       keyof typeof colonyHealth
     >)
       colonyHealth[kind] =
         1 - (1 - (colonyHealth[kind] ?? 1)) * Math.exp(-dt / 20)
+    // 예산이 해마다 들어옴
     budget += incomeB(probe) * dt
   }
   return { ...s, year, earth, colonyHealth, budget, solarDim }
 }
 
-/* ── N체 근접 통과 ────────────────────────────────────── */
-
+// ── N체 근접 통과 ──
+// 태양 질량 / 지구 질량
 const EARTH_MASSES_PER_SUN = 332_946
 
+// N체 계산을 시작: 지금 궤도 요소에서 태양·행성·침입 천체의 위치와 속도를 만듦
 function startNBody(state: WorldState, flyby: Flyby): WorldState {
   const s = { ...state, orbitYear: state.year }
   const sun = sunState(s)
   const muSun = MU_SUN * sun.mass
+  // 0번은 태양 (원점에 정지)
   const bodies: Array<{
     id: string
     mu: number
     r: [number, number, number]
     v: [number, number, number]
   }> = [{ id: 'sun', mu: muSun, r: [0, 0, 0], v: [0, 0, 0] }]
+  // 행성은 질량이 있고(서로 끌어당김), 소천체는 질량 0인 시험 입자로
   for (const id of PRIMARY_BODIES) {
     const el = bodyElements(s, id)
     if (!el) continue
@@ -385,6 +452,7 @@ function startNBody(state: WorldState, flyby: Flyby): WorldState {
       v,
     })
   }
+  // 침입 천체: 직선 궤적 위의 지금 위치와 속도
   const { bVec, vHat } = flybyGeometry(
     flyby.closestAu + flyby.shiftAu,
     flyby.inclination,
@@ -403,6 +471,7 @@ function startNBody(state: WorldState, flyby: Flyby): WorldState {
     r,
     v: [vHat[0] * speed, vHat[1] * speed, vHat[2] * speed],
   })
+  // 계산 상태를 넣고 근접 통과의 단계를 'nbody'로. as const는 문자열을 그 값 그대로의 타입으로 굳힙니다
   const next: WorldState = {
     ...s,
     nbody: createNBody(bodies, yearToJd(s.year)),
@@ -421,17 +490,22 @@ function startNBody(state: WorldState, flyby: Flyby): WorldState {
   )
 }
 
+// N체 운동을 years만큼 진행하고, 찢기거나 부딪친 천체를 처리
 function stepNBody(state: WorldState, years: number): WorldState {
   let nb = state.nbody
   const flyby = state.flybys.find((f) => f.phase === 'nbody')
+  // 계산할 것이 없으면 끝
   if (!nb || !flyby) return { ...state, nbody: null }
   const spec = INTRUDERS[flyby.kind]
   const sun = sunState(state)
+  // 이번에 사라질 천체와 까닭
   const doomed = new Map<string, 'disrupted' | 'collided'>()
   let days = years * 365.25
   while (days > 1e-9) {
+    // 침입 천체의 순서와 위치
     const ii = indexOf(nb, 'intruder')
     const pi = positionOf(nb, ii)
+    // 침입 천체에 가장 가까운 천체까지의 거리 (걸음 크기를 정함)
     let closest = Infinity
     for (let i = 1; i < nb.ids.length; i++) {
       if (i === ii) continue
@@ -439,11 +513,13 @@ function stepNBody(state: WorldState, years: number): WorldState {
       if (d < closest) closest = d
       const id = nb.ids[i] as BodyId
       const body = BODIES[id]
+      // 사라지는 거리: 블랙홀이면 조석 반지름, 아니면 두 천체가 닿는 거리
       const limit = spec.blackHole
         ? tidalRadiusAu(body.radiusKm, body.massEarth, flyby.massSun)
         : (body.radiusKm +
             spec.radiusKm * (flyby.massSun / spec.massSun) ** 0.8) /
           AU_KM
+      // 태양에 너무 가까워져도 부딪친 것으로 (0.00465 AU = 태양 반지름)
       if (!doomed.has(id) && d < limit)
         doomed.set(id, spec.blackHole ? 'disrupted' : 'collided')
       if (
@@ -452,11 +528,13 @@ function stepNBody(state: WorldState, years: number): WorldState {
       )
         doomed.set(id, 'collided')
     }
+    // 가까울수록 작은 걸음으로 (하루 → 0.25일 → 0.05일). 가까우면 힘이 빨리 변해 큰 걸음은 틀립니다
     const h = Math.min(closest < 0.05 ? 0.05 : closest < 0.3 ? 0.25 : 1, days)
     step(nb, h)
     days -= h
   }
   let s: WorldState = state
+  // 사라진 천체를 기록하고 계산에서 뺌
   if (doomed.size > 0) {
     const removed = { ...s.removed }
     for (const [id, reason] of doomed) {
@@ -481,6 +559,7 @@ function stepNBody(state: WorldState, years: number): WorldState {
     s = { ...s, removed, nbody: nb }
   }
   const ii = indexOf(nb, 'intruder')
+  // 침입 천체가 N체 구역을 벗어나 멀어지는 중이면(r·v > 0) 계산을 끝냄
   const rel = relativeState(nb, ii, 0)
   const zone = nbodyZone(flyby.closestAu + flyby.shiftAu) ?? 150
   if (length(rel.r) > zone * 1.05 && dot(rel.r, rel.v) > 0)
@@ -488,6 +567,7 @@ function stepNBody(state: WorldState, years: number): WorldState {
   return s
 }
 
+// N체 계산을 끝냄: 지금 위치·속도에서 새 궤도 요소를 구해 궤도를 다시 정의하고, 튕겨 나가거나 붙잡힌 천체를 처리
 function finishNBody(state: WorldState, flyby: Flyby): WorldState {
   const nb = state.nbody
   if (!nb) return state
@@ -496,6 +576,7 @@ function finishNBody(state: WorldState, flyby: Flyby): WorldState {
   const ii = indexOf(nb, 'intruder')
   const overrides = { ...state.overrides }
   const removed = { ...state.removed }
+  // 궤도가 눈에 띄게 바뀐 천체 (기록에 적음)
   const changes: Array<{
     id: BodyId
     a0: number
@@ -503,13 +584,17 @@ function finishNBody(state: WorldState, flyby: Flyby): WorldState {
     e0: number
     e1: number
   }> = []
+  // 태양계를 떠난 천체
   const lost: Array<{ id: BodyId; reason: 'ejected' | 'captured' }> = []
   for (let i = 1; i < nb.ids.length; i++) {
     if (i === ii) continue
     const id = nb.ids[i] as BodyId
     const rel = relativeState(nb, i, 0)
+    // 태양 기준 위치·속도에서 새 궤도 요소
     const el = elementsFromState(rel.r, rel.v, muSun)
     const before = bodyElements({ ...state, nbody: null }, id)
+    // 태양에 묶이지 않았거나 너무 큰 궤도면 떠난 것.
+    // 침입 천체 기준 에너지가 음수면 그 천체에 붙잡힌 것(captured), 아니면 튕겨 나간 것(ejected)
     if (el.e >= 1 || el.a > 20_000) {
       const relI = relativeState(nb, i, ii)
       const energy = 0.5 * dot(relI.v, relI.v) - nb.mu[ii] / length(relI.r)
@@ -518,7 +603,9 @@ function finishNBody(state: WorldState, flyby: Flyby): WorldState {
       lost.push({ id, reason })
       continue
     }
+    // 남은 천체는 새 궤도로 다시 정의
     overrides[id] = { elements: el, epochJd: nb.jd, sunMass: sun.mass }
+    // 긴반지름이 0.3% 넘게, 이심률이 0.005 넘게 바뀌었으면 기록
     if (
       before &&
       (Math.abs(el.a - before.a) / before.a > 0.003 ||
@@ -536,6 +623,7 @@ function finishNBody(state: WorldState, flyby: Flyby): WorldState {
       f.id === flyby.id ? { ...f, phase: 'leaving' as const } : f,
     ),
   }
+  // 바뀐 궤도를 다섯 개까지 한 문장으로
   const summary = compose((l) => {
     const parts = changes
       .slice(0, 5)
@@ -570,8 +658,8 @@ function finishNBody(state: WorldState, flyby: Flyby): WorldState {
   return s
 }
 
-/* ── 사건 처리 ────────────────────────────────────────── */
-
+// ── 사건 처리 ──
+// 지금 시각에 닿은 사건을 종류별로 차례로 처리
 function processDue(state: WorldState): WorldState {
   let s = state
   s = completeStructures(s)
@@ -588,6 +676,7 @@ function processDue(state: WorldState): WorldState {
   return s
 }
 
+// 완공 시각이 지난 구조물을 완공으로 표시하고 알림
 function completeStructures(state: WorldState): WorldState {
   let s = state
   for (const st of state.structures) {
@@ -619,6 +708,7 @@ export function autoIntercept(state: WorldState): WorldState {
   let s = state
   for (const im of state.impacts) {
     if (im.status !== 'incoming' || im.target !== 'earth') continue
+    // 이미 자동 임무를 보낸 충돌체는 건너뜀
     if (im.missions.some((m) => m.auto)) continue
     if (im.impactYear - s.year <= DEFLECT_METHODS.kinetic.travelYears) continue
     const mission = makeMission(s, im, 'kinetic', AUTO_INTERCEPTORS, true)
@@ -641,12 +731,14 @@ export function autoIntercept(state: WorldState): WorldState {
   return s
 }
 
+// 도착한 편향 임무를 반영 (효과는 충돌 판정 때 합산)
 function applyMissions(state: WorldState): WorldState {
   let s = state
   for (const im of state.impacts) {
     for (const m of im.missions) {
       if (m.applied || m.arriveYear > s.year || im.status !== 'incoming')
         continue
+      // 중첩된 불변 갱신: 충돌체 목록 → 그 충돌체 → 임무 목록 → 그 임무만 새 객체로 바꿉니다
       s = {
         ...s,
         impacts: s.impacts.map((x) =>
@@ -674,13 +766,16 @@ function applyMissions(state: WorldState): WorldState {
   return s
 }
 
+// 충돌 시각이 된 충돌체를 판정: 빗나감 또는 충돌
 function resolveImpacts(state: WorldState): WorldState {
   let s = state
   for (const im of state.impacts) {
     if (im.status !== 'incoming' || im.impactYear > s.year) continue
+    // 반영된 편향 거리의 합
     const miss = im.missions
       .filter((m) => m.applied)
       .reduce((sum, m) => sum + m.missKm, 0)
+    // 표적이 이미 사라졌으면 빗나간 것으로
     if (isRemoved(s, im.target)) {
       s = {
         ...s,
@@ -690,6 +785,7 @@ function resolveImpacts(state: WorldState): WorldState {
       }
       continue
     }
+    // 필요한 거리만큼 밀어냈으면 빗나감
     if (miss >= im.requiredKm) {
       s = {
         ...s,
@@ -710,9 +806,11 @@ function resolveImpacts(state: WorldState): WorldState {
       )
       continue
     }
+    // 충돌: 결과를 계산
     const outcome = impactOutcome(im.target, im.kind, im.diameterM)
     let deaths = 0
     let next: WorldState = s
+    // 지구면 인구·생물권·충돌 겨울 피해
     if (im.target === 'earth') {
       const fraction = FATALITY_FRACTION[outcome.severity]
       deaths = earthPopulation(s) * fraction
@@ -729,7 +827,7 @@ function resolveImpacts(state: WorldState): WorldState {
         },
       }
     }
-    // 그 천체의 기지
+    // 그 천체에 기지가 있으면 기지 피해
     const colonyKind =
       im.target === 'moon'
         ? 'moon-base'
@@ -748,12 +846,13 @@ function resolveImpacts(state: WorldState): WorldState {
         },
       }
     }
-    // 천체가 부서질 만큼 큰 에너지 (중력 결합 에너지 3GM²/5R)
+    // 천체가 부서질 만큼 큰 에너지인지 (중력 결합 에너지 3GM²/5R: 천체를 흩어 놓는 데 드는 에너지)
     const body = BODIES[im.target]
     const massKg = body.massEarth * 5.972e24
     const binding =
       (3 * 6.674e-11 * massKg * massKg) / (5 * body.radiusKm * 1000)
     const shattered = outcome.energyMt * 4.184e15 > binding
+    // 충돌체를 '맞음'으로 바꾸고, 부서졌으면 천체를 사라진 것으로
     next = {
       ...next,
       impacts: next.impacts.map((x) =>
@@ -802,10 +901,12 @@ function resolveImpacts(state: WorldState): WorldState {
   return s
 }
 
+// 태양 폭풍: 예약한 분출을 알리고, 천체에 닿으면 오로라와 피해를 처리
 function resolveStorms(state: WorldState): WorldState {
   let s = state
   for (const storm of state.storms) {
     const spec = STORM_CLASSES[storm.cls]
+    // 미션이 예약해 둔 분출의 시각이 됨
     if (!storm.announced && storm.launchYear <= s.year) {
       s = {
         ...s,
@@ -839,12 +940,14 @@ function resolveStorms(state: WorldState): WorldState {
         ),
       }
       if (isRemoved(s, hit.body)) continue
+      // 등급에 따른 오로라 세기
       const strength = {
         strong: 0.5,
         severe: 0.8,
         carrington: 1,
         superflare: 1,
       }[storm.cls]
+      // 자기권이 있는 천체(와 화성)에 오로라
       if (BODIES[hit.body].magnetosphere || hit.body === 'mars')
         s = {
           ...s,
@@ -858,6 +961,7 @@ function resolveStorms(state: WorldState): WorldState {
           ],
         }
       if (hit.body === 'earth') s = stormHitsEarth(s, storm.cls)
+      // 화성 도시는 자기장 방패가 없으면 방사선 피해
       if (
         hit.body === 'mars' &&
         hasProject(s, 'mars-city') &&
@@ -886,17 +990,20 @@ function resolveStorms(state: WorldState): WorldState {
   return s
 }
 
+// 태양 폭풍이 지구에 닿음: 피해액과 달 기지·오닐 실린더의 방사선 피해
 function stormHitsEarth(
   state: WorldState,
   cls: keyof typeof STORM_CLASSES,
 ): WorldState {
   const spec = STORM_CLASSES[cls]
+  // 대비(경보 위성, 전력망 보호)로 줄이는 비율
   const mitigation = stormMitigation(
     hasProject(state, 'sentinel'),
     hasProject(state, 'grid-shield'),
   )
   const loss = spec.earthLossB * (1 - mitigation)
   let s: WorldState = { ...state, losses: state.losses + loss }
+  // 지구 가까이의 기지도 피해 (달 기지는 절반, 오닐 실린더는 30%)
   for (const kind of ['moon-base', 'oneill'] as const) {
     if (!hasProject(s, kind)) continue
     const fraction = spec.colonyFraction * (kind === 'moon-base' ? 0.5 : 0.3)
@@ -928,6 +1035,7 @@ function stormHitsEarth(
   )
 }
 
+// 별 폭발의 잔해가 닿으면 오존을 더 깎음
 function resolveBlasts(state: WorldState): WorldState {
   let s = state
   for (const b of state.blasts) {
@@ -954,12 +1062,14 @@ function resolveBlasts(state: WorldState): WorldState {
   return s
 }
 
+// 근접 통과: N체 구역에 들어오면 계산을 시작하고, 멀리 지나가면 혜성 소나기만
 function resolveFlybys(state: WorldState): WorldState {
   let s = state
   for (const f of state.flybys) {
     if (f.phase === 'approach' && flybyTriggerYear(f) <= s.year) {
       if (nbodyZone(f.closestAu + f.shiftAu) !== null) {
         if (!s.nbody) s = startNBody(s, f)
+        // 멀리 지나감: 오르트 구름을 흔들어 300만 년 동안 혜성이 늘어남
       } else {
         s = {
           ...s,
@@ -980,6 +1090,7 @@ function resolveFlybys(state: WorldState): WorldState {
         )
       }
     }
+    // 혜성 소나기가 끝남
     if (f.showerUntil !== null && f.showerUntil <= s.year) {
       s = {
         ...s,
@@ -1002,6 +1113,7 @@ function resolveFlybys(state: WorldState): WorldState {
   return s
 }
 
+// 태양 단계가 바뀔 때의 안내문
 const STAGE_TEXT: Record<string, Text> = {
   'stage-subgiant': {
     ko: '태양 중심의 수소가 바닥났습니다. 태양이 준거성이 되어 부풀기 시작합니다.',
@@ -1029,6 +1141,7 @@ const STAGE_TEXT: Record<string, Text> = {
   },
 }
 
+// 태양 단계 변화를 한 번씩만 알림
 function resolveStages(state: WorldState): WorldState {
   let s = state
   if (s.sunBlackHole) return s
@@ -1039,18 +1152,18 @@ function resolveStages(state: WorldState): WorldState {
   return s
 }
 
-/* ── 상태 점검 ────────────────────────────────────────── */
-
+// ── 상태 점검 ──
+// 사건이 아니라 "조건"으로 일어나는 일을 점검: 태양의 삼킴, 지구의 이정표, 화성의 봄, 인류 소멸
 function checkConditions(state: WorldState): WorldState {
   let s = state
-  // 커진 태양이 행성을 삼킴 (적색 거성 때는 조석 마찰로 1.45배 거리까지)
   const sun = sunState(s)
   if (!sun.blackHole) {
-    // 거성 단계에서는 조석 마찰로 반지름의 1.45배 안쪽 궤도까지 끌려 들어감 (Schröder & Smith 2008)
+    // 커진 태양이 행성을 삼킴. 거성 단계에서는 조석 마찰로 반지름의 1.45배 안쪽 궤도까지 끌려 들어갑니다 (Schröder & Smith 2008)
     const reach = sunRadiusAu(s) * (sun.radius > 5 ? 1.45 : 1)
     for (const id of PRIMARY_BODIES) {
       if (isRemoved(s, id)) continue
       const el = bodyElements(s, id)
+      // 근일점(a(1−e))이 태양 안에 들어오지 않으면 무사
       if (!el || el.a * (1 - el.e) >= reach) continue
       s = {
         ...s,
@@ -1071,6 +1184,7 @@ function checkConditions(state: WorldState): WorldState {
       )
     }
   }
+  // 지구의 이정표 (한 번씩만 알림): 35°C 넘음, 바다 절반, 바다 사라짐, 얼어붙음
   if (!isRemoved(s, 'earth')) {
     const t = s.earth.tempC + s.earth.coolingC
     if (t > 35 && !s.milestones.includes('earth-hot'))
@@ -1114,6 +1228,7 @@ function checkConditions(state: WorldState): WorldState {
         'danger',
       )
   }
+  // 화성의 봄
   const mars = marsAtmosphere(s)
   const marsT = bodyTemperatureC(s, 'mars')
   if (
@@ -1131,6 +1246,7 @@ function checkConditions(state: WorldState): WorldState {
       ),
       'good',
     )
+  // 인류가 사라짐
   if (humanity(s) < 1 && !s.milestones.includes('humanity-lost'))
     s = log(
       markMilestone(s, 'humanity-lost'),
@@ -1153,17 +1269,20 @@ function checkConditions(state: WorldState): WorldState {
           : f,
       ),
     }
+  // 마지막으로 미션을 판정
   return evaluateMission(s)
 }
 
-/* ── 유성우 ───────────────────────────────────────────── */
-
+// ── 유성우 ──
+// 이번 프레임 사이에 극대(태양 황경)를 지나간 유성우를 기록
 function logMeteorPeaks(before: WorldState, after: WorldState): WorldState {
+  // 너무 많이 건너뛰었거나 지구가 없으면 기록하지 않음
   if (after.year - before.year > 0.2 || isRemoved(after, 'earth')) return after
   const l0 = solarLongitude(before.year)
   const l1 = solarLongitude(after.year)
   let s = after
   for (const shower of METEOR_SHOWERS) {
+    // 극대 황경이 (l0, l1] 사이에 있는지. 황경이 360도에서 0도로 넘어간 경우(l1 < l0)도 따로 봅니다
     const crossed =
       l1 >= l0
         ? shower.peakLongitude > l0 && shower.peakLongitude <= l1

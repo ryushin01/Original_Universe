@@ -1,9 +1,9 @@
 /**
- * 우주적 존재의 3D 몸을 지금 장면의 결(빛나는 선과 빛 번짐)로 그리는 재질.
+ * 우주적 존재의 3D 몸을 지금 장면의 결(빛나는 선과 빛 번짐)로 그리는 재질입니다.
  * - 몸: 깎은 면(화면에서 구한 면 법선)마다 밝기가 다르고 가장자리가 밝은 반투명 빛, 가산 혼합
  * - 그물 선: 삼각형 모서리를 가는 선으로 (별자리·측지선 표시와 같은 결)
- * - 별: 몸 위의 점과 그 사이 선(별자리)
  * 몸과 그물 선은 뼈대(스키닝)·모프 애니메이션과, 움직임이 없는 모델에 주는 물결 변형을 함께 따릅니다.
+ * 우주 대전 함선과 문명 함대도 이 재질을 씁니다.
  */
 import {
   AdditiveBlending,
@@ -15,7 +15,7 @@ import {
 } from 'three'
 
 /**
- * 움직임이 없는 모델에 주는 물결 변형 (모델 공간: 반지름 1, 앞 +Z, 위 +Y)
+ * 움직임이 없는 모델에 주는 물결 변형 (모델 공간: 반지름 1, 앞 +Z, 위 +Y).
  * 진폭이 0이면 쓰지 않음
  */
 export interface Deform {
@@ -29,6 +29,7 @@ export interface Deform {
   pulse?: [number, number, number]
 }
 
+// 정점 셰이더에 넣는 변형 함수 (아래 deformPoint와 같은 계산)
 const deformChunk = /* glsl */ `
 uniform float uTime;
 uniform vec3 uFlap;
@@ -49,6 +50,8 @@ vec3 deform(vec3 p) {
 }
 `
 
+// 몸·그물 선 정점 셰이더. #include는 three.js가 준비해 둔 셰이더 조각(모프·스키닝)을 끼워 넣는 표시입니다.
+// begin_vertex 뒤에 변형을 넣고, 그 위에 모프·뼈대 움직임을 얹음
 const bodyVertex = /* glsl */ `
 #include <common>
 #include <morphtarget_pars_vertex>
@@ -69,6 +72,7 @@ void main() {
 }
 `
 
+// 몸 조각 셰이더: 면 법선을 화면에서 구해 깎은 면이 보이게, 가장자리가 밝게, 천천히 흐르는 띠
 const bodyFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform float uOpacity;
@@ -89,6 +93,7 @@ void main() {
 }
 `
 
+// 그물 선 조각 셰이더: 한 색
 const wireFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform float uOpacity;
@@ -97,6 +102,7 @@ void main() {
 }
 `
 
+// 변형 값을 셰이더 uniform으로 (빠진 것은 0)
 function deformUniforms(deform: Deform = {}) {
   return {
     uTime: { value: 0 },
@@ -120,6 +126,7 @@ export function makeBodyMaterial(color: string, deform?: Deform) {
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
+    // 앞뒤 면 모두 그림 (반투명이라 뒷면도 비쳐 보임)
     side: DoubleSide,
   })
 }
@@ -134,6 +141,7 @@ export function makeWireMaterial(color: string, deform?: Deform) {
       uOpacity: { value: 0 },
       ...deformUniforms(deform),
     },
+    // 면 대신 모서리 선만 그림
     wireframe: true,
     transparent: true,
     depthWrite: false,
@@ -144,15 +152,19 @@ export function makeWireMaterial(color: string, deform?: Deform) {
 /** 셰이더의 deform()과 같은 계산 (별 자리를 몸에 붙이려고 CPU에서) */
 export function deformPoint(p: Vector3, deform: Deform | undefined, t: number) {
   if (!deform) return p
+  // 퍼덕임
   const [fa, fs, ff] = deform.flap ?? [0, 0, 0]
   p.y += Math.sin(t * fs) * Math.max(Math.abs(p.x) - ff, 0) * fa
+  // 흔들기
   const [sa, ss, sk, sf] = deform.sway ?? [0, 0, 0, 0]
   p.x += Math.sin(p.z * sk - t * ss) * Math.max(sf - p.z, 0) * sa
+  // 촉수 물결
   const [ta, ts, tk, tf] = deform.tentacle ?? [0, 0, 0, 0]
   const below = Math.max(tf - p.y, 0)
   const wave = p.y * tk - t * ts + Math.atan2(p.z, p.x) * 2
   p.x += Math.sin(wave) * below * ta
   p.z += Math.cos(wave) * below * ta
+  // 부풀기
   const [pa, ps, pf] = deform.pulse ?? [0, 0, 0]
   const k = 1 + (p.y >= pf ? 1 : 0) * Math.sin(t * ps) * pa
   p.x *= k

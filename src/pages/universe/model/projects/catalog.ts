@@ -1,7 +1,11 @@
+/**
+ * 지을 수 있는 구조물 자료입니다: 방어(요격망·경보 위성), 거주(달 기지·화성 도시), 기후·궤도(차양·궤도 이동), 거대 구조물(다이슨 구·링월드·항성 엔진).
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import type { BodyId } from '../solar/bodies'
 
+// 구조물 종류
 export type ProjectKind =
   | 'defense-net'
   | 'sentinel'
@@ -20,8 +24,10 @@ export type ProjectKind =
   | 'ringworld'
   | 'stellar-engine'
 
+// 갈래: 방어, 거주, 기후·궤도, 거대 구조물
 export type ProjectCategory = 'defense' | 'habitat' | 'climate' | 'mega'
 
+// 구조물 한 개의 자료
 export interface ProjectSpec {
   kind: ProjectKind
   name: Text
@@ -29,17 +35,21 @@ export interface ProjectSpec {
   site: Text
   /** 3D 장면에서 붙어 있는 천체 */
   anchor: BodyId
+  // 비용($B)과 건설 기간(년)
   costB: number
   buildYears: number
+  // 먼저 완공해야 하는 구조물
   requires?: ProjectKind[]
   category: ProjectCategory
-  /** SF에 자주 나오는 거대 구조물 */
+  /** SF에 자주 나오는 거대 구조물 (아직 실현되지 않은 구상) */
   sf?: boolean
   /** 살 수 있는 사람 수 */
   population?: number
+  // 효과 설명
   effect: Text
 }
 
+// 구조물 목록
 export const PROJECTS: ProjectSpec[] = [
   {
     kind: 'defense-net',
@@ -271,10 +281,12 @@ export const PROJECTS: ProjectSpec[] = [
   },
 ]
 
+// 종류 → 구조물 표
 export const PROJECT_BY_KIND = Object.fromEntries(
   PROJECTS.map((p) => [p.kind, p]),
 ) as Record<ProjectKind, ProjectSpec>
 
+// 갈래 이름
 export const CATEGORY_NAME: Record<ProjectCategory, Text> = {
   defense: both('방어', 'Defence'),
   habitat: both('거주', 'Habitats'),

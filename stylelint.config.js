@@ -1,3 +1,6 @@
+/**
+ * Stylelint 설정: CSS 모듈의 클래스 이름은 camelCase, 표준 규칙을 따릅니다 (pnpm lint:css).
+ */
 export default {
   extends: ['stylelint-config-standard'],
   rules: {

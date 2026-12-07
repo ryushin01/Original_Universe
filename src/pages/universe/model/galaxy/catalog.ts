@@ -1,6 +1,10 @@
+/**
+ * 우리 은하의 이름난 천체 자료입니다: 성운, 성단, 블랙홀, 마그네타, 신성, 초신성 잔해 등.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
+// 천체 종류
 export type GalaxyObjectKind =
   | 'sun'
   | 'blackHole'
@@ -32,6 +36,7 @@ export interface Outburst {
   type: OutburstType
 }
 
+// 천체 한 개의 자료
 export interface GalaxyObject {
   id: string
   name: Text
@@ -399,16 +404,17 @@ export const GALAXY_OBJECTS: GalaxyObject[] = [
   },
 ]
 
+// id → 천체 표
 export const GALAXY_OBJECT_BY_ID = Object.fromEntries(
   GALAXY_OBJECTS.map((o) => [o.id, o]),
 ) as Record<string, GalaxyObject>
 
 /** 은하 중심에서 태양까지 (광년) */
 export const SUN_GALACTOCENTRIC_LY = 26_670
-/** 은하 1년 (년) */
+/** 은하 1년 (년): 태양이 은하 중심을 한 바퀴 도는 시간 */
 export const GALACTIC_YEAR = 2.3e8
 
-/** 드레이크 방정식: N = R* · fp · ne · fl · fi · fc · L */
+/** 드레이크 방정식: N = R* · fp · ne · fl · fi · fc · L (우리 은하에서 교신할 수 있는 문명의 수 어림) */
 export interface DrakeInput {
   starFormation: number
   planetFraction: number
@@ -419,6 +425,7 @@ export interface DrakeInput {
   lifetimeYears: number
 }
 
+// 일곱 값을 모두 곱함
 export const drake = (d: DrakeInput) =>
   d.starFormation *
   d.planetFraction *

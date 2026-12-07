@@ -1,3 +1,7 @@
+/**
+ * Vitest 설정: 단위·컴포넌트 테스트를 jsdom에서 돌리고, 커버리지 기준(로직 계층 80%, 전체 기준선)을 지킵니다.
+ * 기준 숫자는 이유 없이 바꾸지 않습니다.
+ */
 import { defineConfig } from 'vitest/config'
 import solid from 'vite-plugin-solid'
 

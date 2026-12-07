@@ -1,9 +1,16 @@
+/**
+ * 우주적 존재끼리의 싸움 규칙입니다 (상성, 승산, 격돌 기간, 여파 일정, 삼킬 수 있는 천체).
+ * 시뮬레이션 상태를 모르는 순수 함수라, 패널의 미리보기와 엔진이 같은 함수를 씁니다.
+ */
 import { clamp } from '@/shared/lib'
 import { BODIES } from '../solar/bodies'
 import type { BodyId } from '../solar/bodies'
 import type { BattleSite, Being, Calamity, Element } from './catalog'
 
-/** 오행 상극: 앞이 뒤를 이김 (목극토, 토극수, 수극화, 화극금, 금극목) */
+/**
+ * 오행 상극: 앞이 뒤를 이김 (목극토, 토극수, 수극화, 화극금, 금극목).
+ * Partial이라 오행이 아닌 속성(빛, 혼돈)은 표에 없어도 됩니다
+ */
 const OVERCOMES: Partial<Record<Element, Element>> = {
   wood: 'earth',
   earth: 'water',
@@ -11,12 +18,13 @@ const OVERCOMES: Partial<Record<Element, Element>> = {
   fire: 'metal',
   metal: 'wood',
 }
+// 오행에 드는 속성
 const FIVE_PHASES: Element[] = ['wood', 'fire', 'earth', 'metal', 'water']
 
 /** 상성: 오행 상극, 빛의 봉인, 혼돈의 잠식, 대등 */
 export type AffinityKind = 'overcome' | 'seal' | 'corrupt' | 'even'
 
-/** 공격하는 쪽이 받는 상성 배율 */
+/** 공격하는 쪽이 받는 상성 배율 (상극 1.5, 빛이 혼돈을 1.8, 혼돈이 오행을 1.3, 그 밖은 1) */
 export function affinity(
   attacker: Element,
   defender: Element,
@@ -33,7 +41,7 @@ export function affinity(
 const strength = (self: Being, other: Being) =>
   self.power * affinity(self.element, other.element).factor
 
-/** a가 이길 확률: (권능 × 상성)²의 비 */
+/** a가 이길 확률: (권능 × 상성)²의 비. 제곱을 써서 힘의 차이가 승산에 더 크게 드러나게 합니다 */
 export function winChance(a: Being, b: Being): number {
   const sa = strength(a, b) ** 2
   const sb = strength(b, a) ** 2
@@ -53,7 +61,7 @@ export function favoured(
     : { being: b, kind: ba.kind }
 }
 
-/** 전승에서 맞서는 사이 */
+/** 전승에서 맞서는 사이 (어느 한쪽의 맞수 목록에 있으면) */
 export const areRivals = (a: Being, b: Being) =>
   Boolean(a.rivals?.includes(b.id) || b.rivals?.includes(a.id))
 
@@ -61,10 +69,11 @@ export const areRivals = (a: Being, b: Being) =>
 export const battleDays = (a: Being, b: Being | null) =>
   b ? 15 + 7 * (a.power + b.power) : 20 + 12 * a.power
 
-/** 여파가 터지는 횟수 (홀로 강림은 전조 두 번) */
+/** 여파가 터지는 횟수 (홀로 강림은 전조 두 번). 권능 합의 3분의 1, 2~6번 */
 export const pulseCount = (a: Being, b: Being | null) =>
   b ? clamp(Math.round((a.power + b.power) / 3), 2, 6) : 2
 
+// 여파 하나의 계획
 export interface PulsePlan {
   /** 시작부터 끝까지 중 어디쯤 (0~1) */
   at: number
@@ -82,14 +91,18 @@ export function planPulses(
   random: () => number,
 ): PulsePlan[] {
   const count = pulseCount(a, b)
+  // 각자 몇 번 썼는지 (짝수 번째는 대표 재해, 홀수 번째는 둘째 재해)
   const turns = { a: 0, b: 0 }
+  // 먼저 공격할 쪽을 무작위로 (홀로 강림이면 늘 a)
   let actor: 'a' | 'b' = b && random() < 0.5 ? 'b' : 'a'
   const plans: PulsePlan[] = []
   for (let k = 0; k < count; k++) {
+    // k번째 여파의 시점: 고른 간격의 가운데에서 ±30%쯤 흔들고, 맨 처음·맨 끝은 피함
     const at = clamp((k + 0.5 + (random() - 0.5) * 0.6) / count, 0.05, 0.95)
     const being = actor === 'a' ? a : b!
     plans.push({ at, actor, calamity: being.calamities[turns[actor] % 2] })
     turns[actor] += 1
+    // 맞선 존재가 있으면 차례를 바꿈
     if (b) actor = actor === 'a' ? 'b' : 'a'
   }
   return plans
@@ -101,7 +114,8 @@ export function planPulses(
  */
 export function possibleCalamities(a: Being, b: Being | null): Calamity[] {
   const out: Calamity[] = []
-  // planPulses는 첫 난수로 먼저 공격할 쪽을 정하므로 두 경우를 모두 봄
+  // planPulses는 첫 난수로 먼저 공격할 쪽을 정하므로 두 경우를 모두 봅니다.
+  // 첫 호출에는 정한 값을, 그 뒤에는 0.5를 돌려주는 가짜 난수를 넘깁니다
   for (const first of [0.25, 0.75]) {
     let calls = 0
     const random = () => (calls++ === 0 ? first : 0.5)
@@ -143,7 +157,7 @@ export function devourVictim(
   finale: boolean,
   gone: (id: BodyId) => boolean,
 ): BodyId | null {
-  // 작은 것부터 (반지름 순): 여파는 가장 작은 것, 마무리는 가장 큰 것
+  // 작은 것부터 (반지름 순). 원본을 바꾸지 않게 복사본을 정렬합니다
   const bySize = [...site.victims].sort(
     (a, b) => BODIES[a].radiusKm - BODIES[b].radiusKm,
   )

@@ -1,9 +1,14 @@
+/**
+ * 이웃 별의 설명(별자리, 동양 이름, 동반성, 행성, 신화·전승)입니다.
+ * 정보 카드가 처음 필요할 때 따로 받는 묶음(model/details.ts)에 들어갑니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
 /** 별의 설명 (3D 워커와 첫 화면 묶음에 싣지 않고, 정보 카드가 처음 필요할 때 받음) */
 export interface StarDetail {
   note: Text
+  // 알려진 행성
   planets?: Text
   /** 소속 별자리 */
   constellation: Text

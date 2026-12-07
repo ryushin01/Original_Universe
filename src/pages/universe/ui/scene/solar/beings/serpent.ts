@@ -1,5 +1,5 @@
 /**
- * 모델 없이 계산으로 만드는 뱀 무리의 몸
+ * 모델 없이 계산으로 만드는 뱀 무리의 몸입니다.
  * - serpent: 우주를 헤엄치는 큰 뱀 (이무기·브리트라·레비아탄·아펩)
  * - loong: 다리 넷·뿔·수염·등지느러미가 있는 동양 용, 날개를 달 수도 (청룡·황룡·촉룡·공공·응룡)
  * - ring: 제 꼬리를 문 고리 (우로보로스·요르문간드)
@@ -21,10 +21,12 @@ import { Tube } from './tube'
 
 type Style = 'serpent' | 'loong' | 'ring' | 'hydra'
 
+// 머리·몸통 덩어리·뿔·등지느러미 모양 (모든 뱀이 함께 씀)
 const headGeometry = new IcosahedronGeometry(1, 0)
 const trunkGeometry = new IcosahedronGeometry(1, 2)
 const hornGeometry = new ConeGeometry(0.018, 0.16, 4)
 const spikeGeometry = new ConeGeometry(0.02, 0.07, 4)
+// 계산에 다시 쓰는 임시 값들
 const forward = new Vector3(0, 0, 1)
 const p = new Vector3()
 const q = new Vector3()
@@ -33,11 +35,11 @@ const side = new Vector3()
 const lift = new Vector3()
 const rot = new Quaternion()
 
-/** 등뼈 위치 (s: 0 머리 ~ 1 꼬리), 결과는 out */
+/** 등뼈 위치 (s: 0 머리 ~ 1 꼬리, t: 시간), 결과는 out */
 function spineAt(style: Style, s: number, t: number, out: Vector3) {
   switch (style) {
+    // 꼬리로 갈수록 크게 흔들며 S자로 헤엄침
     case 'serpent': {
-      // 꼬리로 갈수록 크게 흔들며 S자로 헤엄침
       const phase = Math.PI * 2 * 1.4 * s - t * 1.6
       return out.set(
         Math.sin(phase) * (0.1 + 0.28 * s),
@@ -45,8 +47,8 @@ function spineAt(style: Style, s: number, t: number, out: Vector3) {
         0.95 - 1.9 * s,
       )
     }
+    // 옆과 위아래가 엇갈린 물결: 나사처럼 꿈틀대며 나아감
     case 'loong': {
-      // 옆과 위아래가 엇갈린 물결: 나사처럼 꿈틀대며 나아감
       const phase = Math.PI * 2 * 1.35 * s - t * 1.3
       return out.set(
         0.4 * Math.sin(phase),
@@ -54,8 +56,8 @@ function spineAt(style: Style, s: number, t: number, out: Vector3) {
         0.9 - 1.8 * s,
       )
     }
+    // 거의 한 바퀴(94%): 머리가 꼬리 끝을 묾
     case 'ring': {
-      // 거의 한 바퀴: 머리가 꼬리 끝을 묾
       const a = Math.PI * 2 * 0.94 * s + t * 0.25
       const r = 0.8 + 0.035 * Math.sin(a * 6 - t * 1.5)
       return out.set(
@@ -64,16 +66,19 @@ function spineAt(style: Style, s: number, t: number, out: Vector3) {
         0.06 * Math.sin(a * 4 + t * 0.5),
       )
     }
+    // 히드라는 몸통 관이 없음 (목은 따로 계산)
     case 'hydra':
       return out.set(0, 0, 0)
   }
 }
 
+// 머리 하나와 그 머리가 붙은 관
 interface Head {
   object: Group
   tube: Tube
 }
 
+// 뱀 몸을 만듦
 export function createSerpentBody(
   style: Style,
   color: string,
@@ -85,8 +90,10 @@ export function createSerpentBody(
   const body = makeBodyMaterial(color)
   const wire = makeWireMaterial(color)
 
+  // 등뼈로 움직이는 관들과 머리들
   const tubes: Tube[] = []
   const heads: Head[] = []
+  // 머리: 납작한 이십면체 해골, 용이면 뿔 둘
   const makeHead = (scale: number, horned: boolean) => {
     const head = new Group()
     const skull = hologramPair(headGeometry, body, wire)
@@ -108,6 +115,7 @@ export function createSerpentBody(
   let main: Tube | undefined
   if (style !== 'hydra') {
     const thick = style === 'ring' ? 0.075 : style === 'loong' ? 0.07 : 0.085
+    // 머리에서 꼬리로 가늘어지는 관 (고리는 점을 더 많이)
     main = new Tube(style === 'ring' ? 90 : 72, 7, (s) =>
       style === 'loong'
         ? thick * (1 - s) ** 0.35 + 0.01
@@ -121,7 +129,7 @@ export function createSerpentBody(
     })
   }
 
-  // 동양 용: 다리 넷 (앞 s=0.2, 뒤 s=0.62), 등지느러미
+  // 동양 용: 다리 넷 (앞 s=0.2, 뒤 s=0.62), 등지느러미 12개
   const legs: { tube: Tube; at: number; side: number }[] = []
   const spikes: Group[] = []
   if (style === 'loong') {
@@ -137,6 +145,7 @@ export function createSerpentBody(
       spikes.push(spike)
     }
   }
+  // 날개 달린 용 (응룡)
   const wings =
     options.wings && style !== 'hydra'
       ? new WingPair('feather', body, wire, color, 0.75, 0.15)
@@ -167,7 +176,7 @@ export function createSerpentBody(
     }
   }
 
-  // 별자리: 등뼈 위의 별 (몸통은 4점마다, 목은 3점마다)
+  // 별자리: 등뼈 위의 별 (몸통은 4점마다, 목·꼬리는 3점마다), 같은 관의 이웃 별끼리 선으로
   const starPoints: { tube: Tube; i: number }[] = []
   for (const tube of [...tubes, ...tails])
     for (let i = 0; i < tube.count; i += tube === main ? 4 : 3)
@@ -183,10 +192,13 @@ export function createSerpentBody(
   )
   pose.add(stars.lines, stars.stars)
 
+  // 덮치기·쓰러지기 진행 (−1이면 쉬는 중)
   let lunge = -1
   let falling = -1
 
+  // 시각 t의 몸을 지음
   function build(t: number) {
+    // 몸통 등뼈를 채우고 관을 다시 지음
     if (main) {
       for (let i = 0; i < main.count; i++)
         spineAt(style, i / (main.count - 1), t, p).toArray(main.spine, i * 3)
@@ -232,8 +244,9 @@ export function createSerpentBody(
         0.2 + 0.45 * Math.cos(f * 2.6),
       )
       for (let i = 0; i < neck.count; i++) {
+        // 0번 점이 머리
         const s = 1 - i / (neck.count - 1) // 0번 점이 머리
-        // 두 점 사이를 위로 볼록하게 (2차 베지에)
+        // 두 점 사이를 위로 볼록하게 (2차 베지에: 시작·조절점·끝을 (1−s)², 2(1−s)s, s² 비율로 섞음)
         const cx = (base.x + tip.x) / 2
         const cy = Math.max(base.y, tip.y) + 0.25
         const cz = (base.z + tip.z) / 2
@@ -249,6 +262,7 @@ export function createSerpentBody(
       }
       neck.update()
     })
+    // 꼬리들: 뒤로 늘어져 흔들림
     tails.forEach((tail, k) => {
       const f = tails.length > 1 ? k / (tails.length - 1) - 0.5 : 0
       for (let i = 0; i < tail.count; i++) {
@@ -269,6 +283,7 @@ export function createSerpentBody(
       head.object.quaternion.copy(rot.setFromUnitVectors(forward, dir))
       head.object.position.addScaledVector(dir, 0.1)
     }
+    // 날개는 목 뒤 등에
     if (wings && main) {
       main.point(Math.round(0.16 * (main.count - 1)), wings.object.position)
       wings.object.position.y += 0.05
@@ -280,11 +295,13 @@ export function createSerpentBody(
     update(frame: BodyFrame) {
       const t = frame.reducedMotion ? 0 : frame.time
       build(t)
+      // 공격: 0.7초 동안 앞으로 덮쳤다 돌아옴
       if (lunge >= 0) {
         lunge += frame.dt / 0.7
         pose.position.z = Math.sin(Math.min(lunge, 1) * Math.PI) * 0.22
         if (lunge >= 1) lunge = -1
       }
+      // 쓰러짐: 옆으로 기울며 가라앉음
       if (falling >= 0) {
         falling += frame.dt
         pose.rotation.z = Math.min(falling * 0.5, 1.1)
@@ -292,6 +309,7 @@ export function createSerpentBody(
       }
       setMaterials(body, wire, frame)
       const scale = object.getWorldScale(q).x
+      // 별을 등뼈 점에 붙임
       starPoints.forEach((sp, k) => stars.set(k, sp.tube.point(sp.i, p)))
       stars.commit(frame, scale)
       wings?.update(frame, scale, 0.8)

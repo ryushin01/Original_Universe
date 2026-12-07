@@ -1,3 +1,7 @@
+/**
+ * 테스트: SelectField
+ * Testing Library 원칙대로 구현이 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(getByRole)으로 찾습니다.
+ */
 import { createSignal } from 'solid-js'
 import { render, screen, within } from '@solidjs/testing-library'
 import userEvent from '@testing-library/user-event'

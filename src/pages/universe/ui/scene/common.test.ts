@@ -1,3 +1,6 @@
+/**
+ * 테스트: 선 갱신
+ */
 import { BufferAttribute, BufferGeometry, Line, Vector3 } from 'three'
 import { setLine } from './common'
 

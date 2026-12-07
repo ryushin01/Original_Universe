@@ -1,3 +1,6 @@
+/**
+ * 테스트: 우주적 존재의 3D 몸
+ */
 import { describe, expect, it, vi } from 'vitest'
 import { PerspectiveCamera } from 'three'
 import { BEINGS } from '../../../../model/mythic/catalog'

@@ -1,3 +1,6 @@
+/**
+ * 테스트: 전승 설명 받기
+ */
 import { loadLore } from './mythicLore'
 
 describe('전승 설명 받기', () => {

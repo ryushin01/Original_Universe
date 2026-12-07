@@ -1,3 +1,6 @@
+/**
+ * 테스트: i18n
+ */
 import { compose, createTranslator, interpolate } from './translate'
 
 describe('i18n', () => {

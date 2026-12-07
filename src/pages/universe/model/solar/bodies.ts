@@ -1,8 +1,15 @@
+/**
+ * 태양계 천체 자료입니다: 태양, 행성 8개, 왜소 행성(세레스·명왕성), 주요 위성, 핼리 혜성, 아포피스.
+ *
+ * 천체마다 물리량(반지름·질량·중력·자전·기온), 설명, 탐사 단계, 자전축, 궤도 자료를 적습니다.
+ * 궤도·자전축 값의 출처(JPL, IAU WGCCRE, SBDB)는 docs/data-sources.md에 있습니다.
+ */
 import { keysOf } from '@/shared/lib'
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import type { Elements } from './kepler'
 
+// 천체 id. 문자열 유니언이라 오타가 나면 컴파일 오류가 됩니다
 export type BodyId =
   | 'sun'
   | 'mercury'
@@ -24,6 +31,7 @@ export type BodyId =
   | 'halley'
   | 'apophis'
 
+// 천체 종류
 export type BodyKind =
   'star' | 'planet' | 'dwarf' | 'moon' | 'comet' | 'asteroid'
 
@@ -40,6 +48,7 @@ export interface SecularRow {
   node: readonly [number, number]
 }
 
+// 궤도 자료의 종류. type 값으로 갈리는 "구별된 유니언"이라, type을 확인하면 그 종류의 항목만 쓸 수 있게 타입이 좁혀집니다
 export type OrbitSpec =
   | { type: 'none' }
   | { type: 'secular'; row: SecularRow }
@@ -64,6 +73,7 @@ export interface Pole {
   rate: number
 }
 
+// 천체 한 개의 자료
 export interface BodyInfo {
   id: BodyId
   kind: BodyKind
@@ -78,7 +88,7 @@ export interface BodyInfo {
   rotationHours: number
   /** 오늘날 평균 기온 (°C) */
   meanTempC: number
-  /** 본드 반사율 */
+  /** 본드 반사율: 받은 햇빛 중 되비추는 비율 */
   albedo: number
   moons?: { count: number; plus?: boolean }
   atmosphere: Text
@@ -98,9 +108,11 @@ export interface BodyInfo {
   orbit: OrbitSpec
 }
 
+// 궤도 자료의 기준 시점 (율리우스일)
 const J2000 = 2451545.0
 const MEEUS_EPOCH = 2443000.5
 
+// 천체 자료 표 (id → 자료). Record<BodyId, BodyInfo>라 id를 하나라도 빠뜨리면 컴파일 오류가 납니다
 export const BODIES: Record<BodyId, BodyInfo> = {
   sun: {
     id: 'sun',
@@ -326,6 +338,7 @@ export const BODIES: Record<BodyId, BodyInfo> = {
     texture: 'ceres',
     color: '#8e8a84',
     orbit: {
+      // 핼리 혜성: 2061년 7월 28일 근일점을 기준으로, 1986→2061년 평균 주기에 맞춘 긴반지름
       type: 'osculating',
       epochJd: 2461200.5,
       elements: {
@@ -695,7 +708,6 @@ export const BODIES: Record<BodyId, BodyInfo> = {
     color: '#b4ada3',
     orbit: {
       type: 'osculating',
-      // 2061년 7월 28일 근일점을 기준으로, 1986→2061년 평균 주기에 맞춘 긴반지름
       epochJd: 2474033.5,
       elements: {
         a: 17.857,
@@ -743,6 +755,7 @@ export const BODIES: Record<BodyId, BodyInfo> = {
   },
 }
 
+// 모든 천체 id
 export const BODY_IDS = keysOf(BODIES)
 
 /** 목적지 띠에 놓을 주요 천체 */
@@ -759,8 +772,10 @@ export const MAIN_DESTINATIONS: BodyId[] = [
   'pluto',
 ]
 
+// 그 천체의 위성들
 export const moonsOf = (id: BodyId): BodyId[] =>
   BODY_IDS.filter((other) => BODIES[other].parent === id)
 
+// 문자열이 천체 id인지. `value is BodyId`는 타입 가드: 참이면 그 뒤로 value를 BodyId로 다룰 수 있습니다
 export const isBodyId = (value: string): value is BodyId =>
   Object.hasOwn(BODIES, value)

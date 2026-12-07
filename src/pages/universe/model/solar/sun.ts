@@ -1,12 +1,18 @@
+/**
+ * 태양의 진화 모형입니다. 태양 나이에 따른 광도·반지름·질량을 표로 두고 사이를 보간합니다.
+ * 주계열성 → 준거성 → 적색 거성 → 수평 가지 → 점근 거성 가지 → 행성상 성운 → 백색 왜성 순서로 변합니다.
+ */
 import { clamp, interpolate } from '@/shared/lib'
 
-/** 오늘(2026년)의 태양 나이 (십억 년) */
+/** 오늘(2026년)의 태양 나이 (십억 년). Gyr는 십억 년을 뜻하는 단위 */
 export const SUN_AGE_NOW_GYR = 4.57
 export const NOW_YEAR = 2026
 
+// 연도 → 태양 나이
 export const sunAgeGyr = (year: number) =>
   SUN_AGE_NOW_GYR + (year - NOW_YEAR) / 1e9
 
+// 태양 나이 → 연도
 export const yearAtSunAge = (ageGyr: number) =>
   NOW_YEAR + (ageGyr - SUN_AGE_NOW_GYR) * 1e9
 
@@ -14,6 +20,7 @@ export const yearAtSunAge = (ageGyr: number) =>
 export const MAX_SUN_AGE_GYR = 20
 export const MAX_YEAR = yearAtSunAge(MAX_SUN_AGE_GYR)
 
+// 진화 단계
 export type SunStage =
   | 'main'
   | 'subgiant'
@@ -26,13 +33,14 @@ export type SunStage =
 /** 점근 거성 가지 끝 (행성상 성운이 시작되는 나이, 십억 년) */
 const AGB_TIP_GYR = 12.365
 
-/** 백색 왜성 냉각 (메스텔 냉각: L ∝ t^−1.4), 광도 L☉ */
+/** 백색 왜성 냉각 (메스텔 냉각: L ∝ t^−1.4), 광도 L☉. 더는 핵융합을 하지 않고 남은 열로만 빛나 서서히 어두워집니다 */
 const whiteDwarfLuminosity = (ageGyr: number) =>
   clamp(1e-3 * (ageGyr - AGB_TIP_GYR) ** -1.4, 2e-6, 100)
 
 /**
  * 태양 진화 경로 [나이(십억 년), 광도(L☉), 반지름(R☉), 질량(M☉)].
  * Sackmann et al.(1993), Schröder & Smith(2008)의 값을 바탕으로 단순화했습니다.
+ * 마지막 점은 냉각 곡선 위에 두어 표가 끝나는 곳에서 광도가 끊기지 않게 했습니다.
  */
 const TRACK: ReadonlyArray<readonly [number, number, number, number]> = [
   [0, 0.7, 0.89, 1],
@@ -64,7 +72,6 @@ const TRACK: ReadonlyArray<readonly [number, number, number, number]> = [
   [AGB_TIP_GYR, 3000, 180, 0.54],
   [12.3651, 3500, 1, 0.54],
   [12.366, 1000, 0.05, 0.54],
-  // 마지막 점은 냉각 곡선 위에 두어 표가 끝나는 곳에서 광도가 끊기지 않게 함
   [12.367, whiteDwarfLuminosity(12.367), 0.0125, 0.54],
 ]
 
@@ -79,15 +86,20 @@ const FULL_MASS_AGE_GYR = 6.57
 function massSquaredIntegral(ageGyr: number): number {
   let total = 0
   for (let i = 0; i < TRACK.length - 1; i++) {
+    // 구조 분해에서 쉼표만 두면 그 자리를 건너뜁니다 (나이와 질량만 꺼냄)
     const [a0, , , m0] = TRACK[i]
     const [a1, , , m1] = TRACK[i + 1]
+    // 질량이 줄기 전 구간은 건너뜀
     if (a1 <= FULL_MASS_AGE_GYR) continue
+    // 구하려는 나이를 지났으면 끝
     if (a0 >= ageGyr) return total
+    // 마지막 구간은 구하려는 나이까지만
     const end = Math.min(a1, ageGyr)
     const m = m0 + ((m1 - m0) * (end - a0)) / (a1 - a0)
     total += ((end - a0) * (m0 * m0 + m0 * m + m * m)) / 3
   }
   const [last, , , mLast] = TRACK[TRACK.length - 1]
+  // 표가 끝난 뒤의 일정한 질량 구간
   if (ageGyr > last) total += (ageGyr - last) * mLast * mLast
   return total
 }
@@ -115,9 +127,10 @@ export const STAGE_AGES = {
   whiteDwarf: 12.3665,
 } as const
 
+// 어느 나이의 태양 상태
 export interface SunState {
   ageGyr: number
-  /** 광도 (L☉) */
+  /** 광도 (L☉: 오늘 태양 = 1) */
   luminosity: number
   /** 반지름 (R☉) */
   radius: number
@@ -128,12 +141,14 @@ export interface SunState {
   stage: SunStage
 }
 
+// 표에서 [나이, 그 열의 값] 쌍만 뽑아 보간용 표를 만듦
 const column = (index: 1 | 2 | 3) =>
   TRACK.map((row) => [row[0], row[index]] as const)
 const L_TRACK = column(1)
 const R_TRACK = column(2)
 const M_TRACK = column(3)
 
+// 나이 → 단계. 경계 나이를 차례로 비교
 export function stageAt(ageGyr: number): SunStage {
   if (ageGyr < STAGE_AGES.subgiant) return 'main'
   if (ageGyr < STAGE_AGES.redGiant) return 'subgiant'
@@ -150,15 +165,18 @@ export function sunAt(ageGyr: number): SunState {
   let luminosity: number
   let radius: number
   let mass: number
+  // 표 안이면 보간. 광도·반지름은 몇천 배씩 변하므로 로그 보간, 질량은 선형 보간
   if (ageGyr <= last) {
     luminosity = interpolate(L_TRACK, ageGyr, 'log')
     radius = interpolate(R_TRACK, ageGyr, 'log')
     mass = interpolate(M_TRACK, ageGyr)
+    // 표가 끝난 뒤는 식어 가는 백색 왜성
   } else {
     luminosity = whiteDwarfLuminosity(ageGyr)
     radius = 0.0125
     mass = 0.54
   }
+  // 슈테판–볼츠만 법칙: L ∝ R²T⁴ 이므로 T ∝ (L/R²)^¼. 5772K는 오늘 태양의 표면 온도
   const temperature = 5772 * (luminosity / radius ** 2) ** 0.25
   return {
     ageGyr,
@@ -171,7 +189,8 @@ export function sunAt(ageGyr: number): SunState {
 }
 
 /**
- * 흑체 색 근사 (Tanner Helland). 1,000K~40,000K → 0~1 RGB
+ * 흑체 색 근사 (Tanner Helland). 1,000K~40,000K → 0~1 RGB.
+ * 온도에 따라 붉은색(차가움)에서 흰색, 푸른색(뜨거움)으로 바뀌는 별빛 색을 구합니다
  */
 export function blackbodyColor(kelvin: number): [number, number, number] {
   const t = clamp(kelvin, 1000, 40000) / 100
@@ -194,7 +213,7 @@ export function blackbodyColor(kelvin: number): [number, number, number] {
   ]
 }
 
-/** 지금부터 볼 만한 태양의 앞날 */
+/** 지금부터 볼 만한 태양의 앞날 (태양의 미래 탭의 이정표) */
 export const SUN_MILESTONES = [
   { id: 'now', ageGyr: SUN_AGE_NOW_GYR },
   { id: 'oceans', ageGyr: 5.6 },
@@ -206,4 +225,5 @@ export const SUN_MILESTONES = [
   { id: 'whiteDwarf', ageGyr: 13.5 },
 ] as const
 
+// 이정표 id들의 유니언. 배열에서 타입을 뽑아내 목록과 타입이 늘 같게 합니다
 export type SunMilestoneId = (typeof SUN_MILESTONES)[number]['id']

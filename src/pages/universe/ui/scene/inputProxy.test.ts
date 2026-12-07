@@ -1,3 +1,6 @@
+/**
+ * 테스트: InputProxy
+ */
 import { InputProxy } from './inputProxy'
 
 describe('InputProxy', () => {

@@ -1,5 +1,5 @@
 /**
- * 작은 천체(혜성 핵·소행성)의 울퉁불퉁한 모양.
+ * 작은 천체(혜성 핵·소행성)의 울퉁불퉁한 모양입니다.
  * 실제 모양 모델(아포피스 레이더 모델, 핼리 Stooke 모델: shapeData.ts)은 따로 불러와 바꿔 끼우고,
  * 그 전에는 탐사·레이더로 알려진 크기 비율에 맞춰 공을 늘이고 허리를 잘록하게(두 덩이가 붙은 땅콩 모양)
  * 한 뒤 시드로 정한 언덕과 충돌구를 더한 근사 모양을 그립니다. 시드가 같으면 모양도 같습니다.
@@ -10,6 +10,7 @@ import { seededRandom } from '@/shared/lib'
 import type { BodyId } from '../../../model/solar/bodies'
 import type { PackedShape } from './shapeData'
 
+/** 근사 모양의 설정 */
 export interface ShapeSpec {
   /** 축 비율 (x가 가장 긴 축) */
   axes: [number, number, number]
@@ -21,9 +22,11 @@ export interface ShapeSpec {
   /** 충돌구 수와 최대 깊이 (반지름 비율) */
   craters: number
   craterDepth: number
+  // 난수 시드
   seed: number
 }
 
+/** 근사 모양을 쓰는 천체 */
 export const SHAPES: Partial<Record<BodyId, ShapeSpec>> = {
   // 핼리 혜성 핵: 약 15×8×8 km의 땅콩 모양 (조토·베가 탐사선, 1986)
   halley: {
@@ -47,14 +50,16 @@ export const SHAPES: Partial<Record<BodyId, ShapeSpec>> = {
   },
 }
 
+// 숫자 세 개짜리 벡터
 type Vec = [number, number, number]
 
+// 길이 1로 (길이가 0이면 1로 나눠 그대로 둠)
 const normalized = (v: Vec): Vec => {
   const l = Math.hypot(v[0], v[1], v[2]) || 1
   return [v[0] / l, v[1] / l, v[2] / l]
 }
 
-/** 시드로 고른 고른 방향 (구면 위 균등 분포) */
+/** 시드 난수로 고른 방향 (구면 위에 고르게 퍼지는 분포) */
 const randomDirection = (random: () => number): Vec => {
   const z = random() * 2 - 1
   const a = random() * Math.PI * 2
@@ -62,7 +67,10 @@ const randomDirection = (random: () => number): Vec => {
   return [s * Math.cos(a), s * Math.sin(a), z]
 }
 
-/** 방향(단위 벡터)마다의 반지름 배율: 언덕과 충돌구 */
+/**
+ * 방향(단위 벡터)마다의 반지름 배율을 돌려주는 함수를 만듦: 언덕과 충돌구.
+ * 함수를 돌려주는 함수라, 언덕·충돌구 목록은 한 번만 만들고 꼭짓점마다 다시 씁니다 (클로저)
+ */
 function reliefOf(spec: ShapeSpec): (dir: Vec) => number {
   const random = seededRandom(spec.seed)
   const bumps = Array.from({ length: spec.bumps }, () => ({
@@ -78,17 +86,18 @@ function reliefOf(spec: ShapeSpec): (dir: Vec) => number {
   }))
   return (dir) => {
     let k = 1
+    // 언덕: 가운데에서 멀어질수록 낮아지는 종 모양 (가우스 곡선)
     for (const b of bumps) {
       const d =
         1 - (dir[0] * b.center[0] + dir[1] * b.center[1] + dir[2] * b.center[2])
-      // 1 - cos θ ≈ θ²/2
+      // 1 − cos θ ≈ θ²/2 라서 각도를 직접 구하지 않고 내적만으로 계산
       k += b.height * Math.exp(-d / ((b.width * b.width) / 2))
     }
+    // 충돌구: 그릇 모양으로 파이고 가장자리는 살짝 솟음
     for (const c of craters) {
       const cos =
         dir[0] * c.center[0] + dir[1] * c.center[1] + dir[2] * c.center[2]
       const t = Math.acos(Math.min(1, Math.max(-1, cos))) / c.radius
-      // 그릇 모양으로 파이고 가장자리는 살짝 솟음
       if (t < 1) k -= c.depth * (1 - t * t)
       k += c.depth * 0.35 * Math.exp(-(((t - 1) / 0.22) ** 2))
     }
@@ -104,6 +113,7 @@ export function makeShapeGeometry(
   spec: ShapeSpec,
   segments = 64,
 ): BufferGeometry {
+  // 공에서 시작해 uv·법선을 지우고, 같은 자리의 꼭짓점을 하나로 합침
   const sphere = new SphereGeometry(1, segments, segments / 2)
   sphere.deleteAttribute('uv')
   sphere.deleteAttribute('normal')
@@ -113,6 +123,7 @@ export function makeShapeGeometry(
   const [ax, ay, az] = spec.axes
   const pos = geometry.getAttribute('position') as BufferAttribute
   let far = 0
+  // 꼭짓점마다: 방향을 구해 축 비율로 늘이고, 허리를 조이고, 언덕·충돌구를 곱함
   for (let i = 0; i < pos.count; i++) {
     const dir = normalized([pos.getX(i), pos.getY(i), pos.getZ(i)])
     const x = dir[0] * ax
@@ -123,22 +134,24 @@ export function makeShapeGeometry(
     pos.setXYZ(i, p[0], p[1], p[2])
     far = Math.max(far, Math.hypot(p[0], p[1], p[2]))
   }
+  // 가장 먼 점이 1이 되게 줄이고, 법선과 경계 구를 다시 계산
   geometry.scale(1 / far, 1 / far, 1 / far)
   geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
   return geometry
 }
 
+// base64 글자 → 바이트 배열 (atob는 base64를 푼 문자열을 돌려줌)
 const fromBase64 = (text: string) =>
   Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer
 
-/**
- * 실제 모양 모델을 메시로 풂: 가장 먼 점이 반지름 1, 면이 바깥을 보게(부피가 음수면 감는 방향을 뒤집음)
- */
+/** 실제 모양 모델을 메시로 풂: 가장 먼 점이 반지름 1, 면이 바깥을 보게(부피가 음수면 감는 방향을 뒤집음) */
 export function decodeShape(packed: PackedShape): BufferGeometry {
+  // 좌표는 16비트 정수(−32767~32767)로 줄여 저장해 두었으므로 −1~1로 되돌림
   const raw = new Int16Array(fromBase64(packed.positions))
   const positions = Float32Array.from(raw, (v) => v / 32767)
   const indices = new Uint16Array(fromBase64(packed.indices))
+  // 삼각형마다 원점과 이루는 사면체의 부피(부호 있음)를 더하면 메시의 부피가 됩니다
   let volume = 0
   for (let f = 0; f < indices.length; f += 3) {
     const [a, b, c] = [indices[f], indices[f + 1], indices[f + 2]].map((i) => [
@@ -151,6 +164,7 @@ export function decodeShape(packed: PackedShape): BufferGeometry {
       a[1] * (b[0] * c[2] - b[2] * c[0]) +
       a[2] * (b[0] * c[1] - b[1] * c[0])
   }
+  // 음수면 면이 안쪽을 보고 있으므로 삼각형의 두 꼭짓점 순서를 바꿈
   if (volume < 0)
     for (let f = 0; f < indices.length; f += 3)
       [indices[f + 1], indices[f + 2]] = [indices[f + 2], indices[f + 1]]
@@ -162,7 +176,7 @@ export function decodeShape(packed: PackedShape): BufferGeometry {
   return geometry
 }
 
-/** 실제 모양 모델 불러오기 (따로 나눈 조각이라 첫 화면을 무겁게 하지 않음) */
+/** 실제 모양 모델 불러오기 (동적 import로 따로 나눈 조각이라 첫 화면을 무겁게 하지 않음) */
 export async function loadRealShape(
   id: BodyId,
 ): Promise<BufferGeometry | null> {

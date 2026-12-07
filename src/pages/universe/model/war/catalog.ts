@@ -1,5 +1,5 @@
 /**
- * 우주 대전(스페이스 오페라 모드)의 세력·함급·병기·특수 작전.
+ * 우주 대전(스페이스 오페라 모드)의 세력·함급·병기·특수 작전 자료입니다.
  * 나무위키 「스페이스 오페라」 4. 주요 소재에 나오는 소재 이름을 모두 쓰도록 꾸렸습니다
  * (이름만 참고하고 설명·세력·함선은 이 프로젝트에서 지음, 특정 작품의 이름·설정은 쓰지 않음).
  */
@@ -9,6 +9,7 @@ import type { Text } from '@/shared/i18n'
 
 /* ── 스페이스 오페라 소재 ─────────────────────────── */
 
+// 스페이스 오페라 소재의 id
 export type MotifId =
   | 'power-armor'
   | 'mech'
@@ -87,10 +88,12 @@ export const MOTIFS: Record<MotifId, Text> = {
   magitech: both('마도공학', 'Magitech'),
 }
 
+// 소재 id 목록 (표의 키 순서)
 export const MOTIF_IDS = keysOf(MOTIFS)
 
 /* ── 함급 ─────────────────────────────────────────── */
 
+// 함급 id (작은 것부터)
 export type ShipClassId =
   | 'fighter'
   | 'interceptor'
@@ -115,6 +118,7 @@ export interface ShipClass {
   power: number
 }
 
+// 함급 표
 export const SHIP_CLASSES: Record<ShipClassId, ShipClass> = {
   fighter: { id: 'fighter', name: both('함재 전투기', 'Fighter'), power: 1 },
   interceptor: {
@@ -177,6 +181,7 @@ export const SMALL_CLASSES: ShipClassId[] = [
 
 /* ── 병기 ─────────────────────────────────────────── */
 
+// 주포의 종류
 export type WeaponId =
   | 'red-laser'
   | 'blue-laser'
@@ -203,6 +208,7 @@ export interface Weapon {
   motif?: MotifId
 }
 
+// 주포 표
 export const WEAPONS: Record<WeaponId, Weapon> = {
   'red-laser': {
     id: 'red-laser',
@@ -292,6 +298,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = {
 
 /* ── 특수 작전 ────────────────────────────────────── */
 
+// 특수 작전의 종류
 export type SpecialId =
   | 'crimson-barrage'
   | 'shield-wall'
@@ -327,6 +334,8 @@ export interface Special {
   motifs: MotifId[]
 }
 
+// 특수 작전 표. 끝의 셋(신의 일격·신들의 결투·대형 병기 발사)은 세력이 아니라
+// 가세한 신적 존재·대형 병기가 일으키며, 그 차례는 combat.ts가 정합니다
 export const SPECIALS: Record<SpecialId, Special> = {
   'crimson-barrage': {
     id: 'crimson-barrage',
@@ -452,7 +461,6 @@ export const SPECIALS: Record<SpecialId, Special> = {
     rounds: [1],
     motifs: ['megastructure', 'dyson-sphere', 'ringworld', 'space-elevator'],
   },
-  // 아래 셋은 세력이 아니라 가세한 신적 존재·대형 병기가 일으킴 (차례는 combat.ts)
   'divine-strike': {
     id: 'divine-strike',
     name: both('신의 일격', 'Divine strike'),
@@ -525,6 +533,7 @@ export interface Megaweapon {
   motifs: MotifId[]
 }
 
+// 대형 병기 표
 export const MEGAWEAPONS: Record<MegaweaponId, Megaweapon> = {
   colossus: {
     id: 'colossus',
@@ -675,11 +684,13 @@ export const MEGAWEAPONS: Record<MegaweaponId, Megaweapon> = {
 
 export const MEGAWEAPON_IDS = keysOf(MEGAWEAPONS)
 
+// 문자열이 대형 병기 id인지 (타입 가드)
 export const isMegaweaponId = (id: string): id is MegaweaponId =>
   Object.hasOwn(MEGAWEAPONS, id)
 
 /* ── 세력 ─────────────────────────────────────────── */
 
+// 세력 id
 export type FactionId =
   | 'axis'
   | 'alliance'
@@ -720,6 +731,7 @@ export interface Faction {
   megaweapon: MegaweaponId
 }
 
+// 세력 목록
 export const FACTIONS: Faction[] = [
   {
     id: 'axis',
@@ -939,6 +951,7 @@ export const FACTIONS: Faction[] = [
   },
 ]
 
+// id → 세력 표
 export const FACTION_BY_ID = Object.fromEntries(
   FACTIONS.map((f) => [f.id, f]),
 ) as Record<FactionId, Faction>
@@ -946,7 +959,7 @@ export const FACTION_BY_ID = Object.fromEntries(
 export const isFactionId = (id: string): id is FactionId =>
   Object.hasOwn(FACTION_BY_ID, id)
 
-/** 세력이 보여 주는 소재 전부 (세력·병기·특수 작전) */
+/** 세력이 보여 주는 소재 전부 (세력·병기·특수 작전). Set에 모아 겹치는 것을 없애고 목록 순서대로 돌려줍니다 */
 export function factionMotifs(faction: Faction): MotifId[] {
   const all = new Set<MotifId>(faction.motifs)
   const weapon = WEAPONS[faction.weapon].motif
@@ -958,8 +971,10 @@ export function factionMotifs(faction: Faction): MotifId[] {
 
 /* ── 함대 규모 ────────────────────────────────────── */
 
+// 함대 규모
 export type FleetSize = 'patrol' | 'fleet' | 'armada' | 'total'
 
+// 규모별 이름과 배율 (초계 1배 ~ 총력전 8배)
 export const FLEET_SIZES: Record<FleetSize, { name: Text; scale: number }> = {
   patrol: { name: both('초계 함대', 'Patrol'), scale: 1 },
   fleet: { name: both('주력 함대', 'Battle fleet'), scale: 2 },

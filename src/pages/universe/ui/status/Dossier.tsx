@@ -1,3 +1,7 @@
+/**
+ * 정보 카드(여권 카드)의 내용입니다. 고른 대상이 무엇인지(천체, 별, 은하 천체, 은하, 거대 구조,
+ * 지나가는 천체, 우주적 존재, 우주 대전)에 따라 알맞은 카드를 그립니다.
+ */
 import { For, Match, Show, Switch, onMount } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import type { Locale } from '@/shared/i18n'
@@ -82,6 +86,7 @@ import { createLore } from '../mythicLore'
 import { createSkyDetails, preloadSkyDetails } from '../skyDetails'
 import styles from './status.module.css'
 
+// 천체 종류의 이름 [한국어, 영어]
 const KIND_NAME = {
   star: ['항성', 'Star'],
   planet: ['행성', 'Planet'],
@@ -91,22 +96,28 @@ const KIND_NAME = {
   asteroid: ['소행성', 'Asteroid'],
 } as const
 
+// 온도(켈빈) → CSS 색. 흑체 색(뜨거우면 푸르고 식으면 붉음)을 0~255로 바꿉니다
 const rgb = (k: number) => {
   const [r, g, b] = blackbodyColor(k)
   return `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`
 }
 
+// 카드 가운데 원에 넣을 그림 (CSS background 값)
 function bodyImage(id: BodyId): string {
   const body = BODIES[id]
+  // 태양은 지금 표면 온도의 색으로
   if (id === 'sun')
     return `radial-gradient(circle at 40% 40%, #fff6d8, ${rgb(sunState(world()).temperature)} 55%, #b8551a)`
+  // 텍스처가 있으면 그 그림을 가로로 두 배 늘려 옆으로 흘릴 수 있게
   if (body.texture) {
     const name = id === 'earth' ? 'earth-albedo-1024' : body.texture
     return `url(${asset(`textures/${name}.webp`)}) 0% 50% / 200% 100% repeat-x`
   }
+  // 없으면 천체 색의 둥근 그러데이션
   return `radial-gradient(circle at 38% 35%, ${body.color}, #1b1712 92%)`
 }
 
+// 하루의 길이. 이틀 이상이면 '○일/년'으로, 음수면 역방향 자전
 const lengthOfDay = (hours: number, l: Locale) => {
   const h = Math.abs(hours)
   const text =
@@ -122,16 +133,20 @@ const lengthOfDay = (hours: number, l: Locale) => {
     : text
 }
 
+// 태양계 천체의 카드
 function BodyDossier(props: { id: BodyId }) {
   const l = () => locale()
   const body = () => BODIES[props.id]
+  // 사라졌는지 (위성은 모행성이 사라져도 사라진 것으로)
   const removed = () =>
     world().removed[props.id] ??
     (body().parent ? world().removed[body().parent!] : undefined)
+  // 태양에서의 거리, 기온, 탐사 단계, 거주 가능도
   const distance = () => bodyDistanceAu(world(), props.id)
   const temp = () => bodyTemperatureC(world(), props.id)
   const level = () => explorationLevel(world(), props.id)
   const habit = () => habitabilityScore(world(), props.id)
+  // 공전 주기. 궤도 자료의 종류(위성, 달, 없음, 행성)에 따라 구하는 법이 다릅니다
   const year = () => {
     const b = body()
     if (b.orbit.type === 'satellite')
@@ -141,6 +156,7 @@ function BodyDossier(props: { id: BodyId }) {
     const a = b.orbit.type === 'secular' ? b.orbit.row.a[0] : b.orbit.elements.a
     return formatDuration(orbitalPeriodDays(a) / 365.25, l())
   }
+  // 부제: 종류와 태양에서의 거리
   const subtitle = () => {
     const kind = KIND_NAME[body().kind][l() === 'en' ? 1 : 0]
     const d = distance()
@@ -155,6 +171,7 @@ function BodyDossier(props: { id: BodyId }) {
   const sun = () => (props.id === 'sun' ? sunState(world()) : null)
   const massEarth = () => body().massEarth * (sun()?.mass ?? 1)
   const radiusKm = () => body().radiusKm * (sun()?.radius ?? 1)
+  // 표면 중력은 질량에 비례하고 반지름의 제곱에 반비례
   const gravity = () => {
     const s = sun()
     if (!s) return body().gravity
@@ -176,6 +193,7 @@ function BodyDossier(props: { id: BodyId }) {
       }
       badge={`LV ${level()}`}
       badgeLabel={`${t('dossier.level')}: ${t(`level.${level()}` as MessageKey)}`}
+      // 둘레 항목 6개: 질량, 반지름, 표면 중력, 하루, 1년, 기온
       fields={[
         {
           label: t('dossier.mass'),
@@ -218,6 +236,7 @@ function BodyDossier(props: { id: BodyId }) {
         <dt>{t('dossier.level')}</dt>
         <dd>{pick(body().exploredNote)}</dd>
       </dl>
+      {/* 사라진 천체면 까닭을 알림 */}
       <Show when={removed()}>
         <p class={styles.danger}>
           {t('dossier.removed', {
@@ -225,6 +244,7 @@ function BodyDossier(props: { id: BodyId }) {
           })}
         </p>
       </Show>
+      {/* 이 천체에 지은 구조물 */}
       <Show when={structuresAt(world(), props.id).length > 0}>
         <div class={styles.group}>
           <p class={styles.heading}>{t('dossier.structures')}</p>
@@ -246,6 +266,7 @@ function BodyDossier(props: { id: BodyId }) {
           </ul>
         </div>
       </Show>
+      {/* 위성으로 가는 버튼 */}
       <Show when={moons().length > 0}>
         <div class={styles.group}>
           <p class={styles.heading}>{t('dossier.moonList')}</p>
@@ -260,6 +281,7 @@ function BodyDossier(props: { id: BodyId }) {
           </div>
         </div>
       </Show>
+      {/* 위성이면 모행성으로 가는 버튼 */}
       <Show when={body().parent}>
         <div class={styles.actions}>
           <Button size="sm" onClick={() => viewActions.select(body().parent!)}>
@@ -271,14 +293,17 @@ function BodyDossier(props: { id: BodyId }) {
   )
 }
 
+// 이웃 별의 카드
 function StarDossier(props: { id: string }) {
   const l = () => locale()
   const star = () => STAR_BY_ID[props.id]
+  // 별 설명 (따로 받는 묶음)
   const details = createSkyDetails()
   const detail = () => details()?.STAR_DETAILS[props.id]
   return (
     <Show
       when={star()}
+      // 목록에 없는 id면 태양 카드 (이웃 별 규모에서 태양을 고른 경우)
       fallback={
         <PassportCard
           title={l() === 'ko' ? '태양' : 'Sun'}
@@ -339,6 +364,7 @@ function StarDossier(props: { id: string }) {
           <dl class={styles.list}>
             <dt>{t('dossier.luminosity')}</dt>
             <dd>{formatBig(s().luminosity, l())} L☉</dd>
+            {/* 설명을 받았으면 별자리·동양 이름·동반성·행성·신화 */}
             <Show when={detail()}>
               {(d) => (
                 <>
@@ -380,6 +406,7 @@ function StarDossier(props: { id: string }) {
               )}
             </Show>
           </dl>
+          {/* 폭발시킬 수 있는 별이면 버튼 */}
           <Show when={s().blastId}>
             <div class={styles.actions}>
               <Button
@@ -397,6 +424,7 @@ function StarDossier(props: { id: string }) {
   )
 }
 
+// 광년 표기
 const lightYears = (ly: number, l: Locale) =>
   l === 'ko' ? `${formatBig(ly, l)}광년` : `${formatBig(ly, l)} ly`
 
@@ -424,6 +452,7 @@ function galaxyImage(kind: GalaxyObjectKind): string {
   }
 }
 
+// 우리 은하 천체(성운, 성단, 블랙홀, 신성, 초신성 잔해)의 카드
 function GalaxyObjectDossier(props: { id: string }) {
   const l = () => locale()
   const o = () => GALAXY_OBJECT_BY_ID[props.id]
@@ -445,6 +474,7 @@ function GalaxyObjectDossier(props: { id: string }) {
               value:
                 obj().id === 'sun' ? '0' : lightYears(obj().distanceLy, l()),
             },
+            // 폭발 기록이 있으면 항목 세 개를 더함. 조건에 따라 배열을 펼쳐 넣는 관용 표현입니다
             ...(obj().outburst
               ? [
                   {
@@ -505,12 +535,14 @@ function GalaxyObjectDossier(props: { id: string }) {
   )
 }
 
+// 국부 은하군 은하의 카드
 function LocalDossier(props: { id: string }) {
   const l = () => locale()
   const g = () => LOCAL_GALAXY_BY_ID[props.id]
   const details = createSkyDetails()
   const detail = () => details()?.LOCAL_DETAILS[props.id]
   return (
+    // 안드로메다나 우리 은하면 두 은하 사이 거리 (3D 장면이 계산해 알려 줌)
     <Show when={g()}>
       {(galaxy) => (
         <PassportCard
@@ -601,6 +633,7 @@ function LocalDossier(props: { id: string }) {
   )
 }
 
+// 우주 거대 구조(초은하단, 거대 공동 등)의 카드
 function CosmicDossier(props: { id: string }) {
   const l = () => locale()
   const s = () => COSMIC_BY_ID[props.id]
@@ -698,7 +731,6 @@ function IntruderDossier() {
   )
 }
 
-/** 우주적 존재: 3D에서 고르거나 우주적 존재 탭에서 따라가기 */
 /** 우주 대전: 두 세력의 주포·남은 전력, 전장·규모, 진행, 스페이스 오페라 소재 */
 function WarDossier(props: { id: number }) {
   const l = () => locale()
@@ -767,11 +799,12 @@ function WarDossier(props: { id: number }) {
   )
 }
 
+/** 우주적 존재: 3D에서 고르거나 우주적 존재 탭에서 따라가기 */
 function BeingDossier(props: { id: string }) {
   const l = () => locale()
   const lore = createLore()
   const being = () => BEING_BY_ID[props.id]
-  // 가장 최근의 격돌 (끝났으면 잠시 남아 있음)
+  // 가장 최근의 격돌 (끝났으면 잠시 남아 있음). 뒤에서부터 찾으려고 복사본을 뒤집습니다
   const battle = () =>
     [...world().battles]
       .reverse()
@@ -782,6 +815,7 @@ function BeingDossier(props: { id: string }) {
     const other = b.a === props.id ? b.b : b.a
     return other ? BEING_BY_ID[other] : null
   }
+  // 격돌 진행률 (진행 중일 때만)
   const progress = () => {
     const b = battle()
     if (!b || b.status !== 'raging') return null
@@ -790,6 +824,7 @@ function BeingDossier(props: { id: string }) {
       Math.max(0, (world().year - b.startYear) / (b.endYear - b.startYear)),
     )
   }
+  // 단계: 이김·짐·격돌 중·강림 중
   const phase = () => {
     const b = battle()
     if (!b) return '—'
@@ -868,14 +903,17 @@ function BeingDossier(props: { id: string }) {
   )
 }
 
+// 우주 나이 슬라이더의 칸 수
 const AGE_STEPS = 60
 
 /** 우주 거대 구조가 자라는 모습: 우주 나이 조절 */
 function CosmicAgeControl() {
   const l = () => locale()
+  // 사용자가 정한 나이가 없으면 시뮬레이션 날짜의 우주 나이
   const age = () => cosmicAge() ?? cosmicAgeAtYear(world().year)
   const step = () =>
     Math.round((Math.min(age(), AGE_NOW) / AGE_NOW) * AGE_STEPS)
+  // '○억 년 (z = ○)'. z는 적색 편이로, 그때의 빛이 얼마나 늘어져 보이는지입니다
   const label = () => {
     const a = age()
     const z = redshift(scaleFactor(Math.max(a, 0.05)))
@@ -915,6 +953,7 @@ function CosmicAgeControl() {
 /** 고른 대상의 정보 (규모마다 다름) */
 export function Dossier() {
   const id = () => selected()
+  // 설명 묶음을 한가할 때 미리 받아 둠
   onMount(preloadSkyDetails)
   // 지나가는 천체도 목적지처럼 고를 수 있게 (고른 상태가 빈칸으로 보이지 않도록)
   const intruderOption = () => {
@@ -945,6 +984,7 @@ export function Dossier() {
       <h3 id="dossier-title" class={styles.heading}>
         {t('dossier.title')}
       </h3>
+      {/* 목적지 바로 가기. 목록이 시간에 따라 새로 만들어져도 SelectField가 값으로 그려 option을 다시 만들지 않습니다 */}
       <SelectField
         label={t('dossier.goTo')}
         value={id() ?? ''}
@@ -972,6 +1012,7 @@ export function Dossier() {
       >
         {(current) => (
           <>
+            {/* Switch·Match: 여러 조건 중 처음 맞는 하나만 그립니다 (if / else if에 해당) */}
             <Switch>
               <Match when={scale() === 'solar' && isBodyId(current())}>
                 <BodyDossier id={current() as BodyId} />
@@ -999,6 +1040,7 @@ export function Dossier() {
               </Match>
             </Switch>
             <div class={styles.actions}>
+              {/* 따라가는 중이면 '전체 보기', 아니면 '따라가기' */}
               <Show
                 when={focus() === current()}
                 fallback={

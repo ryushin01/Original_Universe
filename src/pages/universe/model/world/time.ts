@@ -1,6 +1,10 @@
+/**
+ * 시간 속도 단계와 프레임 한도입니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
+// 속도 한 단계
 export interface Speed {
   id: string
   /** 화면 1초에 흐르는 해 */
@@ -8,6 +12,7 @@ export interface Speed {
   label: Text
 }
 
+// 속도 단계 (1시간/초 ~ 10억 년/초)
 export const SPEEDS: Speed[] = [
   { id: 'hour', yearsPerSecond: 1 / 8766, label: both('1시간', '1 hour') },
   { id: 'day', yearsPerSecond: 1 / 365.25, label: both('1일', '1 day') },
@@ -34,6 +39,7 @@ export const SPEEDS: Speed[] = [
   { id: 'gyr', yearsPerSecond: 1e9, label: both('10억 년', '1 billion years') },
 ]
 
+// 처음 속도 (1일/초)
 export const DEFAULT_SPEED_INDEX = 1
 
 /** 이보다 빠르면 공전이 깜빡이므로 행성 위치를 멈춤 */

@@ -1,3 +1,6 @@
+/**
+ * 테스트: placeLabels
+ */
 import { placeLabels } from './labels'
 
 describe('placeLabels', () => {

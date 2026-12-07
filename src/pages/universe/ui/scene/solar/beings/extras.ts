@@ -1,5 +1,5 @@
 /**
- * 3D 몸에 덧붙이는 것: 날개(깃털·막), 후광, 해 원반, 뿔, 불꽃 깃, 뱀 꼬리.
+ * 3D 몸에 덧붙이는 것입니다: 날개(깃털·막), 후광, 해 원반, 뿔, 불꽃 깃, 뱀 꼬리.
  * 몸의 자리(머리·등·엉덩이·꼬리)를 매 프레임 따라가고, 재질은 몸과 같은 홀로그램 결입니다
  * (몸에 주는 물결 변형은 받지 않게 재질을 따로 둠).
  */
@@ -22,8 +22,10 @@ import type { Anchor, Extra } from './bodySpecs'
 import { makeBodyMaterial, makeWireMaterial } from './hologram'
 import { Tube } from './tube'
 
+// 자리 이름 → 몸 좌표의 위치를 out에 적어 돌려주는 함수
 export type AnchorFn = (name: Anchor, out: Vector3) => Vector3
 
+// 덧붙이는 것 하나의 약속
 export interface ExtraPart {
   object: Object3D
   update(frame: BodyFrame, anchor: AnchorFn, scale: number): void
@@ -62,6 +64,7 @@ export function setMaterials(
 
 /* ── 날개 ─────────────────────────────────────────────── */
 
+// 점 목록과 면(점 번호 셋) 목록 → 비색인 도형
 function triangles(points: number[][], faces: number[][]) {
   const geometry = new BufferGeometry()
   const position: number[] = []
@@ -72,6 +75,7 @@ function triangles(points: number[][], faces: number[][]) {
 
 /** 오른쪽(+X) 깃털 날개: 앞 가장자리에서 뒤로 뻗은 깃 아홉 */
 function featherWing(): { geometry: BufferGeometry; joints: number[][] } {
+  // 앞 가장자리 곡선 (u: 0 어깨 ~ 1 끝)
   const edge = (u: number) => [
     u,
     0.1 * Math.sin(Math.min(u, 1) * Math.PI * 0.8),
@@ -96,6 +100,7 @@ function featherWing(): { geometry: BufferGeometry; joints: number[][] } {
       edge(mid)[2] - Math.cos(angle) * length,
     ]
     const c = points.push(tip) - 1
+    // 깃 하나(가장자리 두 점과 깃끝)와 어깨에서 가장자리로 이은 면
     faces.push([a, c, b], [0, a, b])
     joints.push(tip)
   }
@@ -116,6 +121,7 @@ function membraneWing(): { geometry: BufferGeometry; joints: number[][] } {
   ]
   const body = [0.02, -0.04, -0.55]
   const points = [shoulder, elbow, wrist, ...tips, body]
+  // 어깨·팔꿈치·손목과 몸 쪽 막
   const faces: number[][] = [
     [0, 1, 2],
     [0, 2, 6],
@@ -137,6 +143,7 @@ function membraneWing(): { geometry: BufferGeometry; joints: number[][] } {
   }
 }
 
+// 날개 모양은 종류마다 한 번만 만듦
 const wingShapes: Partial<
   Record<
     'feather' | 'membrane',
@@ -150,8 +157,8 @@ function wingShape(style: 'feather' | 'membrane') {
 }
 
 /**
- * 날개 한 쌍: 왼쪽은 오른쪽을 거울에 비춤. flap(t)로 퍼덕임.
- * spread: 날개를 위아래로 벌린 기본 각도(라디안), tilt: 쌍 전체 기울기
+ * 날개 한 쌍: 왼쪽은 오른쪽을 거울에 비춤. update에서 퍼덕임.
+ * span: 크기, spread: 날개를 위아래로 벌린 기본 각도(라디안), phase: 퍼덕임 위상, amplitude: 퍼덕임 크기
  */
 export class WingPair {
   readonly object = new Group()
@@ -177,11 +184,12 @@ export class WingPair {
       [-1, this.left],
     ] as const) {
       const wing = hologramPair(shape.geometry, body, wire)
+      // 왼쪽은 x 크기를 −로 해 거울에 비춤
       wing.scale.set(side * span, span, span)
       group.add(wing)
       this.object.add(group)
     }
-    // 날개 뼈를 별자리로
+    // 날개 뼈를 별자리로 (막 날개의 손가락은 손목에서 뻗음)
     const n = shape.joints.length
     const links: number[] = []
     for (let i = 1; i < n; i++)
@@ -192,8 +200,10 @@ export class WingPair {
     this.object.add(this.stars.lines, this.stars.stars)
   }
 
+  // 임시 값
   private readonly p = new Vector3()
 
+  // 퍼덕임: 사인으로 벌렸다 접고, 뼈 별을 날개와 함께 옮김
   update(frame: BodyFrame, scale: number, speed = 1) {
     const t = frame.reducedMotion ? 0 : frame.time * speed
     const beat = Math.sin(t * 2.4 + this.phase)
@@ -225,15 +235,18 @@ export class WingPair {
 
 /* ── 덧붙이는 것 하나하나 ─────────────────────────────── */
 
+// 덧붙이는 것들의 모양 (모든 몸이 함께 씀)
 const halo = new TorusGeometry(0.2, 0.012, 5, 48)
 const disc = new CircleGeometry(0.26, 32)
 const ring = new TorusGeometry(0.3, 0.01, 4, 48)
 const horn = new ConeGeometry(0.03, 0.2, 5)
 const snakeHead = new IcosahedronGeometry(1, 0)
 
+// 임시 값과 앞 방향
 const scratch = new Vector3()
 const forward = new Vector3(0, 0, 1)
 
+// 덧붙이는 것 하나를 만듦 (저마다 자기 재질을 가짐)
 function makeExtra(extra: Extra, color: string): ExtraPart {
   const body = makeBodyMaterial(color)
   const wire = makeWireMaterial(color)
@@ -245,6 +258,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
   }
 
   switch (extra.kind) {
+    // 날개: 등에서 조금 뒤·위로
     case 'wings': {
       const pair = new WingPair(
         extra.style,
@@ -258,7 +272,6 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         object,
         update(frame, anchor, scale) {
           base(frame)
-          // 등에서 조금 뒤·위로
           anchor('back', object.position).add(scratch.set(0, 0.05, -0.06))
           pair.update(frame, scale)
         },
@@ -268,6 +281,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         },
       }
     }
+    // 후광: 머리 위에서 천천히 도는 고리
     case 'halo': {
       const mesh = hologramPair(halo, body, wire)
       mesh.rotation.x = Math.PI / 2
@@ -282,6 +296,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         dispose: disposeMaterials,
       }
     }
+    // 해 원반: 머리 뒤의 원판과 테, 햇살 열두 줄 (별 둘을 잇는 선)
     case 'disc': {
       const face = hologramPair(disc, body, wire)
       const rim = hologramPair(ring, body, wire)
@@ -301,7 +316,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         update(frame, anchor, scale) {
           base(frame)
           anchor('head', object.position).add(scratch.set(0, 0.04, -0.14))
-          // 햇살 열두 줄이 천천히 돎
+          // 햇살 열두 줄이 천천히 돎 (긴 줄과 짧은 줄이 번갈아)
           for (let i = 0; i < 12; i++) {
             const a = (i / 12) * Math.PI * 2 + frame.time * 0.15
             const long = i % 2 ? 0.46 : 0.56
@@ -322,12 +337,12 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         },
       }
     }
+    // 뿔: 하나면 앞으로 비스듬히, 둘이면 바깥·뒤로
     case 'horns': {
       for (let i = 0; i < extra.count; i++) {
         const mesh = hologramPair(horn, body, wire)
         const side = extra.count === 1 ? 0 : i === 0 ? -1 : 1
         mesh.position.set(side * 0.05, 0.08, 0)
-        // 하나면 앞으로 비스듬히, 둘이면 바깥·뒤로
         mesh.rotation.set(extra.count === 1 ? 0.5 : -0.35, 0, -side * 0.4)
         object.add(mesh)
       }
@@ -340,10 +355,11 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         dispose: disposeMaterials,
       }
     }
+    // 꼬리에서 흩날리는 불꽃 깃 세 줄 (별을 이은 선)
     case 'plumes': {
-      // 꼬리에서 흩날리는 불꽃 깃 세 줄 (별을 이은 선)
       const per = 14
       const links: number[] = []
+      // 끝으로 갈수록 밝은 불빛 (붉은빛·노란빛을 키우고 푸른빛을 줄임)
       for (let j = 0; j < 3; j++)
         for (let i = 1; i < per; i++) links.push(j * per + i - 1, j * per + i)
       const stars = new Constellation(
@@ -356,7 +372,6 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
       stars.lineOpacity = 0.7
       for (let j = 0; j < 3; j++)
         for (let i = 0; i < per; i++) {
-          // 끝으로 갈수록 밝은 불빛
           const k = i / (per - 1)
           stars.tint(j * per + i, 1 + k * 0.6, 1 + k * 0.3, 1 - k * 0.2)
         }
@@ -385,6 +400,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         },
       }
     }
+    // 뱀 꼬리·몸: 관 여럿 (감은 뱀은 머리도)
     case 'tail': {
       const count = extra.count ?? 1
       const coil = extra.coil ?? false
@@ -395,7 +411,6 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
         object.add(hologramPair(tube.geometry, body, wire))
         return tube
       })
-      // 감은 뱀은 머리를 붙임
       const head = coil ? hologramPair(snakeHead, body, wire) : undefined
       if (head) {
         head.scale.set(0.07, 0.05, 0.11)
@@ -414,14 +429,14 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
             const side = count === 1 ? 0 : k === 0 ? -1 : 1
             for (let i = 0; i < tube.count; i++) {
               const s = i / (tube.count - 1)
+              // 몸을 한 바퀴 반 감아 내려감 (머리는 앞 위)
               if (coil) {
-                // 몸을 한 바퀴 반 감아 내려감 (머리는 앞 위)
                 const a =
                   Math.PI / 2 + s * Math.PI * 3 + Math.sin(t * 0.8) * 0.05
                 const r = 0.62 + 0.04 * Math.sin(s * 9 - t * 1.5)
                 scratch.set(Math.cos(a) * r, 0.42 - s * 0.7, Math.sin(a) * r)
-              } else {
                 // 엉덩이(꼬리 뿌리)에서 아래·뒤로 늘어지며 물결침
+              } else {
                 scratch.set(
                   root.x +
                     side * (0.08 + s * 0.25) +
@@ -436,6 +451,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
             }
             tube.update()
           })
+          // 감은 뱀의 머리는 관 0번 점에서 앞을 봄
           if (head) {
             const tube = tubes[0]
             tube.point(0, head.position)
@@ -453,6 +469,7 @@ function makeExtra(extra: Extra, color: string): ExtraPart {
   }
 }
 
+/** 몸 표의 덧붙이는 것 목록 → 만든 것들 */
 export function createExtras(extras: Extra[] | undefined, color: string) {
   return (extras ?? []).map((extra) => makeExtra(extra, color))
 }

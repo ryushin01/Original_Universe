@@ -1,3 +1,8 @@
+/**
+ * E2E 공통 도우미입니다.
+ * Playwright의 test를 넓혀, localhost 밖으로 나가는 요청을 막고 하나라도 있으면 실패하게 합니다(오프라인 약속).
+ * 모든 E2E 파일은 @playwright/test 대신 이 파일의 test를 씁니다.
+ */
 import { test as base, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'

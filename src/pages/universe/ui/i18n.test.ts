@@ -1,3 +1,6 @@
+/**
+ * 테스트: 화면 문구
+ */
 import { createRoot } from 'solid-js'
 import { both, setLocale } from '@/shared/i18n'
 import { createActionMessage, messageEntries, t } from './i18n'

@@ -1,3 +1,11 @@
+/**
+ * 조작(액션) 함수 모음입니다. 사용자가 패널에서 누른 일(재해 일으키기, 건설, 시간 건너뛰기, 미션)을
+ * "지금 상태 → 새 상태와 결과 안내"로 바꿉니다.
+ *
+ * 모든 함수가 같은 모양입니다: (state, 입력) → { state: 새 상태, result: { ok, message } }.
+ * 실패하면 상태는 그대로 두고 까닭을 돌려주고, 성공하면 사건 기록에 한 줄 남깁니다.
+ * 화면을 전혀 모르는 순수 함수라, 단위 테스트에서 상태를 넣고 결과만 확인할 수 있습니다.
+ */
 import { both, compose } from '@/shared/i18n'
 import type { Locale, Text } from '@/shared/i18n'
 import { clamp, formatMoney, formatSig } from '@/shared/lib'
@@ -77,6 +85,7 @@ import {
 } from './civilization'
 import { MAX_BEINGS } from '../war/combat'
 
+// 조작 결과: 성공 여부와 두 언어 안내문
 export interface ActionResult {
   ok: boolean
   message: Text
@@ -84,16 +93,19 @@ export interface ActionResult {
   interrupted?: boolean
 }
 
+// 조작이 돌려주는 것: 새 상태와 결과
 export interface Outcome {
   state: WorldState
   result: ActionResult
 }
 
+// 실패: 상태는 그대로, 까닭만 담아 돌려줌
 const fail = (state: WorldState, ko: string, en: string): Outcome => ({
   state,
   result: { ok: false, message: both(ko, en) },
 })
 
+// 예산 부족: 얼마가 더 필요한지 알려 줌
 const noMoney = (state: WorldState, cost: number): Outcome => ({
   state,
   result: {
@@ -106,19 +118,21 @@ const noMoney = (state: WorldState, cost: number): Outcome => ({
   },
 })
 
+// 성공: 새 상태와 안내문
 const done = (state: WorldState, message: Text): Outcome => ({
   state,
   result: { ok: true, message },
 })
 
-/* ── 시간 ─────────────────────────────────────────────── */
-
+// ── 시간 ──
+// 시간 속도를 바꿈. 행성 위치 기준 시각도 지금으로 맞춰, 빠른 속도에서 멈춰 있던 행성이 제자리를 찾게 합니다
 export function setSpeed(state: WorldState, speedIndex: number): WorldState {
   return { ...state, speedIndex, orbitYear: state.year }
 }
 
 /** 미래로 건너뛰기 (가는 동안의 사건을 모두 처리) */
 export function jumpTo(state: WorldState, year: number): Outcome {
+  // 건너뛸 수 없는 경우: 근접 통과 계산 중, 미션 중, 과거
   if (state.nbody)
     return fail(
       state,
@@ -131,6 +145,7 @@ export function jumpTo(state: WorldState, year: number): Outcome {
       '미션 중에는 시간을 건너뛸 수 없습니다.',
       'You cannot skip ahead during a mission.',
     )
+  // 목표 시각을 "지금 ~ 시뮬레이션의 끝" 안으로 자름
   const target = clamp(year, state.year, MAX_YEAR)
   if (target <= state.year)
     return fail(
@@ -138,6 +153,7 @@ export function jumpTo(state: WorldState, year: number): Outcome {
       '지난 시점으로는 돌아갈 수 없습니다.',
       'You cannot go back in time.',
     )
+  // 엔진으로 그 시각까지 진행
   const next = advanceTo(state, target)
   // 건너뛰는 도중 근접 통과가 시작되면 그 시점에서 멈춤 (부른 쪽이 도착으로 여기지 않게 표시)
   if (next.nbody && next.year < target)
@@ -163,8 +179,8 @@ export function jumpTo(state: WorldState, year: number): Outcome {
   )
 }
 
-/* ── 충돌 ─────────────────────────────────────────────── */
-
+// ── 충돌 ──
+// 소행성·혜성을 충돌 궤도에 올림
 export function launchImpact(state: WorldState, input: ImpactInput): Outcome {
   if (isRemoved(state, input.target))
     return fail(
@@ -173,11 +189,13 @@ export function launchImpact(state: WorldState, input: ImpactInput): Outcome {
       'That body no longer exists.',
     )
   const impact = makeImpact(state, input)
+  // 충돌체를 목록에 더하고 번호를 하나 씀. 배열에 push하지 않고 새 배열을 만듭니다 (불변)
   let s: WorldState = {
     ...state,
     impacts: [...state.impacts, impact],
     nextId: state.nextId + 1,
   }
+  // 사건 기록에 남김. compose는 언어를 받아 문장을 만드는 함수로 두 언어 문장을 한꺼번에 만듭니다
   s = log(
     s,
     compose((l) => {
@@ -188,6 +206,7 @@ export function launchImpact(state: WorldState, input: ImpactInput): Outcome {
     }),
     'warn',
   )
+  // 행성 방위 요격망이 있으면 자동으로 요격 임무를 보냄
   s = autoIntercept(s)
   return done(
     s,
@@ -199,6 +218,7 @@ export function launchImpact(state: WorldState, input: ImpactInput): Outcome {
   )
 }
 
+// 다가오는 충돌체에 편향 임무를 보냄
 export function launchDeflection(
   state: WorldState,
   impactId: number,
@@ -213,6 +233,7 @@ export function launchDeflection(
   const spec = DEFLECT_METHODS[method]
   const cost = spec.costB * count
   if (state.budget < cost) return noMoney(state, cost)
+  // 탐사선이 닿기 전에 충돌하면 보낼 수 없음
   if (state.year + spec.travelYears >= impact.impactYear - 0.01)
     return fail(
       state,
@@ -220,6 +241,7 @@ export function launchDeflection(
       `It would hit before the ${spec.name.en.toLowerCase()} arrives (${spec.travelYears} years to get there).`,
     )
   const mission = makeMission(state, impact, method, count)
+  // 예산을 쓰고, 그 충돌체의 임무 목록에 더함. map으로 해당 충돌체만 새 객체로 바꿉니다
   const s: WorldState = {
     ...state,
     budget: state.budget - cost,
@@ -246,8 +268,8 @@ export function launchDeflection(
   )
 }
 
-/* ── 태양 폭풍 ────────────────────────────────────────── */
-
+// ── 태양 폭풍 ──
+// 태양 폭풍을 일으킴
 export function launchStorm(
   state: WorldState,
   cls: StormClass,
@@ -260,6 +282,7 @@ export function launchStorm(
     storms: [...state.storms, { ...storm, announced: true }],
     nextId: state.nextId + 1,
   }
+  // 지구에 닿는지 (안내문에 몇 시간 뒤인지 적으려고)
   const earthHit = storm.hits.find((h) => h.body === 'earth')
   s = log(
     s,
@@ -286,15 +309,17 @@ export function launchStorm(
   )
 }
 
-/* ── 별 폭발 ──────────────────────────────────────────── */
-
+// ── 별 폭발 ──
+// 별을 폭발시킴. 빛은 바로 닿는 것으로 보고 오존·인구·생물권 피해를 곧바로 반영합니다
 export function triggerBlast(state: WorldState, sourceId: string): Outcome {
   const source = BLAST_SOURCES.find((s) => s.id === sourceId)
   const blast = makeBlast(state, sourceId)
   if (!source || !blast)
     return fail(state, '알 수 없는 천체입니다.', 'Unknown source.')
+  // 실제 천체는 한 번만 폭발
   if (state.blasts.some((b) => b.sourceId === sourceId && source.real))
     return fail(state, '이미 폭발했습니다.', 'It has already exploded.')
+  // 오존 감소 비율과 그에 따른 인구 피해
   const loss = blast.ozoneLoss
   const fatality = ozoneFatality(loss)
   const deaths = earthPopulation(state) * fatality
@@ -304,16 +329,19 @@ export function triggerBlast(state: WorldState, sourceId: string): Outcome {
     nextId: state.nextId + 1,
     earth: {
       ...state.earth,
+      // 오존층은 5% 아래로는 내려가지 않게
       ozone: Math.max(0.05, state.earth.ozone * (1 - loss)),
       popFactor: state.earth.popFactor * (1 - fatality),
       biosphere: Math.max(0, state.earth.biosphere - ozoneBiosphereLoss(loss)),
     },
   }
+  // 얼마나 밝게 보이는지 (문장을 고르는 키)
   const sight = brightnessKey(blast.magnitude)
   s = log(
     s,
     compose((l) => {
       const kind = BLAST_KIND_NAME[source.kind][l]
+      // 객체를 표처럼 써서 키에 맞는 문장을 고름 ({ ... }[sight])
       const view = {
         flash:
           l === 'ko'
@@ -351,6 +379,7 @@ export function triggerBlast(state: WorldState, sourceId: string): Outcome {
         ? `${source.name.ko} ${kind} (${formatSig(source.distanceLy, l)}광년): ${view}.${ozone}${toll}`
         : `${source.name.en} ${kind.toLowerCase()} (${formatSig(source.distanceLy, l)} ly): ${view}.${ozone}${toll}`
     }),
+    // 피해 크기에 따라 사건의 성격을 정함
     loss >= 0.3 ? 'danger' : loss >= 0.05 ? 'warn' : 'info',
   )
   return done(
@@ -363,9 +392,10 @@ export function triggerBlast(state: WorldState, sourceId: string): Outcome {
   )
 }
 
-/* ── 근접 통과 ────────────────────────────────────────── */
-
+// ── 근접 통과 ──
+// 다른 별·블랙홀을 태양계로 보냄
 export function launchFlyby(state: WorldState, input: FlybyInput): Outcome {
+  // 한 번에 하나만 다가올 수 있음
   if (state.flybys.some((f) => f.phase === 'approach' || f.phase === 'nbody'))
     return fail(
       state,
@@ -373,9 +403,11 @@ export function launchFlyby(state: WorldState, input: FlybyInput): Outcome {
       'Another body is already approaching. Try again after it passes.',
     )
   const flyby = makeFlyby(state, input)
+  // 항성 엔진이 있으면 도착할 때까지 태양계를 옮겨 근접 거리를 늘림
   const shift = hasProject(state, 'stellar-engine')
     ? Math.min(stellarEngineShiftAu(flyby.closestYear - state.year), 1e6)
     : 0
+  // 끝난 근접 통과는 목록에서 빼고 새것을 더함
   const next: WorldState = {
     ...state,
     flybys: [
@@ -413,6 +445,7 @@ export function launchFlyby(state: WorldState, input: FlybyInput): Outcome {
 
 /** 사고 실험: 태양을 같은 질량의 블랙홀로 */
 export function setSunBlackHole(state: WorldState, on: boolean): Outcome {
+  // 이미 그 상태면 아무 일도 없음
   if (state.sunBlackHole === on) return done(state, both('', ''))
   const s = log(
     { ...state, sunBlackHole: on },
@@ -432,8 +465,8 @@ export function setSunBlackHole(state: WorldState, on: boolean): Outcome {
   )
 }
 
-/* ── 유성우 ───────────────────────────────────────────── */
-
+// ── 유성우 ──
+// 다음 극대에 유성 폭풍을 예약 (극대 하루 전부터 하루 반 뒤까지)
 export function startMeteorStorm(state: WorldState, showerId: string): Outcome {
   const shower = METEOR_SHOWERS.find((s) => s.id === showerId)
   if (!shower) return fail(state, '알 수 없는 유성우입니다.', 'Unknown shower.')
@@ -464,8 +497,8 @@ export function startMeteorStorm(state: WorldState, showerId: string): Outcome {
   )
 }
 
-/* ── 우주적 존재 ───────────────────────────────────── */
-
+// ── 우주적 존재 ──
+// 불러낼 때의 입력
 export interface SummonInput {
   being: string
   site: SiteId
@@ -482,10 +515,12 @@ const normalize = (input: SummonInput): SummonInput => ({
 /** 불러낼 수 있는지 (미리보기와 실행이 같은 판정을 씀) */
 export function canSummon(state: WorldState, raw: SummonInput): ActionResult {
   const input = normalize(raw)
+  // 실패 결과를 짧게 만드는 도우미
   const no = (ko: string, en: string): ActionResult => ({
     ok: false,
     message: both(ko, en),
   })
+  // 아는 존재·싸움터인지. 화면이 넘긴 문자열을 그대로 믿지 않고 타입 가드로 확인합니다
   if (
     !isBeingId(input.being) ||
     (input.rival !== null && !isBeingId(input.rival))
@@ -498,6 +533,7 @@ export function canSummon(state: WorldState, raw: SummonInput): ActionResult {
       '같은 존재끼리는 싸울 수 없습니다.',
       'A being cannot fight itself.',
     )
+  // 그 존재가 이미 싸움터에 나와 있는지
   const own = battleOf(state, input.being)
   // 홀로 강림한 존재에게 맞설 존재를 보내는 것만 허용
   const opposing = own && own.b === null && input.rival !== null
@@ -510,6 +546,7 @@ export function canSummon(state: WorldState, raw: SummonInput): ActionResult {
           : `${BEING_BY_ID[input.being].name.en} is already on a battlefield.`,
       ),
     }
+  // 맞설 존재가 다른 곳에서 싸우는 중이면 안 됨
   if (input.rival && battleOf(state, input.rival))
     return {
       ok: false,
@@ -519,11 +556,13 @@ export function canSummon(state: WorldState, raw: SummonInput): ActionResult {
           : `${BEING_BY_ID[input.rival!].name.en} is already fighting elsewhere.`,
       ),
     }
+  // 한 번에 벌어지는 격돌 수 제한
   if (!opposing && ragingBattles(state).length >= MAX_BATTLES)
     return no(
       `격돌·강림은 한 번에 ${MAX_BATTLES}곳까지만 벌어집니다. 하나가 끝난 뒤에 다시 시도하세요.`,
       `At most ${MAX_BATTLES} clashes or descents can rage at once. Try again when one ends.`,
     )
+  // 싸움터의 천체가 사라졌으면 안 됨
   const site = SITE_BY_ID[opposing ? own!.site : input.site]
   if (site.anchor && isRemoved(state, site.anchor))
     return no('싸움터가 사라졌습니다.', 'That battlefield no longer exists.')
@@ -533,10 +572,12 @@ export function canSummon(state: WorldState, raw: SummonInput): ActionResult {
 /** 우주적 존재를 불러냄: 맞설 존재가 있으면 격돌, 없으면 홀로 강림 (강림한 존재에게 보내면 맞서기) */
 export function summon(state: WorldState, raw: SummonInput): Outcome {
   const input = normalize(raw)
+  // 먼저 판정하고 안 되면 그 결과를 그대로 돌려줌
   const check = canSummon(state, input)
   if (!check.ok) return { state, result: check }
   const a = BEING_BY_ID[input.being]
   const own = battleOf(state, input.being)
+  // 이미 강림한 존재에게 맞서기: 그 강림을 격돌로 바꿈
   if (own && input.rival) {
     const rival = BEING_BY_ID[input.rival]
     const battle = opposeBattle(state, own, rival.id)
@@ -562,6 +603,7 @@ export function summon(state: WorldState, raw: SummonInput): Outcome {
       ),
     )
   }
+  // 새 격돌(또는 강림)을 만듦
   const battle = makeBattle(state, {
     a: a.id,
     b: input.rival,
@@ -600,10 +642,11 @@ export function summon(state: WorldState, raw: SummonInput): Outcome {
   )
 }
 
-/* ── 건설 ─────────────────────────────────────────────── */
-
+// ── 건설 ──
+// 지을 수 있는지와 안 되는 까닭
 export function canBuild(state: WorldState, kind: ProjectKind): ActionResult {
   const spec = PROJECT_BY_KIND[kind]
+  // 구조물은 종류마다 하나만
   if (state.structures.some((s) => s.kind === kind))
     return {
       ok: false,
@@ -612,11 +655,13 @@ export function canBuild(state: WorldState, kind: ProjectKind): ActionResult {
         'Already built or under construction.',
       ),
     }
+  // 지을 천체가 사라졌으면 안 됨
   if (isRemoved(state, spec.anchor))
     return {
       ok: false,
       message: both('지을 곳이 사라졌습니다.', 'Its site no longer exists.'),
     }
+  // 태양빛을 쓰는 구조물은 태양이 블랙홀이면 지을 수 없음
   if (
     state.sunBlackHole &&
     (kind === 'dyson-swarm' ||
@@ -627,6 +672,7 @@ export function canBuild(state: WorldState, kind: ProjectKind): ActionResult {
       ok: false,
       message: both('빛나는 태양이 있어야 합니다.', 'Needs a shining Sun.'),
     }
+  // 먼저 완공해야 하는 구조물 중 아직 없는 것. ?. 와 ?? 로 "조건이 없으면 빈 목록"
   const missing = spec.requires?.filter((r) => !hasProject(state, r)) ?? []
   if (missing.length > 0)
     return {
@@ -650,6 +696,7 @@ export function canBuild(state: WorldState, kind: ProjectKind): ActionResult {
   return { ok: true, message: both('', '') }
 }
 
+// 구조물을 지음 (instant면 바로 완공: 자유 모드에서만)
 export function build(
   state: WorldState,
   kind: ProjectKind,
@@ -679,6 +726,7 @@ export function build(
     structures: [...state.structures, structure],
     nextId: state.nextId + 1,
   }
+  // 바로 완공: 완공을 알린 것으로 표시하고 기록
   if (instant) {
     s = {
       ...s,
@@ -695,6 +743,7 @@ export function build(
       ),
       'good',
     )
+    // 요격망을 완공했으면 다가오던 충돌체에 바로 대응
     if (kind === 'defense-net') s = autoIntercept(s)
     return done(
       s,
@@ -705,6 +754,7 @@ export function build(
       ),
     )
   }
+  // 평소: 착공을 기록 (완공은 엔진이 때가 되면 알림)
   s = log(
     s,
     compose((l) =>
@@ -723,9 +773,8 @@ export function build(
   )
 }
 
-/* ── 문명 단계 (카르다쇼프) ───────────────────────────── */
-
 /**
+ * ── 문명 단계 (카르다쇼프) ──
  * 문명 단계를 정함: 그 단계의 구조물을 바로 완공하고(짓던 것은 바로 끝냄), 단계가 지었던 것 중
  * 새 단계에 없는 것은 허묾. 직접 지은 구조물은 그대로 둠. '지금'이면 자연 성장으로 돌아감
  */
@@ -745,13 +794,17 @@ export function setCivLevel(state: WorldState, id: string): Outcome {
       'With Earth gone, there is no civilisation to change.',
     )
   const level = CIV_LEVEL_BY_ID[id]
+  // 그 단계가 가져야 할 구조물 (먼저 필요한 것까지, 짓는 순서대로)
   const wanted = withRequirements(level.structures)
   const before = civLevel(state)
+  // 전에 단계가 지었는데 새 단계에는 없는 것 → 허물 것
   const removedKinds = state.civ.granted.filter((k) => !wanted.includes(k))
   let structures = state.structures.filter(
     (x) => !removedKinds.includes(x.kind),
   )
+  // 단계가 지은 것으로 남길 목록
   const granted = state.civ.granted.filter((k) => wanted.includes(k))
+  // 이번에 새로 완공한 것 (기록에 적음)
   const built: ProjectKind[] = []
   let nextId = state.nextId
   for (const kind of wanted) {
@@ -766,6 +819,7 @@ export function setCivLevel(state: WorldState, id: string): Outcome {
       }
       continue
     }
+    // 없던 구조물은 바로 완공된 것으로 더하고 "단계가 지은 것"으로 기록
     structures = [
       ...structures,
       {
@@ -786,14 +840,17 @@ export function setCivLevel(state: WorldState, id: string): Outcome {
     civ: { level: id === 'today' ? null : id, granted },
   }
   if (built.includes('defense-net')) s = autoIntercept(s)
+  // 올린 것인지 낮춘 것인지 (문장을 고름). 0.73은 '지금'의 값
   const rising = level.k >= (before?.k ?? 0.73)
   const names = (kinds: ProjectKind[], l: Locale) =>
     kinds.map((k) => PROJECT_BY_KIND[k].name[l]).join(', ')
+  // 새 단계의 폐열
   const heat = civHeatNowC(s)
   s = log(
     s,
     compose((l) => {
       const title = civTitle(level)[l]
+      // 문장 조각을 모은 뒤 빈 것을 걸러 이어 붙임
       const parts: string[] =
         l === 'ko'
           ? [
@@ -830,8 +887,9 @@ export function setCivLevel(state: WorldState, id: string): Outcome {
   )
 }
 
-/* ── 미션 ─────────────────────────────────────────────── */
-
+// ── 미션 ──
+// 미션을 시작: 처음 상태에서 미션의 예산·속도로 바꾸고 사건을 심음.
+// 지금 상태는 쓰지 않으므로 매개변수 이름 앞에 _를 붙였습니다 (쓰지 않는 인자라는 표시)
 export function startMission(
   _state: WorldState,
   id: MissionId,
@@ -865,6 +923,7 @@ export function startMission(
   )
 }
 
+// 미션을 끝내고 자유 모드로
 export function quitMission(state: WorldState): Outcome {
   if (!state.mission) return done(state, both('', ''))
   return done(
@@ -876,10 +935,11 @@ export function quitMission(state: WorldState): Outcome {
   )
 }
 
+// 천체의 두 언어 이름
 export const bodyNameText = (id: BodyId): Text => BODIES[id].name
 
-/* ── 우주 대전 ────────────────────────────────────────── */
-
+// ── 우주 대전 ──
+// 개전할 때의 입력. 화면에서 온 값이라 모두 문자열로 받고 아래에서 검사합니다
 export interface WarDeclaration {
   a: string
   b: string
@@ -938,6 +998,7 @@ export function canDeclareWar(
   const all = [...aBeings, ...bBeings]
   if (all.some((id) => !isBeingId(id)))
     return no('신적 존재를 다시 고르세요.', 'Choose the divine beings again.')
+  // Set은 겹치는 값을 하나로 합치므로, 크기가 줄었다면 같은 존재가 두 번 들어 있다는 뜻
   if (new Set(all).size !== all.length)
     return no(
       '한 신적 존재가 두 번 서거나 두 편에 함께 설 수는 없습니다.',
@@ -953,6 +1014,7 @@ export function canDeclareWar(
 export function declareWar(state: WorldState, input: WarDeclaration): Outcome {
   const check = canDeclareWar(state, input)
   if (!check.ok) return { state, result: check }
+  // 위에서 값을 모두 확인했으므로 각각의 id 타입으로 다룹니다
   const war = makeWar(state, {
     a: input.a as FactionId,
     b: input.b as FactionId,

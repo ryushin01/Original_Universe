@@ -1,3 +1,6 @@
+/**
+ * 테스트: 우주적 존재 3D 모델
+ */
 import { describe, expect, it } from 'vitest'
 import { MODEL_IDS, MODELS } from './models'
 

@@ -1,3 +1,7 @@
+/**
+ * 미션: 정해진 조건(예산·기간)으로 재해를 막아 보는 과제입니다.
+ * 미션마다 "준비(setup) → 진행 중 판정(check) → 끝날 때 판정(final) → 결과 문장(result)" 네 함수를 가집니다.
+ */
 import { both, compose } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
@@ -16,23 +20,28 @@ import type { BodyId } from '../solar/bodies'
 import type { MissionId, Tone, WorldState } from './types'
 import { MAX_EVENTS } from './log'
 
+// 미션 한 개의 정의
 export interface MissionSpec {
   id: MissionId
   name: Text
   brief: Text
   goal: Text
+  // 기간(년)과 주어지는 예산($B)
   years: number
   budget: number
   /** 권장 시간 속도 (SPEEDS의 순서) */
   speedIndex: number
+  // 시작할 때 사건을 심음 (소행성, 태양 폭풍, 강림)
   setup: (state: WorldState) => WorldState
   /** 진행 중 판정 (null이면 계속) */
   check: (state: WorldState) => 'won' | 'lost' | null
   /** 끝날 때 판정 */
   final: (state: WorldState) => 'won' | 'lost'
+  // 결과 문장 (두 언어)
   result: (state: WorldState, outcome: 'won' | 'lost') => Text
 }
 
+// 태양 극대기 미션의 폭풍 일정 [시작 뒤 몇 년, 등급, 겨눌 천체]
 const SOLAR_MAX_STORMS: Array<[number, StormClass, BodyId]> = [
   [0.4, 'severe', 'earth'],
   [1.6, 'strong', 'mars'],
@@ -43,8 +52,10 @@ const SOLAR_MAX_STORMS: Array<[number, StormClass, BodyId]> = [
   [8.9, 'severe', 'earth'],
 ]
 
+// 미션 목록
 export const MISSIONS: MissionSpec[] = [
   {
+    // ① 충돌 회피: 6년 반 뒤 지구에 부딪칠 소행성의 궤도를 바꿈
     id: 'deflect',
     name: both('충돌 회피 작전', 'Operation Deflect'),
     brief: both(
@@ -100,6 +111,7 @@ export const MISSIONS: MissionSpec[] = [
       ),
   },
   {
+    // ② 태양 극대기: 10년 동안 이어지는 폭풍의 피해를 $500B 아래로
     id: 'solar-max',
     name: both('태양 극대기 버티기', 'Survive the Solar Maximum'),
     brief: both(
@@ -115,6 +127,7 @@ export const MISSIONS: MissionSpec[] = [
     speedIndex: 3,
     setup: (s) => {
       let next = s
+      // 일정대로 미래의 폭풍을 미리 예약. 폭풍을 하나 더할 때마다 번호(nextId)를 늘려야 하므로 상태를 이어 가며 고칩니다
       for (const [offset, cls, target] of SOLAR_MAX_STORMS) {
         const storm = makeStorm(next, cls, target, next.year + offset)
         next = {
@@ -142,6 +155,7 @@ export const MISSIONS: MissionSpec[] = [
     },
   },
   {
+    // ③ 화성의 봄: 500년 안에 평균 기온 영상, 기압 0.3기압 이상
     id: 'mars-spring',
     name: both('붉은 행성의 봄', 'Spring on Mars'),
     brief: both(
@@ -175,6 +189,7 @@ export const MISSIONS: MissionSpec[] = [
       ),
   },
   {
+    // ④ 지구 옮기기: 30억 년 동안 지구 기온을 40°C 아래로
     id: 'move-earth',
     name: both('지구를 옮겨라', 'Move the Earth'),
     brief: both(
@@ -207,6 +222,7 @@ export const MISSIONS: MissionSpec[] = [
       ),
   },
   {
+    // ⑤ 아펩 막기: 태양 곁에 강림한 아펩에게 맞설 존재를 보냄
     id: 'stop-apep',
     name: both('아펩을 막아라', 'Stop Apep'),
     brief: both(
@@ -256,22 +272,27 @@ export const MISSIONS: MissionSpec[] = [
   },
 ]
 
+// id → 미션 표
 export const MISSION_BY_ID = Object.fromEntries(
   MISSIONS.map((m) => [m.id, m]),
 ) as Record<MissionId, MissionSpec>
 
-/** 진행 중인 미션을 판정하고 끝났으면 결과를 남김 */
+/** 진행 중인 미션을 판정하고 끝났으면 결과를 남김 (엔진이 사건을 처리할 때마다 부름) */
 export function evaluateMission(state: WorldState): WorldState {
   const mission = state.mission
+  // 진행 중인 미션이 없으면 그대로
   if (!mission || mission.status !== 'running') return state
   const spec = MISSION_BY_ID[mission.id]
+  // 진행 중 판정
   let outcome = spec.check(state)
+  // 기간이 끝났으면 마지막 판정 (1e-9는 소수 계산 오차를 넘기는 여유)
   if (!outcome && state.year >= mission.endYear - 1e-9)
     outcome = spec.final(state)
   if (!outcome) return state
   const result = spec.result(state, outcome)
   const tone: Tone = outcome === 'won' ? 'good' : 'danger'
   const event = { id: state.nextId, year: state.year, text: result, tone }
+  // 시간을 멈추고, 결과를 미션과 사건 기록에 남김
   return {
     ...state,
     running: false,

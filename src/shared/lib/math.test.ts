@@ -1,3 +1,6 @@
+/**
+ * 테스트: 좌표 변환
+ */
 import { galacticLonLat } from './math'
 
 describe('좌표 변환', () => {

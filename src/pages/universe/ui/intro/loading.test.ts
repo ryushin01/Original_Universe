@@ -1,3 +1,6 @@
+/**
+ * 테스트: loadProgress
+ */
 import { describe, expect, it } from 'vitest'
 import { loadProgress, stageIndex } from './loading'
 import type { SceneLoad } from '../viewport/sceneLoad'

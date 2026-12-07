@@ -1,3 +1,6 @@
+/**
+ * 테스트: attachRestFonts
+ */
 import { attachRestFonts } from './attachRestFonts'
 
 const restLink = () =>

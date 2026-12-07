@@ -1,3 +1,6 @@
+/**
+ * 우주적 존재 탭(신화 모드): 존재를 불러내 싸우게 하면 그 격돌이 우주적 재해를 일으킵니다.
+ */
 import { For, Show, createSignal } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import type { Locale } from '@/shared/i18n'
@@ -35,8 +38,10 @@ import type { MessageKey } from '../i18n'
 import { beingOptions } from './beingOptions'
 import styles from './panels.module.css'
 
+// 맞설 존재 선택 상자의 id (강림한 존재에게 '맞서기'를 누르면 이리로 초점을 옮김)
 const RIVAL_SELECT_ID = 'mythic-rival'
 
+// '○○이/가'. 한국어는 받침에 따라 조사가 달라 josa()로 붙입니다
 const who = (being: Being, l: Locale) =>
   l === 'ko' ? josa(being.name.ko, '이가') : being.name.en
 
@@ -63,12 +68,15 @@ function ActiveCard(props: {
   onAnswer: (beingId: string) => void
 }) {
   const l = () => locale()
+  // 이 카드의 격돌 (끝나서 사라졌으면 undefined)
   const battle = () => world().battles.find((b) => b.id === props.id)
   return (
     <Show when={battle()}>
       {(b) => {
+        // 불러낸 존재와 맞선 존재 (홀로 강림했으면 null)
         const a = () => BEING_BY_ID[b().a]
         const rival = () => (b().b ? BEING_BY_ID[b().b!] : null)
+        // 진행률 0~1. 분모가 0이 되지 않게 아주 작은 값으로 받칩니다
         const progress = () =>
           Math.min(
             1,
@@ -109,6 +117,7 @@ function ActiveCard(props: {
               <Button
                 size="sm"
                 variant="ghost"
+                // 3D에서 그 존재를 따라가기
                 onClick={() => viewActions.selectIn('solar', `being:${a().id}`)}
               >
                 {t('mythic.follow', { name: pick(a().name) })}
@@ -126,6 +135,7 @@ function ActiveCard(props: {
                   </Button>
                 )}
               </Show>
+              {/* 홀로 강림했으면 맞설 존재를 보내는 버튼 */}
               <Show when={!rival()}>
                 <Button size="sm" onClick={() => props.onAnswer(a().id)}>
                   {t('mythic.answer', { name: pick(a().name) })}
@@ -141,10 +151,12 @@ function ActiveCard(props: {
 
 /** 우주적 존재: 불러내 싸우게 하면 그 격돌이 우주적 재해를 일으킴 */
 export function MythicPanel() {
+  // 불러낼 존재, 맞설 존재('' = 홀로 강림), 싸움터
   const [beingId, setBeingId] = createSignal('nodens')
   const [rivalId, setRivalId] = createSignal('nyarlathotep')
   const [siteId, setSiteId] = createSignal<SiteId>('earth')
   const feedback = createActionMessage()
+  // 전승 설명 (따로 받는 묶음: 받기 전에는 undefined)
   const lore = createLore()
   const l = () => locale()
 
@@ -155,7 +167,9 @@ export function MythicPanel() {
     const battle = battleOf(world(), beingId())
     return battle && battle.b === null ? battle : undefined
   }
+  // 강림 중이면 싸움터는 그 자리로 고정
   const site = (): SiteId => descent()?.site ?? siteId()
+  // 승산과 상성
   const odds = () => (rival() ? winChance(being(), rival()!) : 1)
   const edge = () => (rival() ? favoured(being(), rival()!) : null)
 
@@ -175,7 +189,7 @@ export function MythicPanel() {
   const launch = () => {
     // 강림한 존재를 고른 채 맞설 존재가 없으면 무엇을 할지 알려 줌
     if (descent() && !rival()) {
-      // 이름은 지금 고른 존재로 정하고, 언어를 바꾸면 그 언어로 다시 나옴
+      // 이름은 지금 고른 존재로 정해 두고, 언어를 바꾸면 그 언어로 다시 나옵니다
       const name = being().name
       feedback.say(() => t('mythic.pickRival', { name: pick(name) }), false)
       return
@@ -201,6 +215,7 @@ export function MythicPanel() {
     return `${about(b)} · ${pick(ALIGNMENT_NAME[b.alignment])}. ${story ? `${pick(story)} ` : ''}(${pick(b.origin)})`
   }
 
+  // 진행 중인 격돌의 id 목록
   const active = () => ragingBattles(world()).map((b) => b.id)
 
   return (
@@ -218,6 +233,7 @@ export function MythicPanel() {
         label={t('mythic.rival')}
         value={rivalId()}
         onChange={setRivalId}
+        // 맨 위에 '홀로 강림' 항목을 두고, 불러낼 존재는 목록에서 뺌
         options={[
           { value: '', label: t('mythic.alone') },
           ...beingOptions(beingId()),
@@ -226,6 +242,7 @@ export function MythicPanel() {
       />
       <Show
         when={!descent()}
+        // 강림 중이면 싸움터를 바꿀 수 없다고 알림
         fallback={
           <p class={styles.small}>
             {t('mythic.siteFixed', { site: pick(SITE_BY_ID[site()].name) })}
@@ -243,6 +260,7 @@ export function MythicPanel() {
       <dl class={styles.preview}>
         <Show
           when={rival()}
+          // 맞설 존재가 없으면: 강림 기간, 전조, 끝
           fallback={
             <>
               <dt>{t('mythic.countdown')}</dt>
@@ -256,6 +274,7 @@ export function MythicPanel() {
             </>
           }
         >
+          {/* 맞설 존재가 있으면: 대진, 상성, 승산, 기간, 재해, 끝 */}
           {(r) => (
             <>
               <dt>{t('mythic.matchup')}</dt>
@@ -280,6 +299,7 @@ export function MythicPanel() {
                   percent: formatPercent(odds(), l()),
                 })}
               </dd>
+              {/* 신화에서 맞수인 사이면 알림 */}
               <Show when={areRivals(being(), r())}>
                 <dt>{t('mythic.legend')}</dt>
                 <dd>{t('mythic.rivals')}</dd>

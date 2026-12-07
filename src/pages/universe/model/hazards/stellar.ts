@@ -1,3 +1,6 @@
+/**
+ * 별 폭발(초신성, 감마선 폭발, 킬로노바, 마그네타 거대 플레어)의 자료와 지구에 미치는 영향 계산입니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import { clamp } from '@/shared/lib'
@@ -5,6 +8,7 @@ import { clamp } from '@/shared/lib'
 /** 고에너지 천체 현상 */
 export type BlastKind = 'supernova' | 'grb' | 'kilonova' | 'magnetar'
 
+// 폭발원 한 개
 export interface BlastSource {
   id: string
   kind: BlastKind
@@ -13,13 +17,14 @@ export interface BlastSource {
   /** 적경·적위 (도) */
   ra: number
   dec: number
-  /** 초신성 형식 */
+  /** 초신성 형식 (II: 무거운 별의 붕괴, Ia: 백색 왜성의 폭발) */
   snType?: 'II' | 'Ia'
-  /** 실제 천체 */
+  /** 실제 천체 (아니면 가정한 경우) */
   real: boolean
   note: Text
 }
 
+// 폭발원 목록
 export const BLAST_SOURCES: BlastSource[] = [
   {
     id: 'betelgeuse',
@@ -199,6 +204,7 @@ export const BLAST_SOURCES: BlastSource[] = [
   },
 ]
 
+// 종류 이름
 export const BLAST_KIND_NAME: Record<BlastKind, Text> = {
   supernova: both('초신성', 'Supernova'),
   grb: both('감마선 폭발', 'Gamma-ray burst'),
@@ -206,16 +212,20 @@ export const BLAST_KIND_NAME: Record<BlastKind, Text> = {
   magnetar: both('마그네타 거대 플레어', 'Magnetar giant flare'),
 }
 
+// 1파섹 = 3.26광년
 const LY_PER_PC = 3.26156
 
-/** 최대 밝기의 절대 등급 */
+/** 최대 밝기의 절대 등급 (10파섹 거리에서 본 밝기). 눈에 보이는 별로 나타나지 않는 종류는 null */
 function peakAbsoluteMagnitude(source: BlastSource): number | null {
   if (source.kind === 'supernova') return source.snType === 'Ia' ? -19.3 : -17
   if (source.kind === 'kilonova') return -16
   return null
 }
 
-/** 지구에서 본 가장 밝을 때의 겉보기 등급 */
+/**
+ * 지구에서 본 가장 밝을 때의 겉보기 등급.
+ * 거리 지수 공식 m = M + 5·log₁₀(거리 파섹) − 5 (멀수록 어둡고, 등급은 숫자가 작을수록 밝음)
+ */
 export function peakApparentMagnitude(source: BlastSource): number | null {
   const absolute = peakAbsoluteMagnitude(source)
   if (absolute === null) return null
@@ -223,7 +233,10 @@ export function peakApparentMagnitude(source: BlastSource): number | null {
   return absolute + 5 * Math.log10(pc) - 5
 }
 
-/** 지구 오존층이 줄어드는 비율 (0~0.95). 거리에 따른 대략값 */
+/**
+ * 지구 오존층이 줄어드는 비율 (0~0.95). 거리에 따른 대략값.
+ * 기준 거리에서의 감소율에 (기준 거리 / 실제 거리)의 거듭제곱을 곱해 줄입니다
+ */
 export function ozoneLoss(source: BlastSource): number {
   const d = source.distanceLy
   switch (source.kind) {
@@ -240,11 +253,11 @@ export function ozoneLoss(source: BlastSource): number {
   }
 }
 
-/** 잔해(초속 5,000km)가 태양계에 닿는 데 걸리는 해 */
+/** 잔해(초속 5,000km)가 태양계에 닿는 데 걸리는 해. 빛의 속도(초속 299,792km)의 약 60분의 1이므로 광년 수 × 60 */
 export const debrisArrivalYears = (distanceLy: number) =>
   distanceLy / (5000 / 299_792)
 
-/** 오존 감소에 따른 인구 피해 비율 (자외선 증가로 농업 피해) */
+/** 오존 감소에 따른 인구 피해 비율 (자외선 증가로 농업 피해). 30%를 넘는 만큼만 피해로 봅니다 */
 export const ozoneFatality = (loss: number) => Math.max(0, loss - 0.3) * 0.4
 
 /** 오존 감소에 따른 생물 다양성 지수 감소 */

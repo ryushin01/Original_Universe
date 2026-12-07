@@ -1,9 +1,15 @@
+/**
+ * 3D 엔진과 장면이 주고받는 타입입니다.
+ * 엔진(Engine.ts)은 규모마다 하나씩 장면(ScaleScene)을 만들고, 매 프레임 FrameContext를 넘겨 그리게 합니다.
+ */
 import type { PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three'
 import type { ScaleId, Selection, ViewOptions } from '../../model/view'
 import type { CollisionInfo } from '../../model/local/collisionInfo'
 import type { WorldState } from '../../model/world/types'
 
+// 장면이 한 프레임을 그릴 때 받는 정보
 export interface FrameContext {
+  // 시뮬레이션 상태, 고른 대상, 카메라가 따라가는 대상, 보기 설정
   world: WorldState
   selected: string | null
   focus: string | null
@@ -11,8 +17,9 @@ export interface FrameContext {
   /** 우주 거대 구조를 볼 우주 나이 (십억 년, null이면 시뮬레이션 날짜를 따름) */
   cosmicAge: number | null
   camera: PerspectiveCamera
-  /** 실제로 흐른 시간 (초) */
+  /** 실제로 흐른 시간 (초). 시뮬레이션 시간과 무관한 반짝임·회전 같은 연출에 씁니다 */
   elapsed: number
+  // 지난 프레임부터 흐른 시간 (초)
   dt: number
   reducedMotion: boolean
   pixelRatio: number
@@ -28,12 +35,14 @@ export interface SceneEnv {
   smallTextures: boolean
 }
 
+// 카메라가 다가갈 대상의 위치와 크기
 export interface Target {
   position: Vector3
   /** 화면 반지름 (카메라 거리·이름표 위치 계산용) */
   radius: number
 }
 
+// 규모 전체를 볼 때의 카메라 자리
 export interface Overview {
   target: Vector3
   distance: number
@@ -41,18 +50,24 @@ export interface Overview {
   elevation: number
 }
 
-/** 규모마다 하나씩 만드는 3D 장면 */
+/** 규모마다 하나씩 만드는 3D 장면. 엔진은 이 인터페이스만 알고, 안에서 무엇을 그리는지는 모릅니다 */
 export interface ScaleScene {
   id: ScaleId
   scene: Scene
+  // 카메라가 그리는 가장 가까운·먼 거리 (규모마다 크기가 달라 따로 정함)
   near: number
   far: number
+  // 전체 보기 자리
   overview(): Overview
+  // 그 대상의 위치 (없으면 null)
   target(id: string): Target | null
   /** 이름표를 그릴 위치 (안 보여야 하면 null) */
   labelAnchor(id: string, camera: PerspectiveCamera): Target | null
+  // 화면에서 누른 자리에 있는 대상 (raycaster: 카메라에서 그 자리로 쏜 광선)
   pick(raycaster: Raycaster): string | null
+  // 한 프레임 갱신
   update(ctx: FrameContext): void
+  // GPU 자원 정리
   dispose(): void
 }
 

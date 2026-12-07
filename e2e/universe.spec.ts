@@ -1,3 +1,7 @@
+/**
+ * 화면 흐름 E2E: 소개 화면부터 규모 이동·재해·구조물·신화 모드·우주 대전·저장·언어 전환까지
+ * 사용자가 하는 순서대로 누르고, 화면 폭마다 axe(WCAG 2.2 AA)와 키보드 조작을 확인합니다.
+ */
 import type { Page } from '@playwright/test'
 import { axe, expect, start, test } from './helpers'
 

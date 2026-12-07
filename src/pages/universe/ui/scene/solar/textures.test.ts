@@ -1,3 +1,6 @@
+/**
+ * 테스트: 천체 텍스처
+ */
 import { describe, expect, it } from 'vitest'
 import { BODIES, BODY_IDS } from '../../../model/solar/bodies'
 
