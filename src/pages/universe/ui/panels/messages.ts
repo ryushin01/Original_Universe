@@ -1,6 +1,8 @@
-/** 우주 관리 패널 문구: [한국어, 영어] */
+/**
+ * 우주 관리 패널(탭 9개)의 문구 사전입니다. 형식과 규칙은 ui/messages.ts와 같습니다([한국어, 영어] 쌍, {자리} 보간).
+ */
 export const PANEL_MESSAGES = {
-  // 충돌
+  // 충돌 탭
   'impact.intro': [
     '소행성이나 혜성을 충돌 궤도에 올리고, 다가오는 동안 궤도를 바꿔 막아 보세요.',
     'Put an asteroid or comet on a collision course, then try to push it aside before it arrives.',
@@ -53,7 +55,7 @@ export const PANEL_MESSAGES = {
     '행성 방위 요격망이 1년 넘게 남은 지구 충돌체에 운동 충돌체 10기를 자동으로 보냅니다.',
     'The defence network automatically sends 10 kinetic impactors at Earth-bound objects more than a year out.',
   ],
-  // 태양 폭풍
+  // 태양 폭풍 탭
   'storm.intro': [
     '태양 표면의 폭발로 플라스마 구름(코로나 질량 방출)이 퍼집니다. 자기장이 있는 행성에는 오로라가 생기고, 지구에서는 전력망과 위성이 피해를 입습니다.',
     'A solar eruption hurls a plasma cloud (CME). Magnetised planets glow with aurorae; on Earth, power grids and satellites suffer.',
@@ -69,7 +71,7 @@ export const PANEL_MESSAGES = {
   'storm.launch': ['코로나 질량 방출 일으키기', 'Trigger a CME'],
   'storm.active': ['퍼지는 중', 'Spreading'],
   'storm.front': ['{name}: 태양에서 {au} AU', '{name}: {au} AU from the Sun'],
-  // 별 폭발
+  // 별 폭발 탭
   'blast.intro': [
     '초신성, 감마선 폭발, 킬로노바, 마그네타 거대 플레어 같은 고에너지 현상입니다. 지구 영향은 주로 오존층 파괴로 늘어나는 자외선입니다.',
     'High-energy events: supernovae, gamma-ray bursts, kilonovae and magnetar giant flares. Earth suffers mainly through ozone loss and extra UV.',
@@ -89,7 +91,7 @@ export const PANEL_MESSAGES = {
   'kind.grb': ['감마선 폭발', 'Gamma-ray bursts'],
   'kind.kilonova': ['킬로노바', 'Kilonovae'],
   'kind.magnetar': ['마그네타 거대 플레어', 'Magnetar giant flares'],
-  // 블랙홀
+  // 블랙홀 탭
   'hole.intro': [
     '별이나 블랙홀이 태양계 곁을 지나가면 행성 궤도가 흔들립니다. 가까이 오면 모든 천체의 중력을 함께 계산(N체)합니다.',
     'A passing star or black hole stirs planetary orbits. Up close, every body’s gravity is computed together (N-body).',
@@ -128,7 +130,7 @@ export const PANEL_MESSAGES = {
   'hole.phase.nbody': ['N체 계산 중', 'N-body in progress'],
   'hole.phase.leaving': ['멀어지는 중', 'Receding'],
   'hole.phase.done': ['지나감', 'Passed'],
-  // 유성우
+  // 유성우 탭
   'meteor.intro': [
     '지구가 혜성이나 소행성이 남긴 먼지 띠를 지날 때 유성우가 내립니다. 먼지는 복사점에서 쏟아지는 것처럼 보입니다.',
     'Meteor showers happen when Earth crosses dust left by comets or asteroids; meteors seem to stream from a radiant.',
@@ -162,7 +164,7 @@ export const PANEL_MESSAGES = {
     '{name} 극대 하루 전으로 이동했습니다. 1시간/초 속도로 지구를 따라갑니다.',
     'Moved to the day before the {name} peak; following Earth at 1 hour per second.',
   ],
-  // 태양의 미래
+  // 태양의 미래 탭
   'sun.intro': [
     '태양은 핵에서 수소를 태우며 점점 밝아지고, 약 54억 년 뒤 적색 거성이 되어 안쪽 행성을 삼킨 다음 백색 왜성으로 식어 갑니다.',
     'The Sun slowly brightens as it burns hydrogen, becomes a red giant in ~5.4 billion years, swallows the inner planets and cools as a white dwarf.',
@@ -192,7 +194,7 @@ export const PANEL_MESSAGES = {
   'milestone.agb': ['점근 거성 가지', 'Asymptotic giant branch'],
   'milestone.nebula': ['행성상 성운', 'Planetary nebula'],
   'milestone.whiteDwarf': ['백색 왜성', 'White dwarf'],
-  // 건설
+  // 건설 탭
   'build.intro': [
     '예산은 문명이 쓰는 에너지에 따라 해마다 들어옵니다. 다이슨 스웜을 지으면 에너지가 크게 늘어 더 큰 구조물을 지을 수 있습니다.',
     'Budget flows in every year according to civilisation’s energy use. A Dyson swarm multiplies that energy, unlocking bigger structures.',
@@ -211,7 +213,7 @@ export const PANEL_MESSAGES = {
   'build.done': ['완공', 'Complete'],
   'build.building': ['건설 중 {percent}', 'Building {percent}'],
   'build.sf': ['SF 구조물', 'Sci-fi'],
-  // 우주적 존재
+  // 우주적 존재 탭
   'mythic.intro': [
     '신화·전승·창작 속 우주적 존재를 불러내 서로 싸우게 하면, 그 격돌이 태양계에 우주적 재해를 일으킵니다. 상대 없이 불러내면 홀로 강림해 정해진 날 재앙을 내리고, 그 전에 맞설 존재를 보내 막을 수 있습니다. (과학 모델 밖의 신화 모드입니다)',
     'Summon cosmic beings from myth, legend and fiction and set them against each other: their clash unleashes cosmic calamities on the Solar System. Summoned alone, a being descends and unleashes its calamity on a set day — unless you send something to stand against it. (A mythic mode outside the science model.)',
@@ -267,7 +269,7 @@ export const PANEL_MESSAGES = {
     '{name}에게 맞설 존재를 고르세요.',
     'Choose something to stand against {name}.',
   ],
-  // 공통
+  // 여러 탭이 함께 쓰는 문구
   'common.years': ['{n}년', '{n} yr'],
   // 문명 단계 (카르다쇼프 척도)
   'civ.title': [
@@ -289,7 +291,7 @@ export const PANEL_MESSAGES = {
   ],
   'civ.apply': ['이 단계로 바꾸기', 'Switch to this level'],
   'civ.current': ['지금 단계', 'Current level'],
-  // 우주 대전 (스페이스 오페라 모드)
+  // 우주 대전 탭 (스페이스 오페라 모드)
   'war.intro': [
     '스페이스 오페라 모드: 두 세력의 함대가 맞붙는 우주 대전을 일으킵니다. 워프와 빔 병기, 우주항공모함과 강화복, 행성 파괴포, 평행우주와 시간여행까지 세력마다 다른 소재가 나오고, 세력마다 신적 존재가 가세하며 함선과 다른 꼴의 대형 병기가 전장에 떠오릅니다. (과학 모델 밖의 상상 모드입니다)',
     'Space-opera mode: send two factions’ fleets into a space war. Warp drives and beam weapons, carriers and powered armour, planet-killers, parallel universes and time travel: every faction brings its own tropes, a divine being fights at its side, and a megaweapon unlike any warship rises over the battlefield. (An imaginary mode outside the science model.)',

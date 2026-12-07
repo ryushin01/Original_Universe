@@ -1,3 +1,7 @@
+/**
+ * 소개 화면의 상태입니다 (어느 단계인지, 어느 구간에 머물러 있는지).
+ * 머리말(IntroBar)·둘러보기(IntroJourney)·페이지가 함께 읽어야 해서 컴포넌트 밖 전역 신호로 둡니다.
+ */
 import { createSignal } from 'solid-js'
 import type { StopId } from './journey'
 
@@ -8,4 +12,5 @@ const [activeStop, setActiveStop] = createSignal<StopId>('earth')
 
 export { phase, activeStop }
 
+// 상태를 바꾸는 함수 묶음
 export const journeyActions = { setPhase, setActiveStop }

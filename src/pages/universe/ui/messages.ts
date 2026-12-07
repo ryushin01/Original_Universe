@@ -1,6 +1,13 @@
-/** 화면 문구: [한국어, 영어] */
+/**
+ * 화면 문구 사전입니다. 키마다 [한국어, 영어] 쌍을 적습니다.
+ *
+ * - 화면에서는 t('page.start')처럼 키로 꺼내 씁니다 (ui/i18n.ts).
+ * - 문장 안의 {이름}은 나중에 값으로 바뀌는 자리입니다. 두 언어의 자리 이름이 같은지 테스트가 검사합니다.
+ * - 맨 끝의 `as const`가 키 이름을 타입으로 굳혀, 없는 키를 쓰면 컴파일 오류가 납니다.
+ * - 여기 적은 한글은 화면 글꼴 파일에 들어갑니다. 글자를 바꿨으면 `pnpm fonts`를 다시 실행합니다.
+ */
 export const MESSAGES = {
-  // 페이지
+  // 페이지: 머리글, 건너뛰기 링크, 영역 이름, 오류 안내
   'page.title': ['ORIGINAL UNIVERSE', 'ORIGINAL UNIVERSE'],
   'page.tagline': [
     '우주 환경·재해 대응 시뮬레이터',
@@ -27,7 +34,7 @@ export const MESSAGES = {
     '텍스처·궤도 자료·글꼴 출처 (README, 새 탭)',
     'Texture, orbital data and font credits (README, new tab)',
   ],
-  // 소개 화면: 불러오기
+  // 소개 화면: 불러오기 (로고 아래 한 줄 소개, 진행 표시, 준비 단계 문구)
   'intro.loaderLead': [
     '태양계에서 우주 거대 구조까지, 재해와 신화가 깨어나는 우주',
     'From the Solar System to the cosmic web, a universe where hazards and myths awaken',
@@ -47,7 +54,7 @@ export const MESSAGES = {
   'intro.stage8': ['신화 속 존재를 깨우는 중', 'Waking the mythic beings'],
   'intro.ready': ['우주가 준비되었습니다', 'The universe is ready'],
   'intro.skip': ['소개 건너뛰고 탐사 시작', 'Skip intro and start exploring'],
-  // 소개 화면: 둘러보기
+  // 소개 화면: 둘러보기 (머리말 메뉴, 구간별 표지·제목·본문)
   'intro.home': [
     'Original Universe 처음으로',
     'Original Universe, back to start',
@@ -113,7 +120,7 @@ export const MESSAGES = {
     '시간을 흘려 보내고, 사건을 일으키고, 구조물을 세워 보세요. 만든 장면은 링크로 저장하고 공유할 수 있습니다.',
     'Let time flow, trigger events and raise structures. Save and share any scene as a link.',
   ],
-  // 규모
+  // 규모 사다리와 규모별 안내
   'scale.legend': ['보는 규모', 'Scale'],
   'scale.solar': ['태양계', 'Solar System'],
   'scale.stars': ['이웃 별', 'Stellar neighbourhood'],
@@ -137,7 +144,7 @@ export const MESSAGES = {
     '은하단·초은하단·장성·공동',
     'Clusters, superclusters, walls and voids',
   ],
-  // 3D
+  // 3D 장면: 조작 버튼 이름, 보기 설정, 상태 안내
   'viewport.role': ['3D 우주 장면', '3D space scene'],
   'viewport.area': ['우주 장면 조작 영역', 'Space scene controls area'],
   'viewport.hint': [
@@ -163,7 +170,7 @@ export const MESSAGES = {
   'viewport.hz': ['거주 가능 영역', 'Habitable zone'],
   'viewport.linear': ['실제 거리', 'True distances'],
   'viewport.streams': ['유성우 먼지 띠', 'Meteor streams'],
-  // 시간
+  // 시간: 재생·멈춤, 날짜, 속도
   'time.title': ['시간', 'Time'],
   'time.date': ['시뮬레이션 날짜 (UTC)', 'Simulation date (UTC)'],
   'time.sunAge': ['태양 나이 {age}', 'Sun’s age {age}'],
@@ -183,7 +190,7 @@ export const MESSAGES = {
     '행성이 실제 궤도 요소대로 움직입니다.',
     'Planets move along their real orbits.',
   ],
-  // 목적지·정보
+  // 목적지·정보 카드
   'dossier.warOver': ['이 우주 대전은 끝났습니다.', 'This space war is over.'],
   'dossier.warProgress': ['전쟁 진행', 'War progress'],
   'dossier.warSideA': ['공격', 'Attacker'],
@@ -292,7 +299,7 @@ export const MESSAGES = {
   'removed.disrupted': ['부서짐', 'destroyed'],
   'removed.collided': ['충돌로 부서짐', 'destroyed in a collision'],
   'removed.devoured': ['우주적 존재에게 삼켜짐', 'devoured by a cosmic being'],
-  // 현황
+  // 현황: 태양·지구·거주 가능 영역·문명 수치
   'status.board': ['태양·지구·문명 지표', 'Sun, Earth and civilisation'],
   'status.sun': ['태양', 'Sun'],
   'status.stage': ['단계', 'Stage'],
@@ -359,7 +366,7 @@ export const MESSAGES = {
   'habit.boiling': ['바다 증발 중', 'Oceans boiling'],
   'habit.barren': ['불모지', 'Barren'],
   'habit.molten': ['녹아내림', 'Molten'],
-  // 규모별 정보
+  // 규모별 정보 (국부 은하군 충돌, 우리 은하, 우주 거대 구조)
   'local.separation': [
     '우리 은하와 안드로메다 사이',
     'Milky Way–Andromeda separation',
@@ -443,7 +450,7 @@ export const MESSAGES = {
     '다가오는 소행성, 아직 닿지 않은 태양 폭풍, 근접 통과, 별 폭발 잔해, 우주적 존재의 격돌·강림, 미션처럼 진행 중인 사건은 저장할 수 없습니다. 사건이 끝난 뒤에 저장하거나 공유하세요.',
     'Ongoing events — incoming asteroids, solar storms still on their way, close encounters, supernova debris, cosmic clashes and descents, and missions — cannot be saved. Save or share once they are over.',
   ],
-  // 탭
+  // 우주 관리 탭 이름
   'tabs.label': ['우주 관리 항목', 'Space control sections'],
   'tabs.impact': ['충돌', 'Impact'],
   'tabs.storm': ['태양 폭풍', 'Storm'],
