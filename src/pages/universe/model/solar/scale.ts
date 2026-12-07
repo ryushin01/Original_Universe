@@ -1,3 +1,7 @@
+/**
+ * 실제 거리·크기를 화면 좌표로 바꾸는 배율입니다.
+ * 실제 비율로 그리면 행성은 점도 안 되고 해왕성은 화면 밖이라, 거리와 크기를 보기 좋게 줄이고 키웁니다.
+ */
 import { eclipticToScene, length, scale } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 import { BODIES } from './bodies'
@@ -13,21 +17,24 @@ export type DistanceMode = 'compressed' | 'linear'
 /** 1 AU를 화면 단위로 */
 export const AU_UNITS = 10
 
+// 태양에서의 거리(AU) → 화면 거리. 압축 모드는 제곱근이라 30 AU가 5.5배 정도로만 멀어집니다
 export const sceneDistance = (rAu: number, mode: DistanceMode) =>
   mode === 'linear' ? rAu * AU_UNITS : AU_UNITS * Math.sqrt(rAu)
 
 /** 태양 기준 위치(AU, 황도) → 장면 좌표 (방향은 그대로, 거리만 바꿈) */
 export function toScene(positionAu: Vec3, mode: DistanceMode): Vec3 {
   const r = length(positionAu)
+  // 원점(태양)은 그대로 (0으로 나누지 않게)
   if (r === 0) return [0, 0, 0]
   return eclipticToScene(scale(positionAu, sceneDistance(r, mode) / r))
 }
 
 const EARTH_RADIUS_KM = 6371
 
-/** 행성·위성의 화면 반지름 (실제 반지름의 0.45제곱에 비례하게 키움) */
+/** 행성·위성의 화면 반지름 (실제 반지름의 0.45제곱에 비례하게 키움: 목성과 수성의 차이가 줄어듦) */
 export function bodyVisualRadius(id: BodyId): number {
   const body = BODIES[id]
+  // 혜성·소행성은 너무 작아 고정 크기로
   if (body.kind === 'comet' || body.kind === 'asteroid') return 0.07
   return 0.42 * (body.radiusKm / EARTH_RADIUS_KM) ** 0.45
 }

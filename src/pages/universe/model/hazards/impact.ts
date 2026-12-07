@@ -1,10 +1,19 @@
+/**
+ * 소행성·혜성 충돌과 궤도 편향의 계산입니다.
+ *
+ * 충돌체의 크기와 종류에서 질량 → 충돌 속도 → 에너지 → 크레이터·피해 단계를 차례로 구하고,
+ * 편향 임무(운동 충돌체·중력 견인선·핵폭발)가 충돌체를 얼마나 비켜 가게 하는지 계산합니다.
+ * 모두 입력만으로 결과가 정해지는 순수 함수라, 패널의 미리보기와 엔진이 같은 함수를 씁니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import { BODIES } from '../solar/bodies'
 import type { BodyId } from '../solar/bodies'
 
+// 충돌체 종류: 암석질·철질 소행성, 혜성
 export type ImpactorKind = 'stony' | 'iron' | 'comet'
 
+// 종류별 밀도(kg/m³)와 무한 원점 속도(km/s: 천체의 중력에 끌리기 전의 속도)
 export const IMPACTOR_KINDS: Record<
   ImpactorKind,
   { density: number; speedKms: number; name: Text }
@@ -22,7 +31,7 @@ export const IMPACTOR_KINDS: Record<
   comet: { density: 600, speedKms: 50, name: both('혜성', 'Comet') },
 }
 
-/** 지름 고르기 단계 (m) */
+/** 지름 고르기 단계 (m). as const라 값들이 그대로 타입이 됩니다 */
 export const DIAMETER_STEPS = [
   10, 20, 50, 100, 200, 340, 500, 1000, 2000, 5000, 10_000, 20_000, 50_000,
   100_000,
@@ -37,6 +46,7 @@ export const WARNING_STEPS = [
   { id: 'year10', years: 10 },
   { id: 'year30', years: 30 },
 ] as const
+// 경고 기간 id들의 유니언 (배열에서 타입을 뽑아냄)
 export type WarningId = (typeof WARNING_STEPS)[number]['id']
 
 /** 충돌 대상이 될 수 있는 천체 */
@@ -56,7 +66,9 @@ export const IMPACT_TARGETS: BodyId[] = [
   'pluto',
 ]
 
+// 표면이 없는 가스 행성. Set은 "들어 있는지"를 빠르게 확인하는 자료 구조입니다
 const GAS_GIANTS = new Set<BodyId>(['jupiter', 'saturn', 'uranus', 'neptune'])
+// 얼음 표면인 천체 (크레이터 계산에서 표면 밀도가 다름)
 const ICY = new Set<BodyId>([
   'europa',
   'ganymede',
@@ -68,6 +80,7 @@ const ICY = new Set<BodyId>([
 
 export const isGasGiant = (id: BodyId) => GAS_GIANTS.has(id)
 
+// 질량 = 부피 × 밀도. 구의 부피는 (π/6)·지름³
 export const impactorMassKg = (diameterM: number, density: number) =>
   (Math.PI / 6) * diameterM ** 3 * density
 
@@ -77,15 +90,20 @@ export function escapeVelocityKms(id: BodyId): number {
   return Math.sqrt(2 * body.gravity * body.radiusKm * 1000) / 1000
 }
 
-/** 대상 천체에 닿을 때 속도: 무한 원점 속도와 탈출 속도를 더함 */
+/**
+ * 대상 천체에 닿을 때 속도: 무한 원점 속도와 탈출 속도를 더함.
+ * 에너지가 보존되므로 속도의 "제곱"끼리 더합니다 (무거운 천체일수록 더 빨리 끌려 들어옴)
+ */
 export function impactSpeedKms(kind: ImpactorKind, target: BodyId): number {
   const vInf = IMPACTOR_KINDS[kind].speedKms
   const vEsc = escapeVelocityKms(target)
   return Math.sqrt(vInf * vInf + vEsc * vEsc)
 }
 
+// TNT 1메가톤의 에너지 (줄)
 const MEGATON_J = 4.184e15
 
+// 충돌 에너지 (메가톤) = ½mv². 속도는 m/s로 바꿔 계산
 export function impactEnergyMt(massKg: number, speedKms: number): number {
   const v = speedKms * 1000
   return (0.5 * massKg * v * v) / MEGATON_J
@@ -97,12 +115,15 @@ export function isAirburst(
   kind: ImpactorKind,
   diameterM: number,
 ): boolean {
+  // 대기가 두꺼운 천체마다, 이 지름(m)보다 작으면 공중에서 터집니다.
+  // 지구의 60m는 퉁구스카(1908, 지름 약 50~60m 암석질)가 공중 폭발이었던 데서 잡은 값입니다.
+  // Partial<Record<…>>는 "일부 천체만 적힌 표"라는 뜻
   const limits: Partial<Record<BodyId, Record<ImpactorKind, number>>> = {
-    // 퉁구스카(1908, 지름 약 50~60m 암석질)는 공중 폭발
     earth: { stony: 60, iron: 10, comet: 100 },
     venus: { stony: 150, iron: 50, comet: 300 },
     titan: { stony: 100, iron: 30, comet: 200 },
   }
+  // 표에 없는 천체면 undefined (대기가 없거나 얇아 그대로 땅에 닿음)
   const limit = limits[target]?.[kind]
   return limit !== undefined && diameterM < limit
 }
@@ -117,10 +138,12 @@ export function craterDiameterKm(
   diameterM: number,
 ): number {
   const body = BODIES[target]
+  // 충돌체 밀도와 표면 밀도 (얼음 1000, 암석 2500 kg/m³)
   const rhoI = IMPACTOR_KINDS[kind].density
   const rhoT = ICY.has(target) ? 1000 : 2500
   const v = impactSpeedKms(kind, target) * 1000
   const g = body.gravity
+  // 일시 크레이터: 충돌 직후 파인 구덩이. 지름·속도가 클수록, 중력이 약할수록 큽니다
   const transient =
     1.161 *
     (rhoI / rhoT) ** (1 / 3) *
@@ -128,11 +151,13 @@ export function craterDiameterKm(
     v ** 0.44 *
     g ** -0.22 *
     Math.SQRT1_2 ** (1 / 3)
+  // 이 크기를 넘으면 가장자리가 무너져 넓고 얕은 복합 크레이터가 됩니다 (중력이 약하면 경계가 커짐)
   const simpleLimit = 3200 * (9.81 / g)
   const final =
     1.25 * transient < simpleLimit
       ? 1.25 * transient
       : (1.17 * transient ** 1.13) / simpleLimit ** 0.13
+  // km로 바꾸고, 천체 지름보다 클 수는 없게
   return Math.min(final / 1000, body.radiusKm * 2)
 }
 
@@ -143,8 +168,10 @@ export const scarDiameterKm = (energyMt: number) =>
 /** 폭풍 반경 (km) ≈ 4.4 × ∛메가톤, 열복사 반경은 그 2.2배 */
 export const blastRadiusKm = (energyMt: number) => 4.4 * Math.cbrt(energyMt)
 
+// 피해 단계 0~7
 export type Severity = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
 
+// 단계별 설명
 export const SEVERITY_TEXT: Record<Severity, Text> = {
   0: both(
     '대기에서 타 버림 (밝은 불덩이)',
@@ -162,7 +189,7 @@ export const SEVERITY_TEXT: Record<Severity, Text> = {
   7: both('대멸종', 'Mass extinction'),
 }
 
-/** 지구 기준 피해 단계 */
+/** 지구 기준 피해 단계 (에너지가 클수록 높음, 공중 폭발이면 낮게) */
 export function severity(energyMt: number, airburst: boolean): Severity {
   if (airburst) return energyMt < 0.1 ? 0 : energyMt < 5 ? 1 : 2
   if (energyMt < 10) return 2
@@ -197,16 +224,17 @@ export const BIOSPHERE_LOSS: Record<Severity, number> = {
   7: 70,
 }
 
-/** 충돌 겨울로 내려가는 기온 (°C, 음수). 약 300m(3만 Mt)부터 */
+/** 충돌 겨울로 내려가는 기온 (°C, 음수). 약 300m(3만 Mt)부터, 최대 15도 */
 export function impactCooling(energyMt: number): number {
   if (energyMt < 10 ** 4.5) return 0
   return -Math.min(15, (8 * (Math.log10(energyMt) - 4.5)) / 3.5)
 }
 
-/* ── 궤도 편향 ───────────────────────────────────────────── */
-
+// ── 궤도 편향 ──
+// 편향 방법
 export type DeflectMethod = 'kinetic' | 'tractor' | 'nuclear'
 
+// 방법별 비용($B), 닿는 데 걸리는 해, 이름, 설명
 export const DEFLECT_METHODS: Record<
   DeflectMethod,
   { costB: number; travelYears: number; name: Text; note: Text }
@@ -241,6 +269,7 @@ export const DEFLECT_METHODS: Record<
 }
 
 const SECONDS_PER_YEAR = 3.15576e7
+// 중력 상수 (SI 단위)
 const G = 6.674e-11
 
 /** 공전 방향으로 밀면 1년 넘게 기다릴수록 어긋남이 최대 3배로 커짐 */
@@ -256,23 +285,31 @@ export function deflectionKm(
   impactor: { kind: ImpactorKind; diameterM: number },
   leadYears: number,
 ): number {
+  // 충돌 뒤에 닿는 임무는 소용없음
   if (leadYears <= 0) return 0
   const mass = impactorMassKg(
     impactor.diameterM,
     IMPACTOR_KINDS[impactor.kind].density,
   )
+  // 남은 시간 (초)
   const t = leadYears * SECONDS_PER_YEAR
   switch (method) {
+    // 운동 충돌체: 운동량 보존. Δv = β·(탐사선 질량 5톤 × 초속 10km × 대수) / 충돌체 질량.
+    // β는 튀어나간 파편이 더해 주는 증폭 (혜성은 푸석해서 2, 소행성은 3)
     case 'kinetic': {
       const beta = impactor.kind === 'comet' ? 2 : 3
       const dv = (beta * 5000 * 10_000 * count) / mass
+      // 속도 변화 × 남은 시간 = 어긋난 거리 (m → km)
       return (dv * t * leverage(leadYears)) / 1000
     }
+    // 중력 견인선: 20톤 탐사선이 표면 150m 위에서 끄는 가속도 Gm/d² (절반만 유효하다고 봄).
+    // 일정한 가속이므로 거리는 ½at²
     case 'tractor': {
       const d = impactor.diameterM / 2 + 150
       const accel = (0.5 * G * 20_000 * count) / (d * d)
       return (0.5 * accel * t * t * leverage(leadYears)) / 1000
     }
+    // 핵폭발: 300m 천체에 초속 5cm를 주고, 지름의 제곱에 반비례 (큰 천체일수록 덜 밀림), 최대 초속 1m
     case 'nuclear': {
       const dv = Math.min(1, 0.05 * (300 / impactor.diameterM) ** 2) * count
       return (dv * t * leverage(leadYears)) / 1000
@@ -280,13 +317,17 @@ export function deflectionKm(
   }
 }
 
-/** 비켜 가려면 필요한 빗나감 거리 (km): 중력 초점을 더한 포획 반지름 × 1.1 */
+/**
+ * 비켜 가려면 필요한 빗나감 거리 (km): 중력 초점을 더한 포획 반지름 × 1.1.
+ * 천체의 중력이 스쳐 가는 물체도 끌어당기므로 반지름보다 넓게 비켜야 합니다
+ */
 export function requiredMissKm(target: BodyId, kind: ImpactorKind): number {
   const vInf = IMPACTOR_KINDS[kind].speedKms
   const vEsc = escapeVelocityKms(target)
   return BODIES[target].radiusKm * Math.sqrt(1 + (vEsc / vInf) ** 2) * 1.1
 }
 
+// 충돌 결과 미리보기
 export interface ImpactOutcome {
   massKg: number
   speedKms: number
@@ -300,7 +341,7 @@ export interface ImpactOutcome {
   coolingC: number
 }
 
-/** 충돌 결과를 미리 계산합니다 */
+/** 충돌 결과를 미리 계산합니다 (위 함수들을 차례로 부름) */
 export function impactOutcome(
   target: BodyId,
   kind: ImpactorKind,
@@ -310,7 +351,9 @@ export function impactOutcome(
   const speedKms = impactSpeedKms(kind, target)
   const energyMt = impactEnergyMt(massKg, speedKms)
   const gas = isGasGiant(target)
+  // 가스 행성은 표면이 없어 공중 폭발을 따지지 않음
   const airburst = !gas && isAirburst(target, kind, diameterM)
+  // 객체를 만들 때 변수 이름과 항목 이름이 같으면 한 번만 적습니다 (단축 속성)
   return {
     massKg,
     speedKms,

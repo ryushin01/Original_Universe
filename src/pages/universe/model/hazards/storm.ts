@@ -1,12 +1,17 @@
+/**
+ * 태양 폭풍(코로나 질량 방출, CME)의 등급과 피해 계산입니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
+// 등급: 강함(G3), 극심(G5), 캐링턴급, 슈퍼 플레어
 export type StormClass = 'strong' | 'severe' | 'carrington' | 'superflare'
 
+// 등급 한 개의 자료
 export interface StormSpec {
   /** 코로나 질량 방출(CME) 속도 (km/s) */
   speedKms: number
-  /** 퍼지는 원뿔의 반각 (도) */
+  /** 퍼지는 원뿔의 반각 (도). 이 원뿔 안에 든 행성에만 닿습니다 */
   halfAngle: number
   /** 아무 대비 없을 때 지구 피해 ($B) */
   earthLossB: number
@@ -20,6 +25,7 @@ export interface StormSpec {
   note: Text
 }
 
+// 등급별 자료 표
 export const STORM_CLASSES: Record<StormClass, StormSpec> = {
   strong: {
     speedKms: 1000,
@@ -75,13 +81,17 @@ export const STORM_CLASSES: Record<StormClass, StormSpec> = {
   },
 }
 
+// 1 AU (km)
 const AU_KM = 149_597_870.7
 
-/** 태양에서 distanceAu까지 걸리는 날 */
+/** 태양에서 distanceAu까지 걸리는 날. 거리 / 속도를 초에서 날로 (하루 86,400초) */
 export const stormTravelDays = (speedKms: number, distanceAu: number) =>
   (distanceAu * AU_KM) / speedKms / 86_400
 
-/** 경보 위성은 피해 절반, 전력망 보호는 80% 줄임 (함께면 90%) */
+/**
+ * 경보 위성은 피해 절반, 전력망 보호는 80% 줄임 (함께면 90%).
+ * 남는 피해 비율을 곱한 뒤 1에서 빼 "줄인 비율"을 돌려줍니다
+ */
 export function stormMitigation(sentinel: boolean, grid: boolean): number {
   return 1 - (1 - (sentinel ? 0.5 : 0)) * (1 - (grid ? 0.8 : 0))
 }

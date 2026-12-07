@@ -1,8 +1,12 @@
+/**
+ * 근접 통과: 다른 별·떠돌이 행성·블랙홀이 태양계 곁을 지나가는 사건의 자료와 기하 계산입니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 import { DEG } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 
+// 침입 천체 종류
 export type IntruderKind =
   | 'redDwarf'
   | 'sunLike'
@@ -20,6 +24,7 @@ export interface IntruderSpec {
   name: Text
 }
 
+// 종류별 자료
 export const INTRUDERS: Record<IntruderKind, IntruderSpec> = {
   redDwarf: {
     massSun: 0.3,
@@ -58,6 +63,7 @@ export const INTRUDERS: Record<IntruderKind, IntruderSpec> = {
   },
 }
 
+// 예시 한 개
 export interface FlybyPreset {
   id: string
   kind: IntruderKind
@@ -74,6 +80,7 @@ export interface FlybyPreset {
   note: Text
 }
 
+// 예시 목록 (글리제 710은 실제 예측, 나머지는 가정)
 export const FLYBY_PRESETS: FlybyPreset[] = [
   {
     id: 'gliese710',
@@ -168,6 +175,7 @@ export const FLYBY_PRESETS: FlybyPreset[] = [
   },
 ]
 
+// 단위 바꾸기 상수
 export const AU_KM = 149_597_870.7
 export const KMS_TO_AU_PER_DAY = 86_400 / AU_KM
 export const KMS_TO_AU_PER_YEAR = KMS_TO_AU_PER_DAY * 365.25
@@ -175,7 +183,7 @@ export const KMS_TO_AU_PER_YEAR = KMS_TO_AU_PER_DAY * 365.25
 /** 이보다 멀리 지나가면 행성 궤도 변화는 무시하고 혜성 소나기만 셈 */
 export const NBODY_LIMIT_AU = 3000
 
-/** N체 계산을 하는 거리 (AU). 너무 멀면 null */
+/** N체 계산을 하는 거리 (AU). 너무 멀면 null. 가장 가까운 거리의 3배(적어도 150 AU) 안에 들어온 동안만 직접 적분합니다 */
 export function nbodyZone(closestAu: number): number | null {
   if (closestAu > NBODY_LIMIT_AU) return null
   return Math.max(3 * closestAu, 150)
@@ -198,7 +206,7 @@ export function flybyGeometry(
   }
 }
 
-/** 직선 운동으로 본 침입 천체 위치 (AU) */
+/** 직선 운동으로 본 침입 천체 위치 (AU). 가장 가까운 점에서 진행 방향으로 (속도 × 시간)만큼 */
 export function intruderPosition(
   bVec: Vec3,
   vHat: Vec3,
@@ -209,7 +217,10 @@ export function intruderPosition(
   return [bVec[0] + vHat[0] * s, bVec[1] + vHat[1] * s, bVec[2] + vHat[2] * s]
 }
 
-/** 가장 가까워질 때까지 걸리는 해 (N체 구역 경계에서 출발한다고 볼 때) */
+/**
+ * 가장 가까워질 때까지 걸리는 해 (N체 구역 경계에서 출발한다고 볼 때).
+ * 직각삼각형: 출발 거리가 빗변, 가장 가까운 거리가 한 변이므로 나머지 변이 갈 길
+ */
 export function approachYears(closestAu: number, speedKms: number): number {
   const zone = nbodyZone(closestAu) ?? closestAu * 3
   const start = zone * 1.05
@@ -219,9 +230,13 @@ export function approachYears(closestAu: number, speedKms: number): number {
   )
 }
 
+// 태양 질량 / 지구 질량
 const SUN_EARTH_MASS = 332_946
 
-/** 블랙홀이 천체를 찢는 조석 반지름 (AU) */
+/**
+ * 블랙홀이 천체를 찢는 조석 반지름 (AU): 천체 반지름 × ∛(블랙홀 질량 / 천체 질량).
+ * 이 안으로 들어가면 앞뒤를 당기는 힘의 차이가 천체 자신의 중력보다 커집니다
+ */
 export function tidalRadiusAu(
   bodyRadiusKm: number,
   bodyMassEarth: number,
@@ -236,7 +251,7 @@ export function tidalRadiusAu(
 /** 항성 엔진이 낼 수 있는 가속도 (m/s²): 슈카도프 추진기 약 10⁻¹² */
 export const STELLAR_ENGINE_ACCEL = 1e-12
 
-/** 남은 시간 동안 항성 엔진이 태양계를 옮기는 거리 (AU) */
+/** 남은 시간 동안 항성 엔진이 태양계를 옮기는 거리 (AU). 일정한 가속이므로 ½at² */
 export function stellarEngineShiftAu(years: number): number {
   const t = years * 3.15576e7
   return (0.5 * STELLAR_ENGINE_ACCEL * t * t) / (AU_KM * 1000)
