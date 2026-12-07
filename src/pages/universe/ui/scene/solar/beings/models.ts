@@ -1,12 +1,15 @@
 /**
- * 우주적 존재 3D 모델 (public/models/<id>.glb, `pnpm models`로 만듦. 출처는 scripts/models/sources.json·README)
+ * 우주적 존재 3D 모델입니다 (public/models/<id>.glb, `pnpm models`로 만듦. 출처는 scripts/models/sources.json·README).
  * 존재가 처음 나타날 때 그 모델만 받아 장면 공간에 맞춥니다: 가운데를 원점에, 반지름 1, 앞 +Z, 위 +Y.
+ *
+ * 모델 종류: 뼈대(skinned, 뼈가 정점을 끌고 다님), 모프(morph, 미리 만든 모양 사이를 오감), 정적(static, 움직임 없음)
  */
 import { Box3, Euler, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import type { AnimationClip, Object3D } from 'three'
 import { asset } from '@/shared/config'
 import type { Deform } from './hologram'
 
+// 받을 수 있는 모델. `as const`로 적어 두면 아래 ModelId가 이 글자들만 받는 타입이 됩니다
 export const MODEL_IDS = [
   'eagle',
   'raven',
@@ -55,8 +58,10 @@ export const MODEL_IDS = [
   'concept',
   'starship',
 ] as const
+// (typeof 배열)[number] = 배열 원소들의 유니언 타입
 export type ModelId = (typeof MODEL_IDS)[number]
 
+// 모델마다 맞출 값
 export interface ModelSpec {
   /** 앞이 +Z가 되게 돌릴 각도 (y축, 도) */
   turn?: number
@@ -127,28 +132,33 @@ export const MODELS: Record<ModelId, ModelSpec> = {
   starship: {},
 }
 
+// 모델 종류
 export type ModelKind = 'skinned' | 'morph' | 'static'
 
+// 맞춘 모델 틀 (몸마다 복제해서 씀)
 export interface ModelTemplate {
   id: ModelId
   /** 불러온 장면 (복제해서 씀) */
   scene: Object3D
+  // 움직임 목록, 종류
   clips: AnimationClip[]
   kind: ModelKind
   /** 원래 좌표 → 맞춘 공간 (움직임이 없는 모델은 이미 정점에 적용함) */
   fit: Matrix4
 }
 
+// GLTFLoader에서 쓰는 부분만 적은 타입 (불러오기 전에는 그 모듈의 타입을 import하지 않으려고)
 type Loader = {
   loadAsync(
     url: string,
   ): Promise<{ scene: Object3D; animations: AnimationClip[] }>
 }
 
+// 불러오는 도구와 모델 틀 (모두 Promise로 저장해 같은 것을 두 번 받지 않음)
 let loader: Promise<Loader> | undefined
 const templates = new Map<ModelId, Promise<ModelTemplate>>()
 
-/** GLTFLoader와 meshopt 해독기는 존재가 처음 나타날 때 받음 */
+/** GLTFLoader와 meshopt 해독기는 존재가 처음 나타날 때 받음 (첫 화면 묶음을 가볍게) */
 function getLoader(): Promise<Loader> {
   loader ??= Promise.all([
     import('three/examples/jsm/loaders/GLTFLoader.js'),
@@ -161,7 +171,10 @@ function getLoader(): Promise<Loader> {
   return loader
 }
 
-/** 모델 공간 맞춤 행렬: 가운데를 원점으로, 반지름 1로, 앞을 +Z로 */
+/**
+ * 모델 공간 맞춤 행렬: 가운데를 원점으로, 반지름 1로, 앞을 +Z로.
+ * 행렬 곱은 오른쪽부터 적용됩니다: 이동 → 축소 → 회전
+ */
 export function fitMatrix(box: Box3, spec: ModelSpec): Matrix4 {
   const center = box.getCenter(new Vector3())
   const radius = box.getSize(new Vector3()).length() / 2 || 1
@@ -192,6 +205,7 @@ function motionBounds(scene: Object3D): Box3 {
     for (const target of targets)
       for (let i = 0; i < target.count; i++) {
         point.fromBufferAttribute(target, i)
+        // 상대 모프면 기본 위치에 더해야 실제 위치
         if (relative) point.add(rest.fromBufferAttribute(base, i))
         box.expandByPoint(point.applyMatrix4(mesh.matrixWorld))
       }
@@ -199,6 +213,7 @@ function motionBounds(scene: Object3D): Box3 {
   return box
 }
 
+// 모델 파일을 받아 맞춤
 async function load(id: ModelId): Promise<ModelTemplate> {
   const gltf = await (await getLoader()).loadAsync(asset(`models/${id}.glb`))
   return prepareModel(id, gltf)
@@ -212,6 +227,7 @@ export function prepareModel(
   const scene = gltf.scene
   scene.updateMatrixWorld(true)
   let kind: ModelKind = 'static'
+  // 모델 종류 가리기: 뼈대 메시가 하나라도 있으면 뼈대, 모프 속성이 있으면 모프
   scene.traverse((o) => {
     if ((o as Mesh).isMesh) {
       const mesh = o as Mesh
@@ -221,8 +237,8 @@ export function prepareModel(
     }
   })
   const fit = fitMatrix(motionBounds(scene), MODELS[id])
+  // 물결 변형을 맞춘 공간에서 계산하도록 정점에 바로 적용하고, 모든 물체의 위치·회전·크기를 초기화
   if (kind === 'static') {
-    // 물결 변형을 맞춘 공간에서 계산하도록 정점에 바로 적용
     scene.traverse((o) => {
       if (!(o as Mesh).isMesh) return
       const mesh = o as Mesh
