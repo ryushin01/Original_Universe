@@ -29,3 +29,7 @@
 - 상태가 매 프레임 워커로 복사되므로 끝난 사건을 지웁니다(`pruneFinished`)
 - E2E는 GPU 없이 SwiftShader로 돌고, 시각 회귀는 3D 캔버스를 가립니다
 - 하위 경로 배포(`BASE_PATH`) 때문에 `public` 파일은 `import.meta.env.BASE_URL`을 붙여 부릅니다
+
+## 이후 변경
+
+- 2026-12-08(1.15.0): 결정은 그대로이고, 사전 렌더링 HTML에는 우주 관리 패널의 고른 탭만 넣습니다. 나머지 탭은 hydrate 뒤 한가할 때 하나씩 그립니다. `index.html`이 174.8 KB → 79.5 KB로 줄고, hydrate 때 만드는 패널이 9개 → 1개가 됐습니다(`docs/performance.md`).

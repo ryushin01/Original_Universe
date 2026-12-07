@@ -4,17 +4,18 @@
 
 [Feature-Sliced Design 2.1](https://feature-sliced.design)을 따릅니다. 화면이 한 페이지뿐이라 한 곳에서만 쓰는 코드는 모두 `pages/universe` 슬라이스 안에 두고(pages-first), 여러 곳에서 쓰는 UI와 유틸만 `shared`에 둡니다. `pnpm lint:fsd`(Steiger)로 검사합니다.
 
-| 위치                                                | 내용                                                                                 |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `src/app/`                                          | 진입점(`entry-client`는 hydrate, `entry-server`는 사전 렌더링), 전역 CSS 디자인 토큰 |
-| `pages/universe/model/solar/`                       | 천체 목록, 케플러 궤도·IAU 자전축(ephemeris), 화면 배율, 태양 진화, 기후             |
-| `pages/universe/model/hazards/`                     | 충돌·편향, 태양 폭풍, 별 폭발, 근접 통과, N체 적분, 유성우                           |
-| `pages/universe/model/world/`                       | 시뮬레이션 엔진(순수 함수)·조작·미션·스냅숏·Solid 스토어                             |
-| `pages/universe/model/{stars,galaxy,local,cosmic}/` | 이웃 별·은하 천체·국부 은하군·거대 구조 자료, 은하 충돌, ΛCDM                        |
-| `pages/universe/lib/`                               | GLSL 셰이더, 은하·우주 거미줄 생성기                                                 |
-| `pages/universe/ui/scene/`                          | three.js 엔진(카메라·조작·이름표 위치·선택)과 규모별 장면, 렌더링 워커와 메시지 형식 |
-| `pages/universe/ui/`                                | 소개, 뷰포트, 규모 사다리, 목적지 띠, 우주 관리 패널, 현황·정보 카드                 |
-| `shared/ui/`                                        | Button, Tabs, RangeField, SelectField, ChoiceGroup, StatusMessage, ToggleButton      |
+| 위치                                                | 내용                                                                                                                         |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                                          | 진입점(`entry-client`는 hydrate, `entry-server`는 사전 렌더링), 전역 CSS 디자인 토큰                                         |
+| `pages/universe/model/solar/`                       | 천체 목록, 케플러 궤도·IAU 자전축(ephemeris), 화면 배율, 태양 진화, 기후                                                     |
+| `pages/universe/model/hazards/`                     | 충돌·편향, 태양 폭풍, 별 폭발, 근접 통과, N체 적분, 유성우                                                                   |
+| `pages/universe/model/world/`                       | 시뮬레이션 엔진(순수 함수)·조작·미션·스냅숏·Solid 스토어                                                                     |
+| `pages/universe/model/{stars,galaxy,local,cosmic}/` | 이웃 별·은하 천체·국부 은하군·거대 구조 자료, 은하 충돌, ΛCDM                                                                |
+| `pages/universe/lib/`                               | GLSL 셰이더, 은하·우주 거미줄 생성기                                                                                         |
+| `pages/universe/ui/scene/`                          | three.js 엔진(카메라·조작·이름표 위치·선택)과 규모별 장면, 렌더링 워커와 메시지 형식                                         |
+| `pages/universe/ui/`                                | 소개, 뷰포트, 규모 사다리, 목적지 띠, 우주 관리 패널, 현황·정보 카드                                                         |
+| `shared/ui/`                                        | Button, Tabs, RangeField, SelectField, ChoiceGroup, StatusMessage, ToggleButton, Logotype                                    |
+| `shared/lib/`, `shared/i18n/`, `shared/config/`     | 수학·좌표 변환·시간·서식, 브라우저 도우미(`browser.ts`), 객체 도우미(`object.ts`), 저장소 키 옮기기, 두 언어 문구, 자산 경로 |
 
 화면은 빌드 때 `vite build --ssr`로 만든 서버 묶음이 HTML로 그려 두고(`scripts/prerender.mjs`), 브라우저에서 Solid가 이어받습니다(hydrate). 3D는 Web Worker에서 그립니다(아래 렌더링). 메인 스레드는 화면 글자와 조작만 맡으므로 three.js 묶음을 받지도, 셰이더를 컴파일하지도 않습니다.
 
@@ -22,7 +23,11 @@
 
 시뮬레이션 상태(`WorldState`)는 불변 객체 하나이고, 프레임마다 엔진 함수(`tick`)로 새 상태를 만듭니다. 패널·카드는 Solid 신호(`world()`)를 읽고, 시간이 흐르는 동안 이 신호는 0.2초마다만 갱신합니다(`UI_INTERVAL_MS`, 사건이 기록되거나 멈추거나 사용자가 조작하면 바로). 3D는 뷰포트가 최신 상태(`currentWorld()`)와 보는 규모·고른 대상·보기 설정을 묶어, 바뀐 프레임에만 렌더링 워커로 보냅니다(사건 기록은 뺌).
 
-화면 상태(규모, 고른 대상, 카메라가 따라가는 대상, 보기 설정)는 `model/view.ts`에 따로 둡니다. 목록이 갱신 때마다 새 객체로 바뀌는 곳(다가오는 소행성 등)은 id로 그려 입력값과 메시지가 사라지지 않게 합니다.
+화면 상태(규모, 고른 대상, 카메라가 따라가는 대상, 보기 설정)는 `model/view.ts`에 따로 둡니다. 목록이 갱신 때마다 새 객체로 바뀌는 곳(다가오는 소행성 등)은 id로 그려 입력값과 메시지가 사라지지 않게 합니다. 선택 상자·라디오는 값(문자열)으로, 정보 카드 항목은 자리(`Index`)로 그려 0.2초마다 DOM을 지우고 다시 만들지 않습니다(1.15.0).
+
+우주 관리 패널의 탭(`shared/ui/tabs`)은 패널을 값이 아니라 만드는 함수(`content: () => …`)로 받습니다. 고른 탭만 먼저 그리고 나머지는 한가할 때(`whenIdle`) 하나씩 미리 그려 두며, 한 번 그린 패널은 가려도 남겨 입력값이 그대로입니다. 사전 렌더링한 HTML에도 고른 탭만 들어갑니다.
+
+여러 곳에서 쓰는 브라우저 도우미는 `shared/lib/browser.ts`에 있습니다: `createMediaQuery`(미디어 쿼리 신호), `prefersReducedMotion`, `whenIdle`(한가할 때 한 번, 취소 함수를 돌려줌), `withViewTransition`(오류 경계의 '다시 시도'를 View Transitions API로 겹쳐 바꿈, 동작 줄이기·미지원 브라우저는 바로). 리스너는 `AbortController`의 `signal` 하나로 뗍니다.
 
 엔진은 프레임마다 다음 사건 시각(완공, 충돌, 폭풍 도달, 근접 통과 시작, 태양 단계 변화, 미션 끝)까지 연속 과정을 적분하고 그 시각의 사건을 처리하기를 되풀이합니다. 긴 구간은 5천만 년마다 상태를 점검해 바다가 마르는 때 같은 이정표가 제때 기록됩니다. N체 근접 통과는 하루 단위로 적분하므로, 진행 도중 근접 통과가 시작되면 그 뒤로는 한 프레임 분량(1,200일)만 진행하고 멈춥니다(시간 건너뛰기도 그 시점에서 멈추고 알림).
 
@@ -91,9 +96,28 @@
 
 - 존재마다 꼴(새·용·뱀·여러 머리 뱀·네발짐승·거북·고리 뱀·거인·문어·물고기·해파리·벌레·혼돈·공허·구체 무리·검은 무리·천 개의 얼굴·눈·바퀴·천사·떼·기갑·수확기·색채)과 꼴 옵션(머리·날개·팔 수, 뿔, 갈기, 무기, 후광 등)으로 별자리처럼 그립니다. 획은 1px 선(`LineSegments`), 마디는 밝은 별, 획을 따라 흐르는 안개 입자(존재마다 640개)는 거리에 따라 크기가 바뀌는 점 셰이더로 그립니다.
 - 그림은 존재 반지름을 1로 한 좌표의 획 목록이고(`drawBeing(form, shape, t)`), 대부분 카메라를 향한 판에 그리며 고리·바퀴·구체 무리·수확기는 공간에 놓습니다.
+- **3D 몸:** 몸 표(`beings/bodySpecs.ts`)에 따라 받은 3D 모델(뼈대·모프·정적, `models.ts`·`modelBody.ts`)이나 계산으로 지은 몸(뱀·용 `serpent.ts`, 공허·구체·눈·바퀴 등 `shapes.ts`, 무리 `swarm.ts`)을 빛나는 면과 그물 선(`hologram.ts`)으로 그리고, 몸 위에 별자리를 얹습니다. 날개·후광·뿔·불꽃 깃·뱀 꼬리는 `extras.ts`가 머리·등·엉덩이·꼬리 자리를 따라 붙입니다. 몸 묶음과 GLTFLoader는 존재가 처음 나타날 때 받고(`bodies.ts`), 받는 동안이나 받지 못하면 위의 별자리 그림으로 그립니다.
 - 격돌하는 두 존재는 화면에서 나란히 놓이고(카메라 오른쪽으로 벌림), 사이에 번개 선이 깜박이며, 여파가 터질 때마다 그 존재 색의 섬광과 하늘 밝아짐이 있습니다. 홀로 강림하면 둘레에 원과 재앙까지 남은 시간을 그립니다. 태양 잠식은 해 앞에 검은 원판을 비껴 놓아 이지러진 모습으로 보여 줍니다.
 - 존재는 1초 남짓 밝아지며 나타나고, 끝나면 이긴 존재만 남았다가 흐려집니다. 동작 줄이기면 날갯짓·번개 깜박임·섬광을 멈춥니다.
 - 3D에서 존재를 고르면 정보 카드(여권 카드)에 진영·속성·권능·싸움터·상대·단계와 전승이 나오고, 이름표도 붙습니다(`being:<존재 id>`).
+
+## 우주 대전과 문명 단계
+
+신화 모드처럼 과학 모델 밖의 스페이스 오페라 모드입니다.
+
+| 위치                                  | 내용                                                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `model/war/catalog.ts`                | 세력 12개, 함급 15종, 주포 11종, 특수 작전 21종, 대형 병기 11종, 스페이스 오페라 소재 36개                             |
+| `model/war/combat.ts`                 | 전투 계산(순수 함수): 란체스터 제곱 법칙으로 교전 6차례를 개전 때 끝까지 미리 계산, 특수 작전·대형 병기·신의 일격·결투 |
+| `model/world/war.ts`                  | 개전(`makeWar`), 다음 사건 시각(`nextWarYear`), 차례 처리와 여파(약탈·행성 파괴포·봉인 해제·잔해 낙하, `resolveWars`)  |
+| `model/world/civilization.ts`         | 문명 단계(고대·산업 혁명기·지금·Ⅰ·Ⅱ·Ⅲ단계): 에너지, 구조물, 함대 규모, 폐열                                            |
+| `ui/panels/WarPanel.tsx`              | 우주 대전 탭: 두 세력·싸움터·함대 규모·가세할 신적 존재(한 편 최대 20명)·대형 병기, 승산 미리보기                      |
+| `ui/scene/solar/war/`                 | 함대(`WarLayer.ts`, 같은 모양은 InstancedMesh 하나), 함선 모양(`ships.ts`), 대형 병기 꼴(`megaweapons.ts`)             |
+| `ui/scene/solar/civ/CivFleetLayer.ts` | Ⅰ단계부터 지구 곁, Ⅱ단계부터 태양 곁을 도는 지구 연방 함대                                                             |
+
+- 한 번에 2곳까지 벌어지고, 끝난 전쟁은 잔해와 여운을 20일 동안 3D에 남깁니다.
+- 시드가 같으면 결과가 같으므로 저장·되감기 없이도 결과가 흔들리지 않습니다. 패널의 승산은 시드 몇 개로 계산한 비율입니다(`warOdds`).
+- 우주 대전이 벌어지는 동안 우리 은하·국부 은하군 장면에서도 세력 색의 레이저가 표지 사이를 오갑니다(`ui/scene/effects/laserStorm.ts`).
 
 ## 렌더링
 
@@ -132,6 +156,15 @@
 - 한글 큰 제목(패널 제목 `.panelTitle`, 천체 이름 카드 `PassportCard`의 `.title`, 미션 결과 창 `.dialogTitle`, 머리글 `h1`)은 `--font-title`(`'Audiowide', 'Hakgyoansim Byeolbichhaneul', 'Freesentation', …`)로 학교안심 별빛하늘을 씁니다. 원본(Bold)과 라이선스는 `scripts/fonts/byeolbichhaneul/`에 있습니다.
   - 제목에만 쓰므로 `scripts/fonts/config.json`의 `text`로 담을 글자를 좁힙니다. `messages`는 `messages.ts`의 제목 키(`page.controls`·`page.status`·`mission.wonTitle`·`mission.lostTitle`), `props`는 `src/pages/universe/model`의 `name` 속성(천체·구조물·침입 천체 이름), `extra`는 `태양`입니다. 제목 글자를 바꾸거나 제목 자리를 늘리면 이 목록도 고칩니다.
   - `hangulOnly: true`라 한글만 담고(기호·영문은 다음 글꼴), `rest: false`라 나머지 글자 조각을 만들지 않습니다. 제목 글자가 모두 화면 글자 파일에 들어 있고 빠지면 `fonts.test.ts`가 실패하기 때문입니다.
+
+## 주석
+
+소스는 신입 프론트엔드 개발자가 따라 읽을 수 있게 파일 머리말과 줄별 설명 주석을 둡니다(1.15.1). 새 코드도 같은 결로 적습니다.
+
+- 무엇을 하는지보다 **왜** 그렇게 하는지를 적습니다(예: "매 프레임 새로 만들지 않으려고 밖에 둠").
+- 처음 보는 사람이 막힐 문법·API(Solid 반응성, `satisfies`, three.js의 `dispose`·uniform·InstancedMesh, 워커 메시지)는 짧게 풀어 씁니다.
+- GLSL 문자열 안에는 한글 주석을 넣지 않고 그 셰이더 위의 주석에 씁니다. 문자열 안 글자는 묶음에 그대로 실리고 `pnpm fonts`가 세는 화면 글자에도 들어갑니다.
+- 주석은 화면 글꼴 글자 수에 들어가지 않습니다(`pnpm fonts`는 문자열·템플릿·JSX 글자만 셈). 그래서 주석을 바꿔도 `pnpm fonts`를 다시 돌릴 필요가 없습니다.
 
 ## 테스트
 

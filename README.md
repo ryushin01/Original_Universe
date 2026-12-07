@@ -1,7 +1,7 @@
 # ORIGINAL UNIVERSE - 우주 환경·재해 대응 시뮬레이터
 
 [![CI](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.15.2-7c9cff)
+![version](https://img.shields.io/badge/version-1.15.3-7c9cff)
 
 태양계에서 우주 거대 구조까지 오가며 소행성 충돌, 태양 폭풍, 초신성·감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화, 신화 속 우주적 존재의 격돌을 일으키고 다이슨 스웜·링월드·궤도 이동 같은 우주 구조물로 대응해 보는 3D 우주 시뮬레이터입니다. [TerraNova](https://github.com/ryushin01/TerraNova)의 우주판입니다.
 
@@ -125,27 +125,33 @@ pnpm dev    # http://localhost:3100
 ## 프로젝트 구조
 
 ```
-e2e/                     E2E 테스트 (화면 폭, axe, 키보드, 재해·건설·미션·공유 흐름)
-public/textures/         행성 텍스처(WebP)
-scripts/                 첫 화면 사전 렌더링, PWA 아이콘 생성, 한글 웹 폰트 만들기
+e2e/                     E2E 테스트 (화면 폭, axe, 키보드, 흐름, 오프라인, 성능, 시각 회귀)
+public/                  텍스처(WebP)·3D 모델(glb)·아이콘·서비스 워커(sw.js)
+scripts/                 사전 렌더링·서비스 워커 목록, 한글 웹 폰트·로고·아이콘·3D 모델·텍스처 만들기, README 화면 촬영
 src/
 ├─ app/                  진입점(hydrate·SSR), 전역 스타일과 디자인 토큰
 ├─ pages/universe/       시뮬레이터 페이지 (FSD pages-first)
 │  ├─ model/             천체 역학·태양 진화·기후, 재해·N체, 구조물, 엔진·스토어, 별·은하·우주 자료
 │  ├─ lib/               GLSL 셰이더, 은하·우주 거미줄 생성기
-│  └─ ui/                소개, 3D 장면(규모별), 패널, 현황·정보 카드
-└─ shared/               공통 UI(버튼, 탭, 슬라이더 등), 수학·시간·서식, 다국어
+│  └─ ui/                소개, 뷰포트, 3D 장면(규모별·렌더링 워커), 패널, 현황·정보 카드
+└─ shared/               공통 UI(버튼, 탭, 슬라이더 등), 수학·시간·서식·브라우저 도우미, 다국어
 ```
 
 ## 문서
 
-| 문서                                | 내용                                          |
-| ----------------------------------- | --------------------------------------------- |
-| [개발 가이드](docs/development.md)  | 구조, 시뮬레이션 모델, 렌더링, 테스트, 접근성 |
-| [데이터 출처](docs/data-sources.md) | 궤도 요소·텍스처·천체 자료와 라이선스         |
-| [성능](docs/performance.md)         | Lighthouse 측정 결과, 묶음 크기, 메모리       |
-| [배포](docs/deployment.md)          | GitHub Pages 배포와 하위 경로 설정            |
-| [버전 기록](CHANGELOG.md)           | 버전별 변경 내용                              |
+| 문서                                                              | 내용                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [아키텍처](docs/ARCHITECTURE.md)                                  | 구성, 데이터 흐름, 렌더링 경로, 지연 불러오기, 오프라인                              |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)                    | 처음 열기, 대체 경로, 한 프레임, 고르기, 재해, 저장·공유, 오프라인                   |
+| [개발 가이드](docs/development.md)                                | 구조, 상태, 시뮬레이션 모델, 신화 모드·우주 대전, 렌더링, 글꼴, 주석, 테스트, 접근성 |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)                            | 토큰, 글꼴, 공용 컴포넌트, 접근성 규칙                                               |
+| [데이터 출처](docs/data-sources.md)                               | 궤도 요소·텍스처·천체 자료·3D 모델과 라이선스                                        |
+| [성능](docs/performance.md)                                       | 묶음 크기 예산, Lighthouse 측정 결과, 메모리                                         |
+| [배포](docs/deployment.md)                                        | GitHub Pages 배포, 하위 경로, 서비스 워커 캐시                                       |
+| [운영 런북](docs/RUNBOOK.md)                                      | 확인할 곳, 심각도, 되돌리기, 자주 겪는 상황                                          |
+| [기술 결정](docs/adr/001-prerendered-solid-with-render-worker.md) | 사전 렌더링한 Solid 화면과 워커 렌더링을 고른 까닭                                   |
+| [로드맵](ROADMAP.md) · [보안](SECURITY.md)                        | 마일스톤과 다음 후보 · 취약점 제보와 비밀값 기준                                     |
+| [버전 기록](CHANGELOG.md)                                         | 버전별 변경 내용                                                                     |
 
 ## 웹 폰트
 
@@ -156,7 +162,7 @@ src/
 | 학교안심 별빛하늘    | 한글 큰 제목 (패널 제목, 천체 이름, 결과 창 제목)                            | Bold                | 한국교육학술정보원(KERIS), 디자인 헤움디자인(허원준) | SIL OFL 1.1 | [학교 안심폰트](https://copyright.keris.or.kr/wft/fntDwnld)                     |
 | Herr Von Muellerhoff | 소개 화면의 필기체 로고 (글자 윤곽만 그림으로 씀, 글꼴 파일은 배포하지 않음) | Regular             | Alejandro Paul (Sudtipos)                            | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Herr+Von+Muellerhoff)          |
 
-모든 글꼴을 저장소에 넣어 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 프리젠테이션은 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. 학교안심 별빛하늘은 한글 큰 제목에 쓰는 한글(패널 제목·천체 이름 등 237자)만 담은 파일 하나(약 15KB)를 씁니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/freesentation/OFL.txt`, `scripts/fonts/byeolbichhaneul/OFL.txt`에 있습니다.
+모든 글꼴을 저장소에 넣어 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 프리젠테이션은 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. 학교안심 별빛하늘은 한글 큰 제목에 쓰는 한글(패널 제목·천체 이름 등)만 담은 파일 하나(약 20KB)를 씁니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/freesentation/OFL.txt`, `scripts/fonts/byeolbichhaneul/OFL.txt`에 있습니다.
 
 ## 출처
 

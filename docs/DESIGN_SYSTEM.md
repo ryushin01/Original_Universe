@@ -12,11 +12,27 @@
 | 포인트·상태 | `--accent`, `--accent-strong`, `--navy`, `--navy-strong`, `--glow`, `--sun`, `--warn`, `--danger`, `--safe` |
 | 소개 화면   | `--intro-accent` 등(지금 구간 표시)                                                                         |
 
+## 글꼴
+
+| 변수             | 쓰는 곳                                                        | 글꼴                                                       |
+| ---------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `--font-sans`    | 본문                                                           | Audiowide(영문·숫자) → 프리젠테이션(한글)                  |
+| `--font-display` | 대문자 라벨·넓은 제목·숫자(`.label-caps`·`.title-wide`·`.num`) | Audiowide → 프리젠테이션                                   |
+| `--font-title`   | 패널 제목, 천체 이름 카드, 결과 창 제목, `h1`                  | Audiowide → 학교안심 별빛하늘(한글 큰 제목) → 프리젠테이션 |
+| `--font-mono`    | 소개 화면 좌표·진행 표시                                       | 시스템 고정폭 → 프리젠테이션                               |
+
+필기체 로고는 글꼴 파일 없이 글자 윤곽 그림(`Logotype`)으로 씁니다. 만들고 나누는 방법은 `docs/development.md`의 글꼴에 있습니다.
+
+## 색 대비와 숫자
+
 색 대비는 WCAG 2.2 AA(4.5:1)를 지키며, Lighthouse 접근성 95점 하한과 axe E2E가 검사합니다. 숫자는 `font-variant-numeric: lining-nums tabular-nums`로 맞춥니다.
 
 ## 공용 컴포넌트(`src/shared/ui`)
 
 `Button`, `Tabs`(APG 탭 패턴: 자동 활성화, 화살표·Home·End, roving tabindex), `RangeField`, `SelectField`, `ChoiceGroup`, `StatusMessage`(`role="status"`), `ToggleButton`, `Logotype`. 각각 CSS 모듈과 스토리가 있고 Storybook `a11y.test: 'error'`와 `e2e/visual.spec.ts`의 스토리 axe가 위반을 막습니다.
+
+- `Tabs`는 패널을 만드는 함수(`content: () => …`)로 받아 고른 탭만 먼저 그리고, 나머지는 한가할 때 하나씩 미리 그립니다. 한 번 그린 패널은 가려도 남깁니다.
+- `SelectField`는 값 타입을 고를 수 있는 제네릭(`SelectOption<T>`)이고, `SelectField`·`ChoiceGroup`은 목록이 새 배열로 바뀌어도 값이 같으면 `option`·라디오를 다시 만들지 않습니다(초점·선택 유지).
 
 ## 접근성 규칙
 
