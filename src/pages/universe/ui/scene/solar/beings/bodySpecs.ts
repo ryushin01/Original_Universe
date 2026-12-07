@@ -1,16 +1,18 @@
 /**
- * 우주적 존재마다 3D 몸을 무엇으로 그릴지 (자료만, 장면 코드 없음)
+ * 우주적 존재마다 3D 몸을 무엇으로 그릴지 정한 표입니다 (자료만, 장면 코드 없음).
  * - model: 3D 모델(models.ts) + 덧붙이는 것(날개·후광·뿔·꼬리 깃·뱀 꼬리)
  * - swarm: 모델 여럿이 떼 지어 맴돎
  * - 나머지: 모델 없이 계산으로 만드는 몸 (뱀·용, 공허, 구체, 덩어리, 눈, 바퀴, 수확기, 날개 무리, 색채)
+ * 존재 목록(model/mythic/catalog.ts)과 나눠 둔 까닭: 이 표는 3D 장면만 쓰므로 패널 묶음에 싣지 않으려고.
  */
 import type { ModelId } from './models'
 
 /** 덧붙이는 것을 붙일 자리 (모델의 뼈나 정점을 따라 움직임) */
 export type Anchor = 'head' | 'back' | 'hips' | 'tail'
 
+// 모델에 덧붙이는 것 (kind로 갈리는 유니언)
 export type Extra =
-  /** 날개 (깃털 / 박쥐 같은 막), 쌍 수 */
+  /** 날개 (깃털 / 박쥐 같은 막), 쌍 수, 펼친 너비 */
   | {
       kind: 'wings'
       style: 'feather' | 'membrane'
@@ -28,6 +30,7 @@ export type Extra =
   /** 뱀 꼬리·몸 (at에서 시작해 뒤로, coil이면 몸을 감음) */
   | { kind: 'tail'; at: Anchor; count?: number; coil?: boolean }
 
+// 몸 하나의 설정
 export type BodySpec =
   | {
       kind: 'model'
@@ -55,9 +58,11 @@ export type BodySpec =
   | { kind: 'winged'; pairs: number; faces?: number }
   | { kind: 'colour' }
 
+// 새 모델의 크기 배율, 불새의 깃
 const BIRD = 1.35
 const FIRE: Extra[] = [{ kind: 'plumes' }]
 
+// 존재 id → 몸 (표에 없는 존재는 별자리 그림으로)
 export const BODIES: Record<string, BodySpec> = {
   // 아우터 갓
   azathoth: { kind: 'void' },
