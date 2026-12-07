@@ -13,7 +13,7 @@
 - Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScript 6, 빌드 때 사전 렌더링(`vite build --ssr` → `scripts/prerender.mjs`) 뒤 hydrate, 서비스 워커(`public/sw.js`)
 - Feature-Sliced Design 2.1, pages-first: 한 곳에서만 쓰는 코드는 `src/pages/universe` 슬라이스(`model`·`lib`·`ui`) 안에, 여러 곳에서 쓰는 UI·유틸만 `src/shared`에 둡니다. 층 순서 `app` → `pages` → `shared`, `pnpm lint:fsd`(Steiger)로 검사합니다.
 - 시뮬레이션 상태(`WorldState`)는 불변 객체이고 엔진(`tick`)은 순수 함수입니다. 화면 상태는 `model/view.ts`에 따로 둡니다.
-- 자세한 내용: `docs/development.md`(구조·상태·모델·렌더링·언어·글꼴·테스트·접근성), `docs/deployment.md`, `docs/performance.md`, `docs/data-sources.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`
+- 자세한 내용: `docs/development.md`(구조·상태·모델·렌더링·언어·글꼴·주석·테스트·접근성), `docs/sequence-diagrams.md`(흐름 그림), `docs/deployment.md`, `docs/performance.md`, `docs/data-sources.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`
 
 ## 3. 설치·개발 명령
 
@@ -61,6 +61,8 @@ pnpm check:lighthouse    # LHCI: 접근성 ≥ 95, 권장사항·SEO ≥ 90, CLS
 - 화면 문구는 `[한국어, 영어]` 쌍(`ui/messages.ts`, `ui/panels/messages.ts`)으로 적고 `t(키, 값)`으로 씁니다. 자료 이름·설명은 `both(한국어, 영어)`로 둡니다.
 - 매 프레임 바뀌는 선은 `common.ts`의 `setLine`으로 버퍼를 다시 쓰고, 끝난 사건은 `pruneFinished`로 지웁니다(상태가 워커로 매 프레임 복사됨).
 - 숫자 서식: `html`의 `font-variant-numeric: lining-nums`를 덮어쓸 때는 `lining-nums tabular-nums`처럼 함께 적습니다.
+- 주석: 파일 머리말과 줄별 설명을 신입 프론트엔드 개발자가 따라 읽을 수 있게 '왜'를 중심으로 적습니다. GLSL 문자열 안에는 한글 주석을 넣지 않습니다(묶음과 화면 글꼴 글자 수에 들어감, `docs/development.md`의 주석).
+- 0.2초마다 바뀌는 상태로 목록을 그릴 때는 값(`SelectField`·`ChoiceGroup`)이나 자리(`Index`)로 그려 DOM을 다시 만들지 않고, 패널 탭은 `content: () => …`로 넘깁니다.
 - 접근성(WCAG 2.2·KWCAG 2.2, 기본은 공통 규칙): 3D 장면도 키보드(화살표·`+`/`-`)와 버튼으로 조작, 조작 결과는 처음부터 DOM에 있는 `role="status"`(오류 경계 안내는 `role="alert"`), 탭은 APG 패턴, 보이는 글자를 접근 이름에 그대로 넣기, '동작 줄이기' 존중. 자동 검사는 axe(Playwright E2E의 WCAG 2.2 AA 규칙, Storybook `addon-a11y`)와 Lighthouse 접근성 95점 하한입니다. 접근성 린트는 eslint-plugin-jsx-a11y recommended입니다(스크롤 영역·3D 조작 영역의 `tabIndex={0}`만 규칙 옵션으로 허용).
 
 ## 6. Git·PR
