@@ -1,3 +1,6 @@
+/**
+ * 테스트: 우주 대전 함선 모양
+ */
 import { keysOf } from '@/shared/lib'
 import { describe, expect, it } from 'vitest'
 import { FACTIONS, SHIP_CLASSES } from '../../../../model/war/catalog'

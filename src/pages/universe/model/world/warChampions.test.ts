@@ -1,3 +1,7 @@
+/**
+ * 테스트: 세력의 수호 존재와 대형 병기
+ * 시뮬레이션 모델은 순수 함수라 같은 입력에 늘 같은 결과가 나오므로, 결과를 기대값(물리량은 문헌·관측값)과 바로 비교합니다.
+ */
 import { describe, expect, it } from 'vitest'
 import { advanceTo, initialWorld } from './engine'
 import { declareWar } from './actions'

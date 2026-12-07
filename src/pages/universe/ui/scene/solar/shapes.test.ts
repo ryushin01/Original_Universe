@@ -1,3 +1,6 @@
+/**
+ * 테스트: 작은 천체의 울퉁불퉁한 모양
+ */
 import { describe, expect, it } from 'vitest'
 import type { BufferAttribute } from 'three'
 import { SHAPES, decodeShape, makeShapeGeometry } from './shapes'

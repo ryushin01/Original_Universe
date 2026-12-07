@@ -1,3 +1,6 @@
+/**
+ * 테스트: 텍스처 받는 순서
+ */
 import { describe, expect, it, vi } from 'vitest'
 
 /** 받기를 시험에서 직접 끝내도록 텍스처 불러오기를 바꿔 끼움 */

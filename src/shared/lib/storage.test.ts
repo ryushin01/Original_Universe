@@ -1,3 +1,6 @@
+/**
+ * 테스트: moveStorageKey
+ */
 import { describe, expect, it } from 'vitest'
 import { moveStorageKey } from './storage'
 

@@ -1,3 +1,8 @@
+/**
+ * 오프라인 E2E: 처음 방문과, 설치 뒤 서버까지 끊긴 다시 방문(context.setOffline)에서
+ * 모든 규모·신화 모드·미션 결과·저장·공유 링크·영어·Storybook이 외부 요청 없이 되는지 axe와 함께 확인합니다.
+ * Playwright 프로젝트 offline으로 다른 흐름 테스트 뒤에 돕니다.
+ */
 import type { Page } from '@playwright/test'
 import { axe, expect, start, test } from './helpers'
 

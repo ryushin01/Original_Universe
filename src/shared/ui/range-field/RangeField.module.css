@@ -1,3 +1,8 @@
+/*
+ * RangeField 스타일입니다 (CSS 모듈).
+ * CSS 모듈은 클래스 이름 뒤에 파일마다 다른 꼬리를 붙여 다른 컴포넌트의 같은 이름과 겹치지 않게 합니다.
+ * 색·간격·글자 크기는 app/styles의 디자인 토큰(CSS 변수)을 씁니다.
+ */
 .field {
   display: grid;
   gap: 0.35rem;

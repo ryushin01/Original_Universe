@@ -1,3 +1,7 @@
+/**
+ * 시각 회귀 E2E: 주요 화면과 모든 Storybook 스토리를 기준 그림(e2e/__screenshots__)과 비교하고 axe로 검사합니다.
+ * 3D 캔버스는 프레임마다 달라 가리고 찍습니다. 기준 그림은 Linux Docker에서만 만들고 비교합니다(pnpm check:visual).
+ */
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'

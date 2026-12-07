@@ -1,3 +1,7 @@
+/**
+ * 성능 E2E: 첫 화면의 Web Vitals(LCP·CLS)와, 3D가 그리는 동안 버튼 입력이 늦지 않게 처리되는지 봅니다.
+ * GPU 없는 SwiftShader에서 돌아 숫자에 여유를 둡니다.
+ */
 import { axe, expect, start, test } from './helpers'
 
 // 3D 화면의 성능: Web Vitals(LCP·CLS)와, 워커가 3D를 그리는 동안 버튼·패널이 바로 반응하는지.

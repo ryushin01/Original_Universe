@@ -1,3 +1,7 @@
+/*
+ * Logotype 스타일입니다 (CSS 모듈).
+ * CSS 모듈은 클래스 이름 뒤에 파일마다 다른 꼬리를 붙여 다른 컴포넌트의 같은 이름과 겹치지 않게 합니다.
+ */
 .logotype {
   display: block;
   width: 100%;

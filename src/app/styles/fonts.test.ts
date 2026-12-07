@@ -1,3 +1,6 @@
+/**
+ * 테스트: 한글 웹 폰트
+ */
 import { execFileSync } from 'node:child_process'
 
 describe('한글 웹 폰트', () => {

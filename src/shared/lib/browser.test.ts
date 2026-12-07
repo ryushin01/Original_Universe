@@ -1,3 +1,6 @@
+/**
+ * 테스트: 브라우저 도우미
+ */
 import { createRoot } from 'solid-js'
 import {
   createMediaQuery,

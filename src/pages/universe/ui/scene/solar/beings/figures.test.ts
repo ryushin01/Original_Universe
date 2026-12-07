@@ -1,3 +1,6 @@
+/**
+ * 테스트: 우주적 존재의 모습
+ */
 import { BEINGS } from '../../../../model/mythic/catalog'
 import { drawBeing } from './figures'
 
