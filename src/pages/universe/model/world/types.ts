@@ -1,3 +1,10 @@
+/**
+ * 시뮬레이션 상태(WorldState)의 타입 정의입니다. "지금 우주가 어떤가"를 이 객체 하나가 모두 담습니다.
+ *
+ * 이 상태는 불변(immutable)으로 다룹니다. 값을 고치지 않고, 바뀐 부분만 새로 만든 "새 상태"를 돌려줍니다.
+ * 덕분에 ① 이전 상태와 === 비교만으로 바뀌었는지 알 수 있고 ② 엔진을 순수 함수로 두어 테스트하기 쉽고
+ * ③ 상태를 그대로 워커(3D)로 복사해 보낼 수 있습니다.
+ */
 import type { Text } from '@/shared/i18n'
 import type { Vec3 } from '@/shared/lib'
 import type { BodyId } from '../solar/bodies'
@@ -17,12 +24,14 @@ import type { RoundEvent } from '../war/combat'
 import type { Calamity, SiteId } from '../mythic/catalog'
 import type { FactionId, FleetSize, MegaweaponId } from '../war/catalog'
 
+// 문명 단계 (카르다쇼프 척도)
 export interface CivState {
   level: CivLevelId | null
   /** 단계를 정하며 지은 구조물 (단계를 내리면 이것만 허묾) */
   granted: ProjectKind[]
 }
 
+// 지었거나 짓는 중인 구조물
 export interface Structure {
   id: number
   kind: ProjectKind
@@ -32,6 +41,7 @@ export interface Structure {
   done: boolean
 }
 
+// 충돌체로 보낸 편향 임무 하나
 export interface DeflectionMission {
   id: number
   method: DeflectMethod
@@ -40,13 +50,16 @@ export interface DeflectionMission {
   arriveYear: number
   /** 닿은 뒤 만드는 빗나감 거리 (km) */
   missKm: number
+  // 탐사선이 닿아 효과가 반영됐는지
   applied: boolean
   /** 행성 방위 요격망이 자동으로 보냄 */
   auto: boolean
 }
 
+// 충돌체 (다가오는 중이거나 이미 맞았거나 빗나감)
 export interface Impact {
   id: number
+  // 소행성 임시 이름 (예: 2026 VK3)
   designation: string
   target: BodyId
   kind: ImpactorKind
@@ -57,19 +70,23 @@ export interface Impact {
   approach: Vec3
   /** 맞는 곳 (천체 고정 좌표의 단위 벡터) */
   site: Vec3
+  // 비켜 가려면 필요한 빗나감 거리
   requiredKm: number
   missions: DeflectionMission[]
+  // 다가오는 중 / 맞음 / 빗나감
   status: 'incoming' | 'hit' | 'missed'
   outcome?: ImpactOutcome
   deaths?: number
 }
 
+// 태양 폭풍이 천체 하나에 닿는 일
 export interface StormHit {
   body: BodyId
   year: number
   done: boolean
 }
 
+// 태양 폭풍 (코로나 질량 방출)
 export interface Storm {
   id: number
   cls: StormClass
@@ -81,6 +98,7 @@ export interface Storm {
   announced: boolean
 }
 
+// 별 폭발
 export interface Blast {
   id: number
   sourceId: string
@@ -96,6 +114,7 @@ export interface Blast {
   debrisDone: boolean
 }
 
+// 근접 통과 (다른 별·블랙홀이 지나감)
 export interface Flyby {
   id: number
   presetId: string | null
@@ -107,6 +126,7 @@ export interface Flyby {
   longitude: number
   closestYear: number
   name: Text
+  // 다가옴 → N체 계산 중 → 멀어짐 → 끝
   phase: 'approach' | 'nbody' | 'leaving' | 'done'
   /** 항성 엔진으로 늘린 근접 거리 (AU) */
   shiftAu: number
@@ -114,12 +134,14 @@ export interface Flyby {
   showerUntil: number | null
 }
 
+// 태양 폭풍이 닿아 생긴 오로라
 export interface Aurora {
   body: BodyId
   untilYear: number
   strength: number
 }
 
+// 천체가 사라진 까닭: 태양에 삼켜짐, 튕겨 나감, 침입 천체에 붙잡힘, 조석에 찢김, 충돌
 export type RemovalReason =
   | 'engulfed'
   | 'ejected'
@@ -131,6 +153,7 @@ export type RemovalReason =
   /** 우주 대전의 행성 파괴포에 부서짐 */
   | 'destroyed'
 
+// 지구 상태
 export interface EarthState {
   /** 기후 평형을 따라가는 평균 기온 (°C, 충돌 겨울 제외) */
   tempC: number
@@ -168,7 +191,7 @@ export interface Battle {
   status: 'raging' | 'over'
   /** 이긴 존재 (끝난 뒤) */
   winner: string | null
-  /** 승패를 정하는 시드 */
+  /** 승패를 정하는 시드 (같은 시드면 같은 결과) */
   seed: number
   /** 미션이 만든 격돌 */
   tag?: string
@@ -210,8 +233,10 @@ export interface War {
   seed: number
 }
 
+// 사건의 성격: 알림, 주의, 경보, 완료
 export type Tone = 'info' | 'warn' | 'danger' | 'good'
 
+// 사건 기록 한 줄
 export interface LogEvent {
   id: number
   year: number
@@ -219,9 +244,11 @@ export interface LogEvent {
   tone: Tone
 }
 
+// 미션 종류
 export type MissionId =
   'deflect' | 'solar-max' | 'mars-spring' | 'move-earth' | 'stop-apep'
 
+// 진행 중이거나 끝난 미션
 export interface MissionState {
   id: MissionId
   startYear: number
@@ -233,12 +260,16 @@ export interface MissionState {
   startBudget: number
 }
 
+// 시뮬레이션 상태 전체
 export interface WorldState {
+  // 지금 시각 (소수 연도)
   year: number
   /** 행성 위치를 계산하는 시각 (빠른 속도에서는 멈춤) */
   orbitYear: number
+  // 시간이 흐르는 중인지와 속도 번호
   running: boolean
   speedIndex: number
+  // 예산과 쓴 돈 ($B)
   budget: number
   spent: number
   /** 태양 폭풍 등 누적 피해 ($B) */
@@ -251,7 +282,9 @@ export interface WorldState {
   auroras: Aurora[]
   /** 근접 통과 중인 N체 계산 (계산용 버퍼라 저장하지 않음) */
   nbody: NBody | null
+  // N체 계산 뒤 바뀐 궤도 (천체 → 새 궤도)
   overrides: Partial<Record<BodyId, OrbitOverride>>
+  // 사라진 천체와 그 해·까닭
   removed: Partial<Record<BodyId, { year: number; reason: RemovalReason }>>
   /** 사고 실험: 태양을 같은 질량의 블랙홀로 바꿈 */
   sunBlackHole: boolean
@@ -270,7 +303,9 @@ export interface WorldState {
   meteorStorm: { showerId: string; fromYear: number; untilYear: number } | null
   /** 한 번만 알릴 이정표 */
   milestones: string[]
+  // 사건 기록 (최근 것이 앞)
   events: LogEvent[]
   mission: MissionState | null
+  // 다음에 만들 사건·구조물에 줄 번호 (쓸 때마다 1씩 늘림)
   nextId: number
 }

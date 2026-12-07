@@ -1,3 +1,9 @@
+/**
+ * 선택자(selector) 모음입니다. 시뮬레이션 상태에서 "화면과 엔진이 알고 싶은 값"을 계산해 꺼냅니다.
+ *
+ * 상태에는 꼭 필요한 값(시각, 구조물, 사건)만 두고, 태양의 지금 밝기·행성 위치·기온·인구·에너지처럼
+ * 계산으로 얻을 수 있는 값은 저장하지 않고 여기서 그때그때 구합니다. 저장한 값끼리 어긋날 일이 없어집니다.
+ */
 import { clamp, jdToYear, length, scale, yearToJd } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 import { BODIES, BODY_IDS } from '../solar/bodies'
@@ -22,19 +28,21 @@ import { activeShower, METEOR_STORM_FACTOR } from '../hazards/meteors'
 import type { Flyby, Storm, Structure, WorldState } from './types'
 import { civLevel, civWasteHeatC, wasteHeatC } from './civilization'
 
+// 1 AU (km)와 태양 반지름 (AU)
 export const AU_KM = 149_597_870.7
 const SUN_RADIUS_AU = 695_700 / AU_KM
 
-/* ── 태양 ─────────────────────────────────────────────── */
-
+// ── 태양 ──
+// 화면이 보는 태양: 진화 모형의 상태에 블랙홀 사고 실험 여부를 더함
 export interface SunView extends SunState {
   blackHole: boolean
 }
 
+// 지금 태양 상태
 export function sunState(state: WorldState): SunView {
   const sun = sunAt(sunAgeGyr(state.year))
   if (!state.sunBlackHole) return { ...sun, blackHole: false }
-  // 같은 질량의 블랙홀: 빛이 없고 사건의 지평선(약 3km)만 남음
+  // 같은 질량의 블랙홀: 빛이 없고 사건의 지평선(태양 질량이면 약 3km)만 남음
   return {
     ...sun,
     luminosity: 0,
@@ -44,20 +52,24 @@ export function sunState(state: WorldState): SunView {
   }
 }
 
+// 태양 반지름 (AU). 행성을 삼키는지 판정할 때 씁니다
 export const sunRadiusAu = (state: WorldState) =>
   sunState(state).radius * SUN_RADIUS_AU
 
-/* ── 구조물 ───────────────────────────────────────────── */
-
+// ── 구조물 ──
+// 완공됐는지
 export const isComplete = (state: WorldState, s: Structure) =>
   state.year >= s.completeYear
 
+// 그 구조물을 다 지었는지
 export const hasProject = (state: WorldState, kind: ProjectKind) =>
   state.structures.some((s) => s.kind === kind && isComplete(state, s))
 
+// 짓기 시작한 구조물 (없으면 undefined)
 export const startedProject = (state: WorldState, kind: ProjectKind) =>
   state.structures.find((s) => s.kind === kind)
 
+// 건설 진행률 (0~1). 분모가 0이 되지 않게 받침
 export const projectProgress = (state: WorldState, s: Structure) =>
   clamp(
     (state.year - s.startYear) / Math.max(1e-9, s.completeYear - s.startYear),
@@ -65,10 +77,10 @@ export const projectProgress = (state: WorldState, s: Structure) =>
     1,
   )
 
-/** 완공 뒤 지난 해 (안 지었으면 null) */
 /** 문명 단계가 지은 구조물은 이미 오래전에 완공되어 다 자란 것으로 셈 (다이슨 구가 햇빛을 다 모으는 등) */
 const MATURE_YEARS = 1000
 
+/** 완공 뒤 지난 해 (안 지었으면 null) */
 export function yearsSinceComplete(
   state: WorldState,
   kind: ProjectKind,
@@ -79,6 +91,7 @@ export function yearsSinceComplete(
   return state.civ.granted.includes(kind) ? age + MATURE_YEARS : age
 }
 
+// 건설 비용. 우주 엘리베이터가 있으면 다른 구조물이 싸집니다
 export function projectCost(state: WorldState, kind: ProjectKind): number {
   const base = PROJECT_BY_KIND[kind].costB
   return kind !== 'space-elevator' && hasProject(state, 'space-elevator')
@@ -86,7 +99,7 @@ export function projectCost(state: WorldState, kind: ProjectKind): number {
     : base
 }
 
-/** 지구에 오는 햇빛을 가리는 비율 */
+/** 지구에 오는 햇빛을 가리는 비율 (태양 가림막이 있으면 2%) */
 export const shadeFraction = (state: WorldState) =>
   hasProject(state, 'sunshade') ? 0.02 : 0
 
@@ -106,8 +119,8 @@ export function dysonCapture(state: WorldState): {
 /** 다이슨 구 껍질 반지름 (AU) */
 export const DYSON_SPHERE_AU = 2
 
-/* ── 천체 위치 ─────────────────────────────────────────── */
-
+// ── 천체 위치 ──
+// 사라진 천체인지 (위성은 모행성이 사라져도 사라진 것으로)
 export const isRemoved = (state: WorldState, id: BodyId): boolean => {
   if (state.removed[id]) return true
   const parent = BODIES[id].parent
@@ -143,6 +156,7 @@ export function bodyElements(state: WorldState, id: BodyId): Elements | null {
     override,
   )
   if (!el) return null
+  // 궤도를 넓히고, 지구는 궤도 이동 구조물로 옮긴 만큼 더함
   const f = expansion(state, id)
   const shift = id === 'earth' ? state.earth.shiftAu : 0
   return { ...el, a: el.a * f + shift }
@@ -153,6 +167,7 @@ export function bodyPositionAu(state: WorldState, id: BodyId): Vec3 | null {
   if (id === 'sun') return [0, 0, 0]
   if (isRemoved(state, id)) return null
   const body = BODIES[id]
+  // 위성: 모행성 위치에 모행성 기준 위치를 더함. 자기 자신을 다시 부르는 재귀로 모행성 위치를 구합니다
   if (body.parent) {
     const parent = bodyPositionAu(state, body.parent)
     if (!parent) return null
@@ -163,6 +178,7 @@ export function bodyPositionAu(state: WorldState, id: BodyId): Vec3 | null {
       parent[2] + off[2] / AU_KM,
     ]
   }
+  // N체 계산 중이면 그 계산의 위치를 씀 (0번이 태양이므로 태양 기준으로 뺌)
   const nb = state.nbody
   if (nb) {
     const i = indexOf(nb, id)
@@ -172,12 +188,13 @@ export function bodyPositionAu(state: WorldState, id: BodyId): Vec3 | null {
       return [p[0] - s[0], p[1] - s[1], p[2] - s[2]]
     }
   }
+  // 평소에는 궤도 요소에서 위치를 구함
   const el = bodyElements(state, id)
   if (!el) return null
   return positionFromElements(el)
 }
 
-/** 미래 시각의 위치 (N체 계산 없이 궤도 요소로) */
+/** 미래 시각의 위치 (N체 계산 없이 궤도 요소로). 상태를 복사해 시각만 바꿔 같은 함수를 부릅니다 */
 export function bodyPositionAt(
   state: WorldState,
   id: BodyId,
@@ -186,9 +203,10 @@ export function bodyPositionAt(
   return bodyPositionAu({ ...state, orbitYear: year, nbody: null }, id)
 }
 
-/* ── 햇빛과 기온 ──────────────────────────────────────── */
-
-/** 오늘(원래 궤도, 태양 광도 1)의 받는 햇빛 */
+/**
+ * ── 햇빛과 기온 ──
+ * 오늘(원래 궤도, 태양 광도 1)의 받는 햇빛
+ */
 function baselineInsolation(id: BodyId): number {
   const host = BODIES[id].parent ?? id
   const el = heliocentricElements(host, 2451545)
@@ -202,6 +220,7 @@ export const sunlightFactor = (state: WorldState) => 1 - state.solarDim
 /** 지금 받는 햇빛 (오늘 지구 = 1). 궤도 평균, 다이슨 구 바깥은 어두움 */
 export function bodyInsolation(state: WorldState, id: BodyId): number {
   if (id === 'sun') return 0
+  // 위성은 모행성의 궤도로 계산
   const host = BODIES[id].parent ?? id
   const el = bodyElements(state, host)
   if (!el) return 0
@@ -212,16 +231,21 @@ export function bodyInsolation(state: WorldState, id: BodyId): number {
     el.e,
     id === 'earth' ? shadeFraction(state) : 0,
   )
+  // 다이슨 구 바깥이면 구가 모은 만큼 줄어듦
   if (el.a > DYSON_SPHERE_AU) s *= 1 - dysonCapture(state).sphere
   return s
 }
 
+// 지구 기온 = 기후 평형 기온 + 충돌 겨울 (지구가 사라졌으면 null)
 export function earthTemperatureC(state: WorldState): number | null {
   if (isRemoved(state, 'earth')) return null
   return state.earth.tempC + state.earth.coolingC
 }
 
-/** 화성 대기: 기압(bar)과 방패·테라포밍으로 오른 기온 */
+/**
+ * 화성 대기: 기압(bar)과 방패·테라포밍으로 오른 기온.
+ * 1 − e^(−t/τ) 꼴은 처음에 빨리 오르다가 서서히 한도에 다가가는 곡선입니다
+ */
 export function marsAtmosphere(state: WorldState): {
   pressureBar: number
   bonusC: number
@@ -243,11 +267,13 @@ export function bodyTemperatureC(state: WorldState, id: BodyId): number | null {
   if (isRemoved(state, id)) return null
   if (id === 'sun') return sunState(state).temperature - 273.15
   if (id === 'earth') return earthTemperatureC(state)
+  // 오늘보다 햇빛이 몇 배인지로 기온을 비례
   const ratio = bodyInsolation(state, id) / baselineInsolation(id)
   const base = scaledTemperature(BODIES[id].meanTempC, ratio)
   return id === 'mars' ? base + marsAtmosphere(state).bonusC : base
 }
 
+// 지금 태양 밝기의 거주 가능 영역 (0으로 나누지 않게 아주 작은 값으로 받침)
 export function habitableZoneNow(state: WorldState) {
   return habitableZone(Math.max(sunState(state).luminosity, 1e-9))
 }
@@ -258,13 +284,14 @@ export function bodyDistanceAu(state: WorldState, id: BodyId): number | null {
   return p ? length(p) : null
 }
 
-/* ── 문명 ─────────────────────────────────────────────── */
-
+// ── 문명 ──
+// 지금 인류가 쓰는 에너지 (W)
 const POWER_NOW_W = 1.9e13
 /** 지구에서 쓰는 에너지의 한도 (W) */
 export const EARTH_POWER_CAP_W = 1e17
 /** 문명 에너지가 해마다 느는 비율 (연속 복리) */
 export const POWER_GROWTH = 0.015
+// 태양 광도 (W)
 const SUN_LUMINOSITY_W = 3.828e26
 /** 문명 에너지의 1인당 기준이 되는 지금 인구 */
 const POP_NOW = 8.2e9
@@ -282,6 +309,7 @@ export function baselinePopulation(year: number): number {
   return 1e9 * (10.3 - 2.1 * Math.exp(-(year - 2026) / 25))
 }
 
+// 지구 인구 = 기준선 × 재해 뒤 회복 비율 × 살 수 있는 정도
 export function earthPopulation(state: WorldState): number {
   const t = earthTemperatureC(state)
   if (t === null) return 0
@@ -305,6 +333,7 @@ export const COLONY_KINDS: ProjectKind[] = [
 function colonyEnvironment(state: WorldState, kind: ProjectKind): number {
   const anchor = PROJECT_BY_KIND[kind].anchor
   if (isRemoved(state, anchor)) return 0
+  // 우주에 뜬 거주지는 햇빛에만 기대므로 태양이 블랙홀이면 30%
   if (kind === 'oneill' || kind === 'ringworld')
     return state.sunBlackHole ? 0.3 : 1
   const t = bodyTemperatureC(state, anchor)
@@ -312,6 +341,7 @@ function colonyEnvironment(state: WorldState, kind: ProjectKind): number {
   return t > 150 ? 0 : t > 80 ? 0.3 : 1
 }
 
+// 기지 인구: 완공 뒤 로지스틱 곡선(처음엔 빠르게, 수용 인원에 가까워지면 느리게)으로 자람
 export function colonyPopulation(state: WorldState, kind: ProjectKind): number {
   const age = yearsSinceComplete(state, kind)
   const capacity = PROJECT_BY_KIND[kind].population ?? 0
@@ -322,6 +352,7 @@ export function colonyPopulation(state: WorldState, kind: ProjectKind): number {
   )
 }
 
+// 지구 밖 인구의 합. reduce는 배열을 하나의 값으로 접습니다 (여기서는 더하기)
 export function offWorldPopulation(state: WorldState): number {
   return COLONY_KINDS.reduce(
     (sum, kind) => sum + colonyPopulation(state, kind),
@@ -329,6 +360,7 @@ export function offWorldPopulation(state: WorldState): number {
   )
 }
 
+// 인류 전체
 export const humanity = (state: WorldState) =>
   earthPopulation(state) + offWorldPopulation(state)
 
@@ -339,8 +371,10 @@ export function civilizationPower(state: WorldState): number {
   // 문명 단계를 정했으면 그 단계가 지구에서 쓰는 에너지, 아니면 자연 성장
   const civ = civLevel(state)
   const grown = civ?.earthPower ?? grownPower(state.year)
+  // 자연 성장이면 인구에 비례 (사람이 줄면 쓰는 에너지도 줆)
   const share = civ?.earthPower ? 1 : clamp(people / POP_NOW, 0, 1.5)
   const { swarm, sphere } = dysonCapture(state)
+  // 다이슨 구조물이 모은 햇빛의 25%를 쓸 수 있다고 봄
   const dyson =
     sunState(state).luminosity *
     sunlightFactor(state) *
@@ -377,6 +411,7 @@ export function heatedEarthTemperatureC(
   if (civLevel(state)) return sunC + civWasteHeatC(state)
   const cooling = state.earth.coolingC
   let t = state.earth.tempC
+  // 남은 차이의 4분의 1씩 48번 다가감 (고정점 반복)
   for (let i = 0; i < 48; i++)
     t += 0.25 * (sunC + naturalWasteHeatC(state, t + cooling) - t)
   return t
@@ -393,7 +428,7 @@ export function civHeatNowC(state: WorldState): number {
 export const kardashev = (powerW: number) =>
   powerW > 0 ? (Math.log10(powerW) - 6) / 10 : null
 
-/** 해마다 쓸 수 있는 우주 예산 ($B) */
+/** 해마다 쓸 수 있는 우주 예산 ($B). 에너지의 제곱근에 비례 */
 export function incomeB(state: WorldState): number {
   if (state.mission && !MISSION_INCOME[state.mission.id]) return 0
   const power = civilizationPower(state)
@@ -409,9 +444,10 @@ export const MISSION_INCOME: Record<string, boolean> = {
   'stop-apep': false,
 }
 
-/* ── 재해 ─────────────────────────────────────────────── */
-
-/** 태양 폭풍 앞면의 반지름 (AU) */
+/**
+ * ── 재해 ──
+ * 태양 폭풍 앞면의 반지름 (AU): 분출 뒤 흐른 시간 × 속도
+ */
 export const stormFrontAu = (storm: Storm, year: number, speedKms: number) =>
   Math.max(0, ((year - storm.launchYear) * 365.25 * 86_400 * speedKms) / AU_KM)
 
@@ -443,6 +479,7 @@ export const activeFlyby = (state: WorldState): Flyby | undefined =>
 /** 침입 천체의 태양 기준 위치 (AU) */
 export function intruderPositionAu(state: WorldState, flyby: Flyby): Vec3 {
   const nb = state.nbody
+  // N체 계산 중이면 그 계산의 위치
   if (nb && flyby.phase === 'nbody') {
     const i = indexOf(nb, 'intruder')
     if (i >= 0) {
@@ -451,6 +488,7 @@ export function intruderPositionAu(state: WorldState, flyby: Flyby): Vec3 {
       return [p[0] - s[0], p[1] - s[1], p[2] - s[2]]
     }
   }
+  // 아니면 직선 운동으로
   const { bVec, vHat } = flybyGeometry(
     flyby.closestAu + flyby.shiftAu,
     flyby.inclination,
@@ -464,6 +502,7 @@ export function intruderPositionAu(state: WorldState, flyby: Flyby): Vec3 {
   )
 }
 
+// 아직 보이는 오로라
 export function activeAuroras(state: WorldState) {
   return state.auroras.filter((a) => a.untilYear > state.year)
 }
@@ -475,6 +514,7 @@ export const meteorStormActive = (state: WorldState, showerId?: string) =>
   state.meteorStorm.fromYear <= state.year &&
   state.year < state.meteorStorm.untilYear
 
+// 지금 보이는 유성우 (유성 폭풍 중이면 활동도를 키워서)
 export function currentShower(state: WorldState) {
   const storm =
     state.meteorStorm && meteorStormActive(state)
@@ -487,7 +527,7 @@ export function currentShower(state: WorldState) {
 export const structuresAt = (state: WorldState, id: BodyId) =>
   state.structures.filter((s) => PROJECT_BY_KIND[s.kind].anchor === id)
 
-/** 탐사 단계: 기지·테라포밍이 있으면 올라감 */
+/** 탐사 단계: 기지·테라포밍이 있으면 올라감 (기지 5, 테라포밍 6) */
 export function explorationLevel(state: WorldState, id: BodyId): number {
   let level: number = BODIES[id].explored
   for (const s of structuresAt(state, id)) {
@@ -500,6 +540,7 @@ export function explorationLevel(state: WorldState, id: BodyId): number {
 
 /** 거주 가능도 (0~1): 기온과 (지구는) 바다·생물권 */
 export function habitabilityScore(state: WorldState, id: BodyId): number {
+  // 태양과 가스 행성(지구 질량 10배 초과)은 0
   if (id === 'earth') {
     const t = earthTemperatureC(state)
     return t === null
@@ -513,6 +554,7 @@ export function habitabilityScore(state: WorldState, id: BodyId): number {
     (BODIES[id].kind === 'planet' && BODIES[id].massEarth > 10)
   )
     return 0
+  // 대기 점수: 화성은 기압에 비례(0.5기압이면 만점), 타이탄 0.6, 나머지는 거의 없음
   const air =
     id === 'mars'
       ? clamp(marsAtmosphere(state).pressureBar / 0.5, 0, 1)
