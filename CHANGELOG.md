@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 1.16.1 - 2026-12-08
+
+Dependabot PR 세 개(#42~#44)의 의존성 갱신을 한 번에 넣었습니다.
+
+- **실행 의존성:** `solid-js` 1.9.19 → 1.9.20
+- **개발 의존성:** `storybook`·`@storybook/addon-a11y` 10.6.8, `vitest`·`@vitest/coverage-v8` 5.1.1, `typescript-eslint` 8.73.0, `eslint-plugin-solid` 0.20.1, `vite-plugin-solid` 2.11.17, `fontverter` 2.1.0, `@testing-library/user-event` 14.6.13
+- **CI:** `pnpm/action-setup` 6.1.0 → 6.1.1(`ci.yml`, `pages.yml`)
+
 ## 1.16.0 - 2026-12-08
 
 고도화 의견 세 가지(드레이크 방정식 계산기, 사건 다시 보기, 저장본 비교)를 넣었습니다.
