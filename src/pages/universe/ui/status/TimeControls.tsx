@@ -1,3 +1,6 @@
+/**
+ * 시간 조작: 재생·멈춤 버튼, 지금 날짜, 시간 속도 슬라이더, 처음으로 버튼.
+ */
 import { Show } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import { Button, RangeField } from '@/shared/ui'
@@ -11,8 +14,10 @@ import styles from './status.module.css'
 
 /** 재생·멈춤, 날짜, 시간 속도 */
 export function TimeControls() {
+  // world()에서 필요한 값만 꺼내는 작은 함수들
   const running = () => world().running
   const speed = () => world().speedIndex
+  // 속도 설명: N체 계산 중인지, 빠른 속도라 공전을 멈춰 보이는지, 평소인지
   const note = () =>
     world().nbody
       ? t('time.nbody')
@@ -29,11 +34,13 @@ export function TimeControls() {
           type="button"
           class={cn(styles.ringButton, running() && styles.playing)}
           onClick={() => worldActions.setRunning(!running())}
+          // 미션이 끝나 결과를 보는 동안에는 재생·멈춤을 끔
           disabled={
             world().mission?.status !== undefined &&
             world().mission?.status !== 'running'
           }
         >
+          {/* 재생이면 ▶, 재생 중이면 ⏸ 그림 (장식이라 숨김) */}
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <Show
               when={running()}
@@ -45,12 +52,14 @@ export function TimeControls() {
               />
             </Show>
           </svg>
+          {/* 버튼 이름은 숨김 글자로 줍니다. 상태에 따라 '재생'/'멈춤'으로 바뀜 */}
           <span class="sr-only">
             {running() ? t('time.pause') : t('time.play')}
           </span>
         </button>
         <p class={styles.date}>
           <span class="label-caps">{t('time.date')}</span>
+          {/* 느린 속도에서는 시각까지 보여 줌 */}
           <span class={styles.dateValue}>
             {formatSimDate(world().year, locale(), speed() <= 1)}
           </span>
@@ -69,6 +78,7 @@ export function TimeControls() {
         min={0}
         max={SPEEDS.length - 1}
         value={speed()}
+        // 슬라이더 값(번호) 대신 '1일/초' 같은 이름을 보여 주고 읽어 줌
         valueText={pick(SPEEDS[speed()].label)}
         onInput={(value) => worldActions.setSpeed(value)}
         description={note()}
@@ -77,6 +87,7 @@ export function TimeControls() {
         <Button
           size="sm"
           onClick={() => worldActions.reset()}
+          // 미션 중에는 처음으로 되돌릴 수 없음
           disabled={world().mission?.status === 'running'}
         >
           {t('time.reset')}

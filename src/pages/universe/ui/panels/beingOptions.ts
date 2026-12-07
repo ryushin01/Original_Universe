@@ -1,3 +1,6 @@
+/**
+ * 우주적 존재를 고르는 선택 상자의 목록을 만듭니다 (우주적 존재 탭과 우주 대전 탭이 함께 씀).
+ */
 import type { SelectOption } from '@/shared/ui'
 import { BEINGS, GROUP_NAME } from '../../model/mythic/catalog'
 import { bothNames, pick } from '../i18n'

@@ -1,3 +1,7 @@
+/**
+ * 미션: 고르기, 진행 상황, 결과 대화상자.
+ * 결과는 네이티브 <dialog>로 띄웁니다. showModal()로 열면 초점 가두기·Escape로 닫기·바깥 가리기를 브라우저가 해 줍니다.
+ */
 import { For, Show, createEffect } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import { Button, StatusMessage } from '@/shared/ui'
@@ -12,14 +16,17 @@ import styles from './status.module.css'
 /** 미션 고르기·진행 상황·결과 대화상자 */
 export function MissionPanel() {
   const feedback = createActionMessage()
+  // 대화상자 요소 (ref가 채움)
   let dialog: HTMLDialogElement | undefined
+  // 대화상자를 열기 전에 초점이 있던 요소 (닫으면 돌려줌)
   let opener: HTMLElement | null = null
   const mission = () => world().mission
 
-  // 미션이 끝나면 결과 대화상자를 엶
+  // 미션이 끝나면 결과 대화상자를 엽니다
   createEffect(() => {
     const m = mission()
     if (m && m.status !== 'running' && dialog && !dialog.open) {
+      // 지금 초점이 있는 요소를 기억. instanceof로 "HTML 요소일 때만" 받아 타입 단언 없이 좁힙니다
       const active = document.activeElement
       opener = active instanceof HTMLElement ? active : null
       dialog.showModal()
@@ -30,6 +37,7 @@ export function MissionPanel() {
     feedback.report(worldActions.startMission(id))
   }
 
+  // 닫고 초점을 원래 자리로 돌려줌
   const close = () => {
     dialog?.close()
     opener?.focus()
@@ -42,6 +50,7 @@ export function MissionPanel() {
       </h3>
       <Show
         when={mission()}
+        // 미션이 없으면 고를 수 있는 목록
         fallback={
           <ul class={styles.missions}>
             <For each={MISSIONS}>
@@ -63,6 +72,7 @@ export function MissionPanel() {
           </ul>
         }
       >
+        {/* 진행 중이면 목표·남은 시간·예산·상태 */}
         {(m) => {
           const spec = () => MISSION_BY_ID[m().id]
           return (
@@ -79,6 +89,7 @@ export function MissionPanel() {
                 </dd>
                 <dt>{t('status.budget')}</dt>
                 <dd>{formatMoney(world().budget, locale())}</dd>
+                {/* 태양 극대기 미션은 피해 한도를 함께 보여 줌 */}
                 <Show when={m().id === 'solar-max'}>
                   <dt>{t('status.losses')}</dt>
                   <dd>
@@ -119,6 +130,7 @@ export function MissionPanel() {
         class={styles.dialog}
         aria-labelledby="mission-result-title"
         aria-describedby="mission-result-text"
+        // Escape로 닫아도 초점이 원래 자리로 돌아가게
         onClose={() => opener?.focus()}
       >
         <h2 id="mission-result-title" class={styles.dialogTitle}>

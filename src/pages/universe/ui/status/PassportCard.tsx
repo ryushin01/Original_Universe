@@ -1,7 +1,12 @@
+/**
+ * 정보 카드의 틀입니다. 가운데 원(천체 그림)과 둘레 항목 6개를 선으로 잇습니다.
+ * Space Advisor의 'Space Passport'를 본뜬 모양이고, 내용은 Dossier가 채웁니다.
+ */
 import { Index, Show } from 'solid-js'
 import type { JSX } from 'solid-js'
 import styles from './PassportCard.module.css'
 
+// 둘레 항목 하나
 export interface PassportField {
   label: string
   value: string
@@ -24,6 +29,7 @@ interface PassportCardProps {
   fields: PassportField[]
   /** 천체가 도는 모습 (텍스처를 옆으로 흘림) */
   spin?: boolean
+  // 카드 아래에 더 넣을 내용
   children?: JSX.Element
 }
 
@@ -32,9 +38,12 @@ const ROWS = [10, 42, 74]
 
 /** Space Advisor의 Space Passport처럼 가운데 원과 둘레 항목을 선으로 잇는 카드 */
 export function PassportCard(props: PassportCardProps) {
-  // 항목은 시뮬레이션 상태가 바뀔 때마다 새 객체로 오므로, 자리(Index)로 그려 글자만 고침
+  // 앞 3개는 왼쪽, 다음 3개는 오른쪽.
+  // 항목은 시뮬레이션 상태가 바뀔 때마다 새 객체로 오므로, 아래에서 <Index>(자리로 그리기)를 써서 글자만 고칩니다.
+  // <For>는 객체가 같은지로 구분해 매번 지우고 다시 만들고, <Index>는 자리마다 요소를 한 번만 만들고 값만 바꿉니다
   const left = () => props.fields.slice(0, 3)
   const right = () => props.fields.slice(3, 6)
+  // 고리의 둘레 (반지름 46인 원)
   const ringLength = 2 * Math.PI * 46
   return (
     <div class={styles.card}>
@@ -46,6 +55,7 @@ export function PassportCard(props: PassportCardProps) {
       </Show>
       <p class={styles.subtitle}>{props.subtitle}</p>
       <div class={styles.passport}>
+        {/* 항목과 원을 잇는 선 (장식) */}
         <svg
           class={styles.lines}
           viewBox="0 0 100 100"
@@ -76,9 +86,11 @@ export function PassportCard(props: PassportCardProps) {
         <div class={styles.center}>
           <div
             class={styles.planet}
+            // 텍스처가 있으면 도는 효과
             classList={{ [styles.spin]: Boolean(props.spin) }}
             style={{ background: props.image }}
           />
+          {/* 진행 고리: 선을 "그린 길이 + 빈 길이"로 나누는 stroke-dasharray로 비율만큼만 보이게 합니다 */}
           <svg class={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
             <circle cx="50" cy="50" r="46" class={styles.track} />
             <Show when={props.ring !== null}>
@@ -88,6 +100,7 @@ export function PassportCard(props: PassportCardProps) {
                 r="46"
                 class={styles.progress}
                 stroke-dasharray={`${(props.ring ?? 0) * ringLength} ${ringLength}`}
+                // 고리가 12시 방향에서 시작하게 돌림
                 transform="rotate(-90 50 50)"
               />
             </Show>
@@ -100,9 +113,11 @@ export function PassportCard(props: PassportCardProps) {
         </div>
         <dl class={styles.fields}>
           <Index each={left()}>
+            {/* Index에서는 항목이 함수(field())이고 순서 i는 그냥 숫자입니다 (For와 반대) */}
             {(field, i) => (
               <div
                 class={styles.field}
+                // 세로 위치를 CSS 변수로 넘김
                 style={{ '--row': `${ROWS[i]}%` }}
                 data-side="left"
               >
@@ -125,6 +140,7 @@ export function PassportCard(props: PassportCardProps) {
           </Index>
         </dl>
       </div>
+      {/* 고리와 배지의 뜻을 글자로도 적음 (그림만으로 알리지 않음) */}
       <Show when={props.ringLabel || props.badgeLabel}>
         <p class={styles.meta}>
           <Show when={props.badgeLabel}>

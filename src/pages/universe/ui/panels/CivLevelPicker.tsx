@@ -1,3 +1,6 @@
+/**
+ * 문명 단계(카르다쇼프 척도) 고르기입니다. 건설 탭 맨 위에 놓입니다.
+ */
 import { Show, createSignal } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import { Button, ChoiceGroup, StatusMessage } from '@/shared/ui'
@@ -22,12 +25,17 @@ import styles from './panels.module.css'
  * 내리면 사라짐. 지구에서 쓰는 에너지의 폐열·밤 불빛·예산도 함께 바뀜
  */
 export function CivLevelPicker() {
+  // 지금 언어를 읽는 함수에 짧은 이름을 붙임
   const l = locale
+  // 지금 적용된 단계 (없으면 '지금')
   const current = () => civLevel(world())?.id ?? 'today'
+  // 고르는 중인 단계 (적용 버튼을 눌러야 반영)
   const [choice, setChoice] = createSignal<CivLevelId>(current())
   const feedback = createActionMessage()
   const level = () => CIV_LEVEL_BY_ID[choice()]
+  // 미션 중에는 바꿀 수 없음
   const inMission = () => world().mission?.status === 'running'
+  // 그 단계의 폐열로 오르는 기온
   const heat = () => {
     const power = level().earthPower
     if (power) return wasteHeatC(power)
@@ -53,6 +61,7 @@ export function CivLevelPicker() {
         }))}
       />
       <p class={styles.small}>{pick(level().summary)}</p>
+      {/* 폐열이 눈에 띌 만큼일 때만 안내 */}
       <Show when={heat() >= 0.05}>
         <p class={styles.small}>
           {t(level().earthPower ? 'civ.heat' : 'civ.heatNatural', {
@@ -60,6 +69,7 @@ export function CivLevelPicker() {
           })}
         </p>
       </Show>
+      {/* 미션 중이거나 이미 그 단계면 끔 */}
       <Button onClick={apply} disabled={inMission() || choice() === current()}>
         {choice() === current() ? t('civ.current') : t('civ.apply')}
       </Button>
