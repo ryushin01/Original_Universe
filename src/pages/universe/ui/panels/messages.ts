@@ -291,6 +291,38 @@ export const PANEL_MESSAGES = {
   ],
   'civ.apply': ['이 단계로 바꾸기', 'Switch to this level'],
   'civ.current': ['지금 단계', 'Current level'],
+  // 드레이크 방정식 계산기 (건설 탭)
+  'drake.title': ['드레이크 방정식', 'Drake equation'],
+  'drake.intro': [
+    '우리 은하에서 지금 전파로 교신할 수 있는 문명이 몇이나 될지 어림합니다. N = 별 탄생률 × 행성 비율 × 생명이 살 수 있는 행성 수 × 생명 비율 × 지성 비율 × 교신 비율 × 문명 수명. 값을 바꾸거나 가정을 골라 보세요.',
+    'Estimate how many civilisations in our Galaxy could be talking by radio right now. N = star formation × planet fraction × habitable planets × life × intelligence × communication × lifetime. Move the values or pick a set of assumptions.',
+  ],
+  'drake.starFormation': ['별 탄생률 R*', 'Star formation R*'],
+  'drake.perYear': ['해마다 {n}개', '{n} per year'],
+  'drake.planetFraction': ['행성을 가진 별 fp', 'Stars with planets fp'],
+  'drake.habitable': [
+    '별 하나에 생명이 살 수 있는 행성 ne',
+    'Habitable planets per system ne',
+  ],
+  'drake.life': ['생명이 생기는 비율 fl', 'Life arises fl'],
+  'drake.intelligence': ['지성으로 자라는 비율 fi', 'Intelligence evolves fi'],
+  'drake.communication': [
+    '우주로 신호를 보내는 비율 fc',
+    'Sends signals into space fc',
+  ],
+  'drake.lifetime': [
+    '교신하는 문명의 수명 L',
+    'Lifetime of talking civilisations L',
+  ],
+  'drake.count': ['지금 교신할 수 있는 문명', 'Civilisations talking now'],
+  'drake.fewer': ['0.01곳보다 적음', 'Fewer than 0.01'],
+  'drake.neighbour': ['가장 가까운 이웃까지', 'Nearest neighbour'],
+  'drake.distance': ['약 {ly}광년', 'About {ly} light years'],
+  'drake.alone': ['우리 말고는 없을 가능성이 큽니다', 'Probably no one but us'],
+  'drake.note': [
+    '이웃 거리는 문명들이 은하 원반(반지름 5만 광년)에 고르게 흩어져 있다고 본 어림입니다. 생명·지성·교신 비율과 수명은 아직 모르는 값이라 결과는 몇 자릿수씩 달라집니다.',
+    'The neighbour distance assumes civilisations spread evenly over the Galactic disc (radius 50,000 light years). Life, intelligence, communication and lifetime are still unknown, so the answer swings by orders of magnitude.',
+  ],
   // 우주 대전 탭 (스페이스 오페라 모드)
   'war.intro': [
     '스페이스 오페라 모드: 두 세력의 함대가 맞붙는 우주 대전을 일으킵니다. 워프와 빔 병기, 우주항공모함과 강화복, 행성 파괴포, 평행우주와 시간여행까지 세력마다 다른 소재가 나오고, 세력마다 신적 존재가 가세하며 함선과 다른 꼴의 대형 병기가 전장에 떠오릅니다. (과학 모델 밖의 상상 모드입니다)',
