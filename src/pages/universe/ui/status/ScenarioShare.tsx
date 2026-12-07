@@ -22,6 +22,7 @@ import type { Snapshot } from '../../model/world/snapshot'
 import { hasPendingEvents } from '../../model/world/selectors'
 import { formatSimDate } from '../../model/world/text'
 import { createActionMessage, t } from '../i18n'
+import { ScenarioCompare } from './ScenarioCompare'
 import styles from './status.module.css'
 
 // 저장한 시나리오 한 개
@@ -212,6 +213,10 @@ export function ScenarioShare() {
             )}
           </For>
         </ul>
+      </Show>
+      {/* 저장본이 두 개 이상이면 둘을 골라 나란히 비교 */}
+      <Show when={saves().length >= 2}>
+        <ScenarioCompare saves={saves()} />
       </Show>
       <StatusMessage message={feedback.message()} tone={feedback.tone()} />
     </details>

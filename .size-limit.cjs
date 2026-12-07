@@ -43,7 +43,7 @@ module.exports = [
     limit: '14 kB',
   },
   {
-    name: '나중에 받는 조각(처음 고르지 않는 패널 8개, 1.16.0)',
+    name: '나중에 받는 조각(처음 고르지 않는 패널 8개, 1.15.4)',
     path: 'dist/client/assets/*Panel-*.js',
     limit: '14 kB',
   },

@@ -1,6 +1,6 @@
 // 빌드한 서버 묶음으로 첫 화면을 HTML로 그려 dist/client/index.html에 넣습니다.
 // (Solid가 브라우저에서 이 HTML을 이어받아 hydrate)
-import { readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises'
 
 const distUrl = new URL('../dist/', import.meta.url)
 const htmlPath = new URL('client/index.html', distUrl)
@@ -16,9 +16,30 @@ if (
 )
   throw new Error('index.html에 사전 렌더링 자리 표시가 없습니다')
 
+// 첫 화면 글꼴 미리 받기: 화면 글자 조각(*-ui-*.woff2)과 영문 제목 글꼴은 CSS를 읽고 그 글꼴을 쓰는
+// 글자가 처음 그려질 때에야 요청됩니다. 그러면 대체 글꼴로 먼저 그린 뒤 바뀌면서(font-display: swap)
+// 불러오기 화면 문구의 줄 수가 달라져 레이아웃 이동(CLS)이 생기므로, HTML 머리에서 바로 받기 시작합니다.
+// 경로 앞부분(BASE_PATH)은 Vite가 넣은 첫 화면 CSS 링크에서 그대로 가져옵니다.
+const assetBase = template.match(/href="([^"]*)assets\/[^"]+\.css"/)?.[1]
+if (assetBase === undefined)
+  throw new Error('index.html에서 첫 화면 CSS 링크를 찾지 못했습니다')
+const fonts = (await readdir(new URL('client/assets/', distUrl)))
+  .filter((name) =>
+    /(-ui-|^audiowide-latin-400-normal-)[\w-]+\.woff2$/.test(name),
+  )
+  .sort()
+const preloads = fonts
+  .map(
+    (name) =>
+      `<link rel="preload" href="${assetBase}assets/${name}" as="font" type="font/woff2" crossorigin>`,
+  )
+  .join('\n    ')
+
 await writeFile(
   htmlPath,
-  template.replace('<!--app-head-->', head).replace('<!--app-html-->', html),
+  template
+    .replace('<!--app-head-->', `${preloads}\n    ${head}`)
+    .replace('<!--app-html-->', html),
 )
 await rm(serverDir, { recursive: true, force: true })
 console.log('prerendered dist/client/index.html')

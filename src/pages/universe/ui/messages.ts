@@ -404,6 +404,7 @@ export const MESSAGES = {
   'log.warn': ['주의', 'Caution'],
   'log.danger': ['경보', 'Alert'],
   'log.good': ['완료', 'Done'],
+  'log.view': ['보기', 'View'],
   // 미션
   'mission.title': ['미션', 'Missions'],
   'mission.start': ['시작', 'Start'],
@@ -446,6 +447,11 @@ export const MESSAGES = {
     '‘{name}’을(를) 지우지 못했습니다. 브라우저 저장 공간을 쓸 수 있는지 확인하세요.',
     'Could not delete “{name}”. Check that browser storage is available.',
   ],
+  'compare.title': ['저장본 비교', 'Compare saves'],
+  'compare.a': ['왼쪽 저장본', 'Left save'],
+  'compare.b': ['오른쪽 저장본', 'Right save'],
+  'compare.metric': ['지표', 'Metric'],
+  'compare.date': ['날짜', 'Date'],
   'share.blocked': [
     '다가오는 소행성, 아직 닿지 않은 태양 폭풍, 근접 통과, 별 폭발 잔해, 우주적 존재의 격돌·강림, 미션처럼 진행 중인 사건은 저장할 수 없습니다. 사건이 끝난 뒤에 저장하거나 공유하세요.',
     'Ongoing events — incoming asteroids, solar storms still on their way, close encounters, supernova debris, cosmic clashes and descents, and missions — cannot be saved. Save or share once they are over.',

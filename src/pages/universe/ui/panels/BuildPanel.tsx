@@ -22,6 +22,7 @@ import {
 import { formatPeople } from '../../model/world/text'
 import { createActionMessage, pick, t } from '../i18n'
 import { CivLevelPicker } from './CivLevelPicker'
+import { DrakeCalculator } from './DrakeCalculator'
 import styles from './panels.module.css'
 
 // 구조물 갈래 (화면에 나오는 순서)
@@ -132,6 +133,7 @@ export function BuildPanel() {
     <div class={styles.panel}>
       <p class={styles.intro}>{t('build.intro')}</p>
       <CivLevelPicker />
+      <DrakeCalculator />
       {/* <label>로 감싸면 글자를 눌러도 체크됩니다 */}
       <label class={styles.check}>
         <input
