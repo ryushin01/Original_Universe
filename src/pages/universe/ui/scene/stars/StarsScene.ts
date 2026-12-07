@@ -1,3 +1,7 @@
+/**
+ * 이웃 별 규모 장면입니다: 태양 둘레 1,000광년 안의 별, 거리 고리, 오르트 구름, 글리제 710의 앞날.
+ * 별이 초신성으로 터지면 잠깐 타오르고, 문명이 Ⅱ·Ⅲ단계에 이르면 태양과 별들을 다이슨 구로 감쌉니다.
+ */
 import {
   BufferGeometry,
   Color,
@@ -33,22 +37,27 @@ import {
 } from '../common'
 import type { FrameContext, ScaleScene, Target } from '../types'
 
+// 멀리서도 이름을 붙일 주요 별 (목적지 띠에 있는 별)
 const MAJOR = new Set(destinationsOf('stars').map((o) => o.id))
 
-/** 거리 압축: 장면 반지름 = 6·√(광년) */
+/** 거리 압축: 장면 반지름 = 6·√(광년). 가까운 별과 먼 별이 한 화면에 들어오게 제곱근으로 줄임 */
 const sceneRadius = (ly: number) => 6 * Math.sqrt(ly)
 
+// 별 하나를 그리는 물체 묶음
 interface StarVisual {
   id: string
   group: Group
+  // 빛 번짐, 핵, 고르기용 구, 황도면까지 내린 줄기
   glow: Mesh
   core: Mesh
   pick: Mesh
   stem: Line
+  // 장면 위치와 그림 크기
   base: Vector3
   size: number
   /** 폭발 전 빛깔 (처음으로 돌리거나 폭발 전 저장을 불러오면 되돌림) */
   color: Color
+  // 초신성이 될 수 있는 별이면 그 폭발 자료 id
   blastId?: string
   /** 폭발 모습으로 바꿨는지 */
   exploded?: boolean
@@ -58,14 +67,17 @@ interface StarVisual {
 
 /** 다이슨 구에 감싸인 별: 보이는 빛은 막히고 데워진 껍질의 붉은 적외선빛만 새어 나옴 */
 const INFRARED = new Color('#ff7a52')
+// 다이슨 구 모양은 모든 별이 함께 씀 (하나만 만들어 메모리를 아낌)
 const DYSON_GEOMETRY = new EdgesGeometry(new IcosahedronGeometry(1, 1))
 const dysonShell = () => {
   const shell = new LineSegments(DYSON_GEOMETRY, lineMaterial('#9ad5ff', 0.55))
+  // 함께 쓰는 모양이라 별 하나를 정리할 때 지우지 말라는 표시 (disposeObject가 봄)
   shell.userData.sharedGeometry = true
   shell.visible = false
   return shell
 }
 
+// 반투명 선 재질
 const lineMaterial = (color: string, opacity: number) =>
   new LineBasicMaterial({
     color,
@@ -74,6 +86,7 @@ const lineMaterial = (color: string, opacity: number) =>
     depthWrite: false,
   })
 
+// 이웃 별 장면을 만듦
 export function createStarsScene(): ScaleScene {
   const scene = new Scene()
   const sky = makeSky({
@@ -134,11 +147,13 @@ export function createStarsScene(): ScaleScene {
 
   const visuals = new Map<string, StarVisual>()
   const pickables: Mesh[] = [sunPick]
+  // 별마다: 적경·적위·거리로 자리를 정하고, 표면 온도로 색, 광도로 크기를 정함
   for (const star of STARS) {
     const dir = raDecToScene(star.ra, star.dec)
     const base = dir.clone().multiplyScalar(sceneRadius(star.distanceLy))
     const [r, g, b] = blackbodyColor(star.temperature)
     const color = new Color(r, g, b)
+    // 광도의 로그로 크기 (아주 밝은 별도 화면을 덮지 않게 상한)
     const size = clamp(1.2 + Math.log10(star.luminosity + 1e-4) * 0.7, 0.6, 5.5)
     const group = new Group()
     group.position.copy(base)
@@ -181,7 +196,7 @@ export function createStarsScene(): ScaleScene {
     })
   }
 
-  // 글리제 710의 앞날: 태양 쪽으로 다가오는 길
+  // 글리제 710의 앞날: 약 130만 년 뒤 태양 쪽으로 다가오는 길
   const g710 = visuals.get('gliese710')
   const g710Path = new Line(new BufferGeometry(), lineMaterial('#ff9a9a', 0.55))
   if (g710) {
@@ -196,8 +211,10 @@ export function createStarsScene(): ScaleScene {
 
   const shell = makeSelectionShell()
   scene.add(shell)
+  // 폭발을 처음 본 실제 시각 (폭발 열쇠 → 시각)
   const flareStart = new Map<string, number>()
 
+  // 대상의 위치와 크기
   const target = (id: string): Target | null => {
     if (id === 'sun') return { position: new Vector3(0, 0, 0), radius: 2.5 }
     const v = visuals.get(id)
@@ -224,10 +241,12 @@ export function createStarsScene(): ScaleScene {
       const d = camera.position.distanceTo(t.position)
       return d < 90 || (MAJOR.has(id) && d < 900) ? t : null
     },
+    // 광선에 처음 닿은 고르기용 구의 id
     pick(raycaster: Raycaster) {
       const hit = raycaster.intersectObjects(pickables, false)[0]
       return (hit?.object.userData.id as string | undefined) ?? null
     },
+    // 한 프레임
     update(ctx: FrameContext) {
       // 세계가 바뀌어 사라진 폭발의 시작 시각은 지움 (새 폭발이 같은 id를 받을 수 있음)
       const live = new Set(ctx.world.blasts.map(blastKey))
@@ -240,6 +259,7 @@ export function createStarsScene(): ScaleScene {
       const wrapSun = level === 'type2' || level === 'type3'
       sunDyson.visible = wrapSun
       sunCore.visible = !wrapSun
+      // 감싸인 태양은 어둡고 붉게
       const su = (sun.material as ShaderMaterial).uniforms
       su.uIntensity.value = wrapSun ? 0.5 : 1.3
       su.uColor.value.set(wrapSun ? INFRARED : '#ffd27a')
@@ -254,6 +274,7 @@ export function createStarsScene(): ScaleScene {
           const key = blastKey(blast)
           if (!flareStart.has(key)) flareStart.set(key, ctx.elapsed)
           const t = ctx.elapsed - flareStart.get(key)!
+          // 처음에 7배쯤 커졌다가 3초 남짓에 걸쳐 1.2배로 줄어듦
           const flare = Math.exp(-t / 3) * 6 + 1.2
           v.glow.scale.setScalar(v.size * 4 * flare)
           u.uIntensity.value = 1.4
@@ -261,8 +282,8 @@ export function createStarsScene(): ScaleScene {
           v.core.visible = false
           v.exploded = true
         } else {
+          // 폭발 기록이 없는 세계(처음으로·불러오기)로 바뀌면 원래 별로
           if (v.exploded) {
-            // 폭발 기록이 없는 세계(처음으로·불러오기)로 바뀌면 원래 별로
             v.glow.scale.setScalar(v.size * 4)
             v.core.visible = true
             v.exploded = false
@@ -274,6 +295,7 @@ export function createStarsScene(): ScaleScene {
         }
         v.dyson.visible = wrapStars && !blast
       }
+      // 선택 표시
       const t = ctx.selected ? target(ctx.selected) : null
       shell.visible = Boolean(t)
       if (t) {
@@ -284,6 +306,7 @@ export function createStarsScene(): ScaleScene {
       ;(sky.stars.material as ShaderMaterial).uniforms.uPixelRatio.value =
         ctx.pixelRatio
     },
+    // 정리
     dispose: () => disposeObject(scene),
   }
 }
