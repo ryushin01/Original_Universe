@@ -12,9 +12,10 @@ import type { Text } from '@/shared/i18n'
 export const kardashevOf = (powerW: number) =>
   powerW > 0 ? (Math.log10(powerW) - 6) / 10 : null
 
-/** 척도 K에 해당하는 에너지 (W) */
+/** 척도 K에 해당하는 에너지 (W). 위 식을 거꾸로 푼 것 */
 export const powerAt = (k: number) => 10 ** (10 * k + 6)
 
+// 단계 한 개의 자료
 export interface KardashevType {
   /** 단계 (0~6) */
   level: number
@@ -31,6 +32,7 @@ export interface KardashevType {
   examples: Text
 }
 
+// 0~Ⅵ단계
 export const KARDASHEV_TYPES: KardashevType[] = [
   {
     level: 0,
@@ -135,6 +137,7 @@ export const KARDASHEV_TYPES: KardashevType[] = [
   },
 ]
 
+// 기준점 한 개: 척도 값과 설명
 export interface KardashevLandmark {
   k: number
   label: Text
@@ -201,6 +204,6 @@ export function nextType(k: number): { level: number; factor: number } | null {
   return { level, factor: 10 ** ((level - k) * 10) }
 }
 
-/** 해마다 rate(연속 복리)씩 늘 때 target(W)에 닿기까지의 햇수 */
+/** 해마다 rate(연속 복리)씩 늘 때 target(W)에 닿기까지의 햇수. P·e^(rate·t) = target 을 t에 대해 푼 식 */
 export const yearsToReach = (powerW: number, targetW: number, rate: number) =>
   powerW >= targetW ? 0 : Math.log(targetW / powerW) / rate

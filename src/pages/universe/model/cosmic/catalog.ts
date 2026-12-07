@@ -1,6 +1,10 @@
+/**
+ * 우주 거대 구조 자료입니다: 은하군, 은하단, 초은하단, 장성, 공동, 거대 퀘이사군, 관측 가능한 우주의 끝.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
+// 구조의 종류
 export type StructureKind =
   | 'group'
   | 'cluster'
@@ -11,6 +15,7 @@ export type StructureKind =
   | 'ring'
   | 'horizon'
 
+// 구조 한 개의 자료
 export interface CosmicStructure {
   id: string
   name: Text
@@ -18,10 +23,11 @@ export interface CosmicStructure {
   /** 방향 (적경·적위, 도). 우리를 둘러싼 것은 null */
   ra: number | null
   dec: number | null
-  /** 공동 거리 (백만 광년) */
+  /** 공동 거리 (백만 광년): 우주 팽창을 뺀, 지금 시점의 거리 */
   distanceMly: number
   /** 크기 (백만 광년) */
   sizeMly: number
+  // 발견한 해
   year?: number
   note: Text
 }
@@ -273,10 +279,12 @@ export const COSMIC_STRUCTURES: CosmicStructure[] = [
   },
 ]
 
+// id → 구조 표
 export const COSMIC_BY_ID = Object.fromEntries(
   COSMIC_STRUCTURES.map((s) => [s.id, s]),
 ) as Record<string, CosmicStructure>
 
+// 종류 이름
 export const STRUCTURE_KIND_NAME: Record<StructureKind, Text> = {
   group: both('은하군', 'Galaxy group'),
   cluster: both('은하단', 'Galaxy cluster'),

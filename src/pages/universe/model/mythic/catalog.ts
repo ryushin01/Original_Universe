@@ -1,7 +1,3 @@
-import { both } from '@/shared/i18n'
-import type { Text } from '@/shared/i18n'
-import type { BodyId } from '../solar/bodies'
-
 /**
  * 우주적 존재: 신화·전승·창작 속 존재가 별만 한 크기로 나타나 서로 싸우고,
  * 그 싸움이 태양계에 우주적 재해를 일으킵니다 (과학 모델 밖의 신화 모드).
@@ -10,7 +6,13 @@ import type { BodyId } from '../solar/bodies'
  * `lore.ts`에 따로 두고 화면이 필요할 때 받습니다. 아우터 갓·옛 지배자·코스믹 호러 일부는
  * 퍼블릭 도메인인 H. P. 러브크래프트(1937년 사망)와 R. W. 체임버스(1933년 사망)의 원작을 바탕으로 하고,
  * 엘더 갓 진영은 이 프로젝트가 꾸렸습니다. 신수 후보는 나무위키 「상상의 동물」 문서를 참고했습니다.
+ *
+ * 이 파일은 "자료"입니다: 타입 정의 → 존재 목록(BEINGS) → 이름 표 → 재해 15종 → 싸움터 6곳 순서로 있고,
+ * 규칙(승산·여파)은 combat.ts, 실제 효과는 world/mythic.ts에 있습니다.
  */
+import { both } from '@/shared/i18n'
+import type { Text } from '@/shared/i18n'
+import type { BodyId } from '../solar/bodies'
 
 /** 진영 */
 export type Faction =
@@ -99,7 +101,7 @@ export type BeingForm =
   | 'harvester'
   | 'colour'
 
-/** 꼴마다 달리 그릴 것 (없으면 기본) */
+/** 꼴마다 달리 그릴 것 (없으면 기본): 머리·날개·팔·다리 수, 뿔, 갈기, 꼬리, 무기, 머리 장식 등 */
 export interface FormOptions {
   heads?: number
   wings?: number
@@ -126,6 +128,7 @@ export interface FormOptions {
   fins?: boolean
 }
 
+// 존재 한 개의 자료
 export interface Being {
   id: string
   name: Text
@@ -148,6 +151,7 @@ export interface Being {
   rivals?: string[]
 }
 
+// 여러 존재가 함께 쓰는 출전 문구 (같은 문장을 되풀이해 적지 않으려고 상수로 둠)
 const LOVECRAFT = both('H. P. 러브크래프트의 원작', 'H. P. Lovecraft')
 const ORIGINAL = both('이 프로젝트의 창작', 'Original to this project')
 const DEMONOLOGY = both(
@@ -165,6 +169,7 @@ const FOUR_SYMBOLS = both(
 const NORSE = both('북유럽 신화 (『에다』)', 'Norse myth (the Eddas)')
 const GREEK = both('그리스 신화', 'Greek myth')
 
+// 존재 목록. 진영별로 묶어 적었고, 화면의 선택 목록도 이 순서로 나옵니다
 export const BEINGS: Being[] = [
   /* ── 아우터 갓 ─────────────────────────── */
   {
@@ -1628,12 +1633,15 @@ export const BEINGS: Being[] = [
   },
 ]
 
+// id → 존재 표
 export const BEING_BY_ID: Record<string, Being> = Object.fromEntries(
   BEINGS.map((b) => [b.id, b]),
 )
 
+// 문자열이 존재 id인지 (화면에서 온 값을 확인할 때)
 export const isBeingId = (id: string): boolean => Object.hasOwn(BEING_BY_ID, id)
 
+// 진영 이름
 export const FACTION_NAME: Record<Faction, Text> = {
   outer: both('아우터 갓', 'Outer God'),
   old: both('옛 지배자', 'Great Old One'),
@@ -1673,6 +1681,7 @@ export const GROUP_NAME: Record<BeingGroup, Text> = {
   machine: both('거대 로봇', 'Giant robots'),
 }
 
+// 속성 이름
 export const ELEMENT_NAME: Record<Element, Text> = {
   wood: both('목(나무)', 'Wood'),
   fire: both('화(불)', 'Fire'),
@@ -1683,18 +1692,21 @@ export const ELEMENT_NAME: Record<Element, Text> = {
   light: both('빛', 'Light'),
 }
 
+// 성향 이름
 export const ALIGNMENT_NAME: Record<Alignment, Text> = {
   order: both('질서', 'Order'),
   chaos: both('혼돈', 'Chaos'),
   wild: both('자연', 'Wild'),
 }
 
+// 재해 한 개의 이름과 설명
 export interface CalamitySpec {
   name: Text
   /** 미리보기에 쓰는 짧은 설명 */
   note: Text
 }
 
+// 재해 15종
 export const CALAMITIES: Record<Calamity, CalamitySpec> = {
   flare: {
     name: both('항성 플레어', 'Stellar flare'),
@@ -1794,6 +1806,7 @@ export const CALAMITIES: Record<Calamity, CalamitySpec> = {
 /** 싸움터 */
 export type SiteId = 'sun' | 'earth' | 'mars' | 'jupiter' | 'kuiper' | 'deep'
 
+// 싸움터 한 곳의 자료
 export interface BattleSite {
   id: SiteId
   name: Text
@@ -1809,6 +1822,7 @@ export interface BattleSite {
   anchor: BodyId | null
 }
 
+// 싸움터 6곳
 export const SITES: BattleSite[] = [
   {
     id: 'sun',
@@ -1869,9 +1883,11 @@ export const SITES: BattleSite[] = [
   },
 ]
 
+// id → 싸움터 표
 export const SITE_BY_ID = Object.fromEntries(
   SITES.map((s) => [s.id, s]),
 ) as Record<SiteId, BattleSite>
 
+// 문자열이 싸움터 id인지 (타입 가드)
 export const isSiteId = (id: string): id is SiteId =>
   Object.hasOwn(SITE_BY_ID, id)

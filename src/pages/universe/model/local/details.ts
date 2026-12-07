@@ -1,3 +1,7 @@
+/**
+ * 국부 은하군·이웃 은하의 설명(중심 블랙홀, 이름난 초신성, 신화·역사 기록)입니다.
+ * 정보 카드가 처음 필요할 때 따로 받는 묶음(model/details.ts)에 들어갑니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
@@ -12,6 +16,7 @@ export interface LocalDetail {
   lore?: Text
 }
 
+// 은하 id → 설명
 export const LOCAL_DETAILS: Record<string, LocalDetail> = {
   'milky-way': {
     note: both(

@@ -1,6 +1,11 @@
+/**
+ * 이웃 별 자료입니다: 태양 가까운 별과 이름난 밝은 별의 위치·거리·분광형·물리량.
+ * 위치(적경·적위)는 SIMBAD 조회값이고 출처는 docs/data-sources.md에 있습니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
+// 별 한 개의 자료
 export interface StarInfo {
   id: string
   name: Text
@@ -8,8 +13,9 @@ export interface StarInfo {
   ra: number
   dec: number
   distanceLy: number
+  // 분광형 (예: G2V). 첫 글자가 온도(O B A F G K M 순으로 뜨거움 → 차가움), 로마 숫자가 광도 계급
   spectral: string
-  /** 겉보기 등급 */
+  /** 겉보기 등급 (작을수록 밝음) */
   magnitude: number
   /** 질량·반지름·광도 (태양 = 1), 표면 온도 (K) */
   mass: number
@@ -486,12 +492,15 @@ export const STARS: StarInfo[] = [
   },
 ]
 
+// id → 별 표
 export const STAR_BY_ID = Object.fromEntries(
   STARS.map((s) => [s.id, s]),
 ) as Record<string, StarInfo>
 
-/** 분광형 첫 글자로 별의 종류 */
-/** 주성(첫 성분) 분광형에서 광도 계급 (Ia·Iab·Ib·I·II·III·IV·V, 없으면 null) */
+/**
+ * 주성(첫 성분) 분광형에서 광도 계급 (Ia·Iab·Ib·I·II·III·IV·V, 없으면 null).
+ * 정규식으로 "온도형 글자 + 숫자" 뒤에 오는 로마 숫자를 꺼냅니다 (긴 것부터 적어야 Iab를 Ia로 잘못 읽지 않음)
+ */
 export function luminosityClass(spectral: string): string | null {
   const primary = spectral.split('+')[0].trim()
   const m = primary.match(

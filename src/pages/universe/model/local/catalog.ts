@@ -1,8 +1,13 @@
+/**
+ * 국부 은하군과 이웃 은하 자료입니다 (우리 은하, 안드로메다, 마젤란 은하, 그 밖의 왜소 은하와 가까운 큰 은하).
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
+// 은하의 꼴: 나선, 타원, 불규칙, 왜소
 export type GalaxyType = 'spiral' | 'elliptical' | 'irregular' | 'dwarf'
 
+// 은하 한 개의 자료
 export interface LocalGalaxy {
   id: string
   name: Text
@@ -253,10 +258,12 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
   },
 ]
 
+// id → 은하 표
 export const LOCAL_GALAXY_BY_ID = Object.fromEntries(
   LOCAL_GALAXIES.map((g) => [g.id, g]),
 ) as Record<string, LocalGalaxy>
 
+// 은하 꼴의 이름
 export const GALAXY_TYPE_NAME: Record<GalaxyType, Text> = {
   spiral: both('나선 은하', 'Spiral galaxy'),
   elliptical: both('타원 은하', 'Elliptical galaxy'),

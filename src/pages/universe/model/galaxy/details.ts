@@ -1,3 +1,7 @@
+/**
+ * 우리 은하 천체의 설명(한 줄 요약, 밝기 변화, 신화·역사 기록과 그 출처)입니다.
+ * 정보 카드가 처음 필요할 때 따로 받는 묶음(model/details.ts)에 들어갑니다.
+ */
 import { both } from '@/shared/i18n'
 import type { Text } from '@/shared/i18n'
 
@@ -10,15 +14,17 @@ export interface GalaxyDetail {
   lightCurve?: Text
   /** 신화·역사 기록 (직접 쓴 짧은 설명) */
   lore?: Text
-  /** 역사 기록의 원문·2차 출처 (역사 기록을 적은 천체는 반드시) */
+  /** 역사 기록의 원문·2차 출처 (역사 기록을 적은 천체는 반드시. 단위 테스트가 빠졌는지 검사) */
   source?: Text
 }
 
+// Ia형 초신성들이 함께 쓰는 밝기 변화 설명
 const IA_CURVE = both(
   '며칠~몇 주 만에 가장 밝아진 뒤, 방사성 니켈·코발트가 붕괴하는 빠르기로 몇 달에 걸쳐 고르게 어두워집니다.',
   'Peaks within days to weeks, then fades steadily over months at the pace of radioactive nickel and cobalt decay.',
 )
 
+// 천체 id → 설명
 export const GALAXY_DETAILS: Record<string, GalaxyDetail> = {
   sun: {
     facts: both(
