@@ -1,18 +1,39 @@
 /**
  * 우주 관리 패널: 재해를 일으키고 구조물로 대응하는 탭 9개를 묶습니다.
  */
-import { createSignal } from 'solid-js'
+import { createSignal, lazy } from 'solid-js'
 import { Tabs } from '@/shared/ui'
 import { t } from '../i18n'
 import { ImpactPanel } from './ImpactPanel'
-import { StormPanel } from './StormPanel'
-import { BlastPanel } from './BlastPanel'
-import { BlackHolePanel } from './BlackHolePanel'
-import { MeteorPanel } from './MeteorPanel'
-import { SunPanel } from './SunPanel'
-import { BuildPanel } from './BuildPanel'
-import { MythicPanel } from './MythicPanel'
-import { WarPanel } from './WarPanel'
+
+// 처음 고르는 '충돌' 탭만 첫 화면 묶음에 넣고, 나머지 8개 패널은 따로 받는 조각으로 뗍니다.
+// lazy는 컴포넌트를 처음 그릴 때 import()를 부르고, 받으면 그 자리를 채웁니다.
+// Tabs가 한가할 때 패널을 하나씩 미리 그리므로 탭을 누르기 전에 대개 받아 둡니다.
+// 사전 렌더링 HTML에는 '충돌' 탭만 들어가므로 hydrate와 부딪히지 않습니다.
+const StormPanel = lazy(() =>
+  import('./StormPanel').then((m) => ({ default: m.StormPanel })),
+)
+const BlastPanel = lazy(() =>
+  import('./BlastPanel').then((m) => ({ default: m.BlastPanel })),
+)
+const BlackHolePanel = lazy(() =>
+  import('./BlackHolePanel').then((m) => ({ default: m.BlackHolePanel })),
+)
+const MeteorPanel = lazy(() =>
+  import('./MeteorPanel').then((m) => ({ default: m.MeteorPanel })),
+)
+const SunPanel = lazy(() =>
+  import('./SunPanel').then((m) => ({ default: m.SunPanel })),
+)
+const BuildPanel = lazy(() =>
+  import('./BuildPanel').then((m) => ({ default: m.BuildPanel })),
+)
+const MythicPanel = lazy(() =>
+  import('./MythicPanel').then((m) => ({ default: m.MythicPanel })),
+)
+const WarPanel = lazy(() =>
+  import('./WarPanel').then((m) => ({ default: m.WarPanel })),
+)
 
 /** 우주 관리: 재해를 일으키고 구조물로 대응 (3열 세 줄) */
 export function ControlPanel() {
