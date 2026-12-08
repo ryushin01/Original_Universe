@@ -7,8 +7,9 @@
  * - 핼리 혜성 핵: small_bodies.stooke.shape-models 묶음의 `data/1682q1halley.tab`
  *   (경도·위도 5° 간격 반지름 km, Stooke·Abergel, DOI 10.26033/yt84-5y91)
  *
- * 천체 고정 좌표(x: 경도 0°, y: 동경 90°, z: 북극)를 장면 좌표(x, z, −y)로 돌리고, 가장 먼 점이
- * 반지름 1이 되게 맞춰 16비트 정수로 줄인 뒤 base64로 `src/pages/universe/ui/scene/solar/shapeData.ts`에 씁니다.
+ * 아포피스는 천체 고정 좌표(x: 경도 0°, y: 동경 90°, z: 북극)를 장면 좌표(x, z, −y)로 돌리고, 가장 먼 점이
+ * 반지름 1이 되게 맞춰 16비트 정수 꼭짓점·삼각형으로, 핼리는 격자 반지름만 16비트로 줄여
+ * base64로 `src/pages/universe/ui/scene/solar/shapeData.ts`에 씁니다(1.16.2부터 핼리는 반지름만 담아 7배쯤 작음).
  */
 import { readFile, writeFile } from 'node:fs/promises'
 
@@ -34,42 +35,36 @@ async function readObj(file) {
   return { vertices, faces }
 }
 
-/** 경도·위도 격자 반지름 표 → 극에 꼭짓점 하나씩 둔 삼각형 메시 */
+/**
+ * 경도·위도 격자 반지름 표 → 꼭짓점 순서대로 늘어놓은 반지름(남극, 위도 −85°~85° 5° 간격 × 경도 0°~355°, 북극).
+ * 격자는 규칙적이라 삼각형 번호는 화면 코드(`shapes.ts`의 gridMesh)가 직접 만들고, 여기서는 반지름만 담습니다.
+ */
 async function readGrid(file) {
   const radius = new Map()
   for (const line of (await readFile(file, 'utf8')).split('\n')) {
     const [lon, lat, r] = line.trim().split(/\s+/).map(Number)
     if (Number.isFinite(r)) radius.set(`${lon % 360},${lat}`, r)
   }
-  const lons = Array.from({ length: 72 }, (_, i) => i * 5)
-  const lats = Array.from({ length: 35 }, (_, i) => -85 + i * 5)
   const at = (lon, lat) => {
     const r = radius.get(`${lon},${lat}`)
     if (r === undefined) throw new Error(`반지름 없음: ${lon}, ${lat}`)
-    const a = (lon * Math.PI) / 180
-    const b = (lat * Math.PI) / 180
-    return [
-      r * Math.cos(b) * Math.cos(a),
-      r * Math.cos(b) * Math.sin(a),
-      r * Math.sin(b),
-    ]
+    return r
   }
-  const vertices = [at(0, -90)]
-  for (const lat of lats) for (const lon of lons) vertices.push(at(lon, lat))
-  vertices.push(at(0, 90))
-  const south = 0
-  const north = vertices.length - 1
-  const id = (row, col) => 1 + row * 72 + (col % 72)
-  const faces = []
-  for (let c = 0; c < 72; c++) faces.push([south, id(0, c + 1), id(0, c)])
-  for (let r = 0; r < lats.length - 1; r++)
-    for (let c = 0; c < 72; c++) {
-      faces.push([id(r, c), id(r, c + 1), id(r + 1, c + 1)])
-      faces.push([id(r, c), id(r + 1, c + 1), id(r + 1, c)])
-    }
-  const top = lats.length - 1
-  for (let c = 0; c < 72; c++) faces.push([north, id(top, c), id(top, c + 1)])
-  return { vertices, faces }
+  const radii = [at(0, -90)]
+  for (let lat = -85; lat <= 85; lat += 5)
+    for (let lon = 0; lon < 360; lon += 5) radii.push(at(lon, lat))
+  radii.push(at(0, 90))
+  return radii
+}
+
+/** 반지름 격자: 가장 먼 점을 1로 맞춰 부호 없는 16비트로 줄임 (꼭짓점·삼각형을 담는 것보다 7배쯤 작음) */
+function packGrid(radii) {
+  const far = Math.max(...radii)
+  const values = Uint16Array.from(radii, (r) => Math.round((r / far) * 65535))
+  return {
+    radii: Buffer.from(values.buffer).toString('base64'),
+    sizeKm: Math.round(far * 2 * 1000) / 1000,
+  }
 }
 
 /** 장면 좌표로 돌려 가장 먼 점을 1로 맞추고 16비트로 줄임 */
@@ -90,21 +85,31 @@ function pack({ vertices, faces }) {
 }
 
 const apophis = pack(await readObj(objPath))
-const halley = pack(await readGrid(tabPath))
+const halley = packGrid(await readGrid(tabPath))
 const out = `/**
  * 작은 천체의 실제 모양 모델 (\`pnpm shapes\`가 만든 파일, 손으로 고치지 않음).
- * 장면 좌표(x: 경도 0°, y: 북극, z: 서경 90°)이고 가장 먼 점이 1인 16비트 정수 꼭짓점과 삼각형 번호를 base64로 담음.
+ * 장면 좌표(x: 경도 0°, y: 북극, z: 서경 90°)이고 가장 먼 점이 1입니다. 모두 base64입니다.
+ * - 아포피스(메시): 16비트 정수 꼭짓점과 삼각형 번호
+ * - 핼리(격자): 5° 경위도 격자의 반지름만(16비트). 꼭짓점·삼각형은 shapes.ts가 만듦
  * - 아포피스: NASA PDS 레이더 모양 모델 (Brozović 외 2018, Lawrence·Benner, DOI 10.26033/ydyq-5756)
  * - 핼리 혜성 핵: Giotto·Vega 영상으로 만든 Stooke·Abergel 모양 모델 (DOI 10.26033/yt84-5y91)
  */
-export interface PackedShape {
+export interface PackedMesh {
   positions: string
   indices: string
   /** 가장 먼 두 점 사이 거리의 어림 (km, 가장 먼 점 반지름 × 2) */
   sizeKm: number
 }
 
-export const SHAPE_DATA: Record<'apophis' | 'halley', PackedShape> = ${JSON.stringify({ apophis, halley }, null, 2)}
+export interface PackedGrid {
+  radii: string
+  /** 가장 먼 두 점 사이 거리의 어림 (km, 가장 먼 점 반지름 × 2) */
+  sizeKm: number
+}
+
+export type PackedShape = PackedMesh | PackedGrid
+
+export const SHAPE_DATA: { apophis: PackedMesh; halley: PackedGrid } = ${JSON.stringify({ apophis, halley }, null, 2)}
 `
 await writeFile('src/pages/universe/ui/scene/solar/shapeData.ts', out)
 console.log(
