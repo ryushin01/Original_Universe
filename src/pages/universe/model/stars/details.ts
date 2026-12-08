@@ -418,4 +418,83 @@ export const STAR_DETAILS: Record<string, StarDetail> = {
       "Its name means “little king” — the royal star at the lion's heart. In East Asia it belonged to the asterism of the Yellow Emperor, Xuanyuan.",
     ),
   },
+  castor: {
+    note: both(
+      '맨눈에는 한 별이지만 쌍성 세 쌍, 모두 별 여섯 개가 서로 묶인 다중성계입니다.',
+      'One star to the eye, but really three pairs — six stars bound together.',
+    ),
+    constellation: both('쌍둥이자리', 'Gemini'),
+    eastName: both(
+      '북하이 · 쌍둥이자리 α',
+      'Beihe Er (North River II) · α Geminorum',
+    ),
+    companion: both(
+      '카스토르 A·B는 각각 가까운 쌍성이고, 멀리 적색 왜성 쌍성 C가 함께 돕니다',
+      'Castor A and B are each close binaries, with a red-dwarf pair, Castor C, orbiting far out',
+    ),
+    lore: both(
+      '그리스 신화의 쌍둥이 형제 중 사람으로 태어난 형. 형이 죽자 동생 폴룩스가 불사를 나누어 둘이 함께 하늘에 올랐다고 합니다.',
+      'The mortal twin of Greek myth. When he died, his brother Pollux shared his immortality so the two could stay together in the sky.',
+    ),
+  },
+  algol: {
+    note: both(
+      '두 별이 2.87일마다 서로를 가려, 열 시간쯤 눈에 띄게 어두워졌다가 돌아오는 식쌍성입니다.',
+      'An eclipsing binary: every 2.87 days one star passes in front of the other and it visibly dims for about ten hours.',
+    ),
+    constellation: both('페르세우스자리', 'Perseus'),
+    eastName: both(
+      '대릉오 · 페르세우스자리 β',
+      'Daling Wu (Mausoleum V) · β Persei',
+    ),
+    companion: both(
+      '알골 A·B가 서로를 가리고, 셋째 별 C가 1.86년마다 바깥을 돕니다',
+      'A and B eclipse each other while a third star, C, circles them every 1.86 years',
+    ),
+    lore: both(
+      '아랍어로 ‘악마의 머리’라는 뜻. 그리스 신화에서는 페르세우스가 든 메두사의 머리에 놓였고, 깜박이는 빛 때문에 불길한 별로 여겨졌습니다.',
+      'Its Arabic name means “the demon’s head.” In Greek myth it marks Medusa’s head in Perseus’s hand, and its winking light made it an ill-omened star.',
+    ),
+  },
+  achernar: {
+    note: both(
+      '아주 빨리 자전해 적도가 극보다 크게 부푼, 알려진 가장 납작한 별 가운데 하나입니다.',
+      'Spinning so fast that its equator bulges far beyond its poles — one of the flattest stars known.',
+    ),
+    constellation: both('에리다누스자리', 'Eridanus'),
+    eastName: both(
+      '수위일 · 에리다누스자리 α',
+      'Shuiwei Yi (Crooked Running Water I) · α Eridani',
+    ),
+    lore: both(
+      '이름은 아랍어로 ‘강의 끝’. 하늘의 강 에리다누스가 남쪽에서 끝나는 자리에 있어 한국에서는 보이지 않습니다.',
+      'Its name means “the river’s end” in Arabic: it sits where the celestial river Eridanus ends in the far south, below the horizon from Korea.',
+    ),
+  },
+  mira: {
+    note: both(
+      '약 332일마다 맨눈으로 잘 보이는 2~3등급에서 맨눈에 안 보이는 10등급까지 오르내리는 맥동 변광성입니다. 지나간 자리에 13광년 길이의 꼬리를 남깁니다.',
+      'A pulsating star that swings from an easy naked-eye 2nd–3rd magnitude down to an invisible 10th every ~332 days, trailing a 13-light-year tail behind it.',
+    ),
+    constellation: both('고래자리', 'Cetus'),
+    eastName: both(
+      '추고증이 · 고래자리 ο',
+      'Chugao Zeng’er (Hay, Added Star II) · ο Ceti',
+    ),
+    companion: both(
+      '가까이에 백색 왜성 미라 B가 있어 미라 A가 내뿜는 가스를 끌어당깁니다',
+      'A white dwarf, Mira B, sits nearby and draws in gas blown off Mira A',
+    ),
+    lore: both(
+      '1596년 파브리치우스가 사라졌다 다시 나타나는 것을 보고 기록했고, 뒤에 ‘놀라운 별’이라는 뜻의 미라로 불렸습니다.',
+      'David Fabricius saw it fade and return in 1596; it was later named Mira, “the wonderful.”',
+    ),
+  },
+  'vy-cma': {
+    note: both(
+      '반지름이 태양의 약 1,400배로, 알려진 가장 큰 별 가운데 하나입니다. 태양 자리에 두면 목성 궤도 너머까지 찹니다. 많은 가스를 내뿜고 있어 둘레가 먼지 구름에 싸여 있습니다.',
+      'About 1,400 times the Sun’s radius — one of the largest stars known, reaching past Jupiter’s orbit if put in the Sun’s place. It is shedding so much gas that it hides inside a dusty nebula.',
+    ),
+    constellation: both('큰개자리', 'Canis Major'),
+  },
 }

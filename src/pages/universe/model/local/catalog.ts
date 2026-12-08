@@ -77,7 +77,7 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
     type: 'elliptical',
     ra: 10.674,
     dec: 40.865,
-    distanceLy: 2_490_000,
+    distanceLy: 2_630_000,
     diameterLy: 6500,
   },
   {
@@ -104,7 +104,7 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
     type: 'dwarf',
     ra: 8.3,
     dec: 48.509,
-    distanceLy: 2_530_000,
+    distanceLy: 2_200_000,
     diameterLy: 10_000,
   },
   {
@@ -113,7 +113,7 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
     type: 'irregular',
     ra: 296.24,
     dec: -14.803,
-    distanceLy: 1_630_000,
+    distanceLy: 1_500_000,
     diameterLy: 7000,
   },
   {
@@ -131,7 +131,7 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
     type: 'irregular',
     ra: 5.072,
     dec: 59.304,
-    distanceLy: 2_200_000,
+    distanceLy: 2_590_000,
     diameterLy: 5000,
   },
   {
@@ -158,7 +158,7 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
     type: 'dwarf',
     ra: 283.764,
     dec: -30.48,
-    distanceLy: 70_000,
+    distanceLy: 85_000,
     diameterLy: 10_000,
   },
   {
@@ -203,7 +203,7 @@ export const LOCAL_GALAXIES: LocalGalaxy[] = [
     type: 'dwarf',
     ra: 27.776,
     dec: -44.445,
-    distanceLy: 1_440_000,
+    distanceLy: 1_350_000,
     diameterLy: 2000,
   },
   {
