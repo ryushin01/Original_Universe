@@ -11,7 +11,7 @@ import { axeComponent, expect, start, test } from './helpers'
 // - 3D(WebGL 캔버스)와 그 위 이름표는 소프트웨어 렌더링·시점에 따라 달라 찍기 전에 멈추고 빼냄
 // - 애니메이션은 멈추고(animations: 'disabled'), 동작 줄이기를 켜고, 날짜는 고정
 // - 글꼴은 저장소의 파일만 쓰고, 다 받은 뒤 찍음
-// 기준 그림은 Linux CI와 같은 Playwright 공식 Docker 이미지에서 만듭니다(docs/development.md).
+// 기준 그림은 Linux CI와 같은 Playwright 공식 Docker 이미지에서 만듭니다(docs/DEVELOPMENT.md).
 
 const FIXED_NOW = new Date('2026-01-01T03:00:00Z')
 // 장비가 바쁠 때 화면 한 장을 찍는 데 몇 초 걸림

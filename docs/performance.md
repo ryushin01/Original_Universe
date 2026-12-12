@@ -26,7 +26,7 @@
 - 1.17.0: 별 5곳(설명·전승 포함)을 더해 천체 설명 조각 13.76 → 14.95 kB, 예산을 14 → 16 kB로 올림(사용자 결정, 정보 카드를 열 때만 받는 조각이라 첫 화면과 무관)
 - 1.16.0: 드레이크 계산기·사건 다시 보기·저장본 비교로 첫 화면 JS 121.12 → 123.3 kB. 계산기를 패널 조각에 넣으면 그 조각이 14.74 kB로 예산 14 kB를 넘어 첫 화면 조각에 둠(예산은 그대로)
 
-Lighthouse CI 기준(`lighthouserc.cjs`)은 그대로이고, 3D 화면의 Web Vitals와 반응 시간은 `e2e/performance.spec.ts`가 봅니다(`docs/development.md`).
+Lighthouse CI 기준(`lighthouserc.cjs`)은 그대로이고, 3D 화면의 Web Vitals와 반응 시간은 `e2e/performance.spec.ts`가 봅니다(`docs/DEVELOPMENT.md`).
 
 Lighthouse 13.6(Lighthouse CI)으로 로컬 프로덕션 빌드(`pnpm build`)를 측정했습니다. GPU가 없는 CI와 같도록 Chrome을 소프트웨어 WebGL(SwiftShader)로 띄웠기 때문에, GPU가 셰이더 컴파일과 텍스처 업로드를 맡는 실제 기기보다 느리게 나옵니다. 실행마다 성능 점수가 ±5점 정도 흔들립니다.
 

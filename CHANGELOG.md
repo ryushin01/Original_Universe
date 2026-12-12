@@ -148,7 +148,7 @@ Dependabot PR 세 개(#42~#44)의 의존성 갱신을 한 번에 넣었습니다
 - **성능:** `size-limit`으로 묶음 크기 예산(첫 화면 JS 130kB·CSS 9kB·워커 205kB·엔진 169kB·지연 조각 187kB, brotli)을 걸고, `e2e/performance.spec.ts`가 LCP ≤ 2.5초·CLS ≤ 0.1과, 3D 워커가 그리는 동안 탭·규모 버튼의 입력 처리 시간과 긴 작업이 200ms 이하인지 봅니다(GPU 없는 CI는 합성이 늦어 INP 전체 시간이 0.7~1.9초로 흔들려 기록만 남김) Lighthouse 기준은 그대로입니다
 - **`pnpm check`:** `check:static`(lint·FSD·서식·타입·커버리지·빌드·크기) → `check:e2e` → `check:visual` → `check:lighthouse`. CI가 같은 스크립트를 부릅니다
 - **CI 나누기:** 정적 검사·빌드 한 번 → 빌드 결과를 E2E 5개(흐름 3개로 샤딩해 작업마다 한 개씩·오프라인·성능)·시각 회귀·Lighthouse가 동시에 다시 씀. pnpm·Vite·Storybook·Playwright 브라우저 캐시, 문서만 바뀌면 무거운 검사를 건너뜀, 실패할 때만 리포트·차이 그림을 올림(7일). 필수 검사 이름은 그대로 두고 모든 작업 결과를 모으는 작업이 씁니다
-- **문서:** README·AGENTS.md·`docs/development.md`·`docs/performance.md`, 버전 배지 1.13.3
+- **문서:** README·AGENTS.md·`docs/DEVELOPMENT.md`·`docs/performance.md`, 버전 배지 1.13.3
 
 ## 1.13.2 - 2026-11-27
 
@@ -160,7 +160,7 @@ Dependabot PR 세 개(#42~#44)의 의존성 갱신을 한 번에 넣었습니다
 - **흐름 테스트의 서비스 워커:** `chromium` 프로젝트는 서비스 워커를 켜지 않습니다(`serviceWorkers: 'block'`). 설치 때 미리 받기가 시간이 빠듯한 흐름 테스트와 겹쳐 느려지지 않게 하고, 서비스 워커는 `offline` 프로젝트가 확인합니다
 - **오프라인 E2E 확장:** 처음 방문의 다섯 규모·신화 모드 격돌·미션 결과·저장 불러오기, 설치 뒤 `context.setOffline`으로 서버까지 끊은 다시 방문의 같은 흐름과 공유 링크 열기·영어 전환, Storybook을 axe와 함께 확인하고, 받지 못한 파일(`requestfailed`)과 페이지 오류가 없는지 봅니다
 - **로컬 포트:** `E2E_PORT`로 E2E 서버 포트를 바꿀 수 있습니다(기본 4184)
-- **문서:** README·AGENTS.md·`docs/development.md`·`docs/deployment.md`, 버전 배지 1.13.2
+- **문서:** README·AGENTS.md·`docs/DEVELOPMENT.md`·`docs/DEPLOYMENT.md`, 버전 배지 1.13.2
 
 ## 1.13.1 - 2026-11-21
 
@@ -168,7 +168,7 @@ Dependabot PR 세 개(#42~#44)의 의존성 갱신을 한 번에 넣었습니다
 
 - **오프라인 E2E:** `e2e/offline.spec.ts`가 localhost 밖 요청을 모두 막고 3D 불러오기·태양 폭풍 흐름·axe(WCAG 2.2 AA)를 확인하며, 외부 요청이 하나도 없는지 봅니다(CI의 `pnpm test:e2e`에 포함). 3D를 처음부터 불러와 무거우므로 Playwright 프로젝트 `offline`으로 나눠 다른 흐름 테스트가 끝난 뒤에 돌립니다
 - **E2E 도우미:** 소개 넘기기(`start`)와 axe 검사를 `e2e/helpers.ts`로 나눠 두 테스트 파일이 함께 씀
-- **문서:** README·`docs/development.md`에 `.env` 없이 로컬·오프라인으로 도는 방법, README 버전 배지를 1.13.1로 맞춤
+- **문서:** README·`docs/DEVELOPMENT.md`에 `.env` 없이 로컬·오프라인으로 도는 방법, README 버전 배지를 1.13.1로 맞춤
 
 ## 1.13.0 - 2026-11-20
 
