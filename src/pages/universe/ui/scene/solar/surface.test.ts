@@ -7,6 +7,7 @@ import {
   HD_DISTANCE,
   HD_TEXTURES,
   SURFACE,
+  hdReachable,
   surfaceUniforms,
   wantsHd,
 } from './surface'
@@ -81,6 +82,29 @@ describe('고해상도 지도로 바꾸기', () => {
       false,
     )
     expect(wantsHd('neptune', 1, 1, fresh)).toBe(false)
+  })
+
+  it('온라인이면 받고, 오프라인이면 캐시에 남아 있을 때만 받는다', async () => {
+    const cached = (u: string) =>
+      Promise.resolve(u.includes('earth') ? {} : undefined)
+    expect(await hdReachable('textures-hd/moon.webp', true, undefined)).toBe(
+      true,
+    )
+    expect(await hdReachable('textures-hd/earth.webp', false, cached)).toBe(
+      true,
+    )
+    expect(await hdReachable('textures-hd/moon.webp', false, cached)).toBe(
+      false,
+    )
+    // Cache Storage가 없거나 찾다 실패하면 받지 않음
+    expect(await hdReachable('textures-hd/earth.webp', false, undefined)).toBe(
+      false,
+    )
+    expect(
+      await hdReachable('textures-hd/earth.webp', false, () =>
+        Promise.reject(new Error('막힘')),
+      ),
+    ).toBe(false)
   })
 
   it('고해상도 지도 파일이 모두 있다', () => {

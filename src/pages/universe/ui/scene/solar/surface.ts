@@ -70,6 +70,20 @@ export const HD_TEXTURES: ReadonlySet<BodyId> = new Set<BodyId>([
 export const HD_DISTANCE = 8
 
 /**
+ * 고해상도 지도를 지금 받을 수 있는지. 서비스 워커가 미리 받지 않는 파일이라, 오프라인이면 예전에 받아
+ * 캐시에 남은 것만 씀(없는데 요청하면 실패한 요청만 남음). match는 Cache Storage 찾기(없는 환경이면 undefined)
+ */
+export function hdReachable(
+  url: string,
+  online: boolean,
+  match: ((url: string) => Promise<unknown>) | undefined,
+): Promise<boolean> {
+  if (online) return Promise.resolve(true)
+  if (!match) return Promise.resolve(false)
+  return match(url).then(Boolean, () => false)
+}
+
+/**
  * 고해상도 지도를 받을 때인지: 아직 요청하지 않았고, 작은 텍스처 기기가 아니며,
  * 고해상도 지도가 있는 천체에 충분히 다가갔을 때
  */

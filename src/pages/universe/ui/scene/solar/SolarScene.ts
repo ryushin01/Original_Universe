@@ -144,7 +144,7 @@ import { createBeingLayer } from './beings/BeingLayer'
 import { SHAPES, loadRealShape, makeShapeGeometry } from './shapes'
 import { createWarLayer } from './war/WarLayer'
 import { createCivFleetLayer } from './civ/CivFleetLayer'
-import { surfaceUniforms, wantsHd } from './surface'
+import { hdReachable, surfaceUniforms, wantsHd } from './surface'
 
 /** 지구 텍스처: 화면이 좁거나 메모리가 적은 기기는 1024px 벌 */
 const earthTextures = (env: SceneEnv) =>
@@ -1195,8 +1195,15 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       })
     ) {
       visual.hdRequested = true
-      loadTextureLater(asset(`textures-hd/${id}.webp`))
+      const url = asset(`textures-hd/${id}.webp`)
+      void hdReachable(
+        url,
+        navigator.onLine,
+        typeof caches === 'undefined' ? undefined : (u) => caches.match(u),
+      )
+        .then((ok) => (ok ? loadTextureLater(url) : null))
         .then((texture) => {
+          if (!texture) return
           visual.material.userData.hd = true
           u.uMap.value = texture
           u.uHasMap.value = 1
