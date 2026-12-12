@@ -41,7 +41,7 @@ import {
   Vector3,
   Vector4,
 } from 'three'
-import type { PerspectiveCamera } from 'three'
+import type { PerspectiveCamera, Texture } from 'three'
 import {
   DEG,
   clamp,
@@ -117,6 +117,8 @@ import {
   planetVertex,
   PROMINENCE_DISK,
   prominenceFragment,
+  ringFragment,
+  ringVertex,
   shellFragment,
   shellVertex,
   sunFragment,
@@ -142,6 +144,7 @@ import { createBeingLayer } from './beings/BeingLayer'
 import { SHAPES, loadRealShape, makeShapeGeometry } from './shapes'
 import { createWarLayer } from './war/WarLayer'
 import { createCivFleetLayer } from './civ/CivFleetLayer'
+import { hdReachable, surfaceUniforms, wantsHd } from './surface'
 
 /** 지구 텍스처: 화면이 좁거나 메모리가 적은 기기는 1024px 벌 */
 const earthTextures = (env: SceneEnv) =>
@@ -166,6 +169,15 @@ const PROCEDURAL: Partial<
   halley: ['#3b352f', '#6f675d', 6, 0, null, '#ffffff'],
   apophis: ['#6b625a', '#a39a90', 6, 0, null, '#ffffff'],
 }
+
+/** [색, 세기] → 셰이더의 vec4 (rgb는 색, w는 세기) */
+function colorVec4([hex, amount]: [string, number]) {
+  const c = new Color(hex)
+  return new Vector4(c.r, c.g, c.b, amount)
+}
+
+/** 이웃 텍셀까지의 uv 거리 (높이 차이를 잴 간격) */
+const texel = (texture: Texture) => [1 / texture.width, 1 / texture.height]
 
 /** 위도·경도 → 천체 메시의 지역 좌표 방향 */
 function localDir(lonDeg: number, latDeg: number): Vector3 {
@@ -200,9 +212,12 @@ interface BodyVisual {
   material: ShaderMaterial
   pick: Mesh
   radius: number
-  // 있을 때만: 대기 빛, 구름, 궤도선
+  // 있을 때만: 대기 빛, 구름, 고리, 궤도선
   glow?: Mesh
   clouds?: Mesh
+  ring?: ShaderMaterial
+  /** 고해상도 지도를 이미 요청했는지 (한 번만 받음) */
+  hdRequested?: boolean
   orbit?: LineLoop
   // 마지막으로 그린 궤도의 열쇠 (같으면 다시 그리지 않음)
   orbitKey?: string
@@ -217,6 +232,7 @@ function makePlanetMaterial(id: BodyId) {
   // 표면의 눈에 띄는 점 (명왕성의 하트, 세레스의 밝은 점 등)
   const spot = proc?.[4]
   const spotDir = spot ? localDir(spot[0], spot[1]) : new Vector3(1, 0, 0)
+  const look = surfaceUniforms(id)
   return new ShaderMaterial({
     vertexShader: planetVertex,
     fragmentShader: planetFragment,
@@ -252,12 +268,30 @@ function makePlanetMaterial(id: BodyId) {
       uMarkInfo: {
         value: Array.from({ length: MAX_MARKS }, () => new Vector4()),
       },
+      // 표면 굴곡: 높이 지도(불러오면 채움)와 이웃 텍셀까지의 uv 거리(지도 크기에 맞춰 고침)
+      uHeight: { value: null },
+      uHasHeight: { value: 0 },
+      uBump: { value: look.bump },
+      uTexel: { value: [1 / 1024, 1 / 512] },
+      uOcean: { value: look.ocean },
+      // 구름 그림자(지구)와 고리 그림자(토성): 구름·고리 텍스처를 표면 재질도 함께 씀
+      uClouds: { value: null },
+      uHasClouds: { value: 0 },
+      uCloudOffset: { value: 0 },
+      uRing: { value: new Vector3() },
+      uRingMap: { value: null },
+      uSunLocal: { value: new Vector3(1, 0, 0) },
+      uHaze: { value: look.haze ? colorVec4(look.haze) : new Vector4() },
     },
   })
 }
 
 /** 대기 빛: 천체보다 조금 큰 구의 안쪽 면을 가산 혼합으로 그림 */
-function makeAtmosphere(color: string, strength: number) {
+function makeAtmosphere(
+  color: string,
+  strength: number,
+  sunset?: [string, number],
+) {
   return new Mesh(
     new SphereGeometry(1.06, 48, 24),
     new ShaderMaterial({
@@ -268,6 +302,8 @@ function makeAtmosphere(color: string, strength: number) {
         uStrength: { value: strength },
         uSunPos: { value: new Vector3() },
         uCenter: { value: new Vector3() },
+        // 낮밤 경계 띠의 노을 색 (세기 0이면 대기 색 그대로)
+        uSunset: { value: sunset ? colorVec4(sunset) : new Vector4() },
       },
       side: BackSide,
       transparent: true,
@@ -456,10 +492,11 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
     const mesh = new Mesh(
       shape
         ? makeShapeGeometry(shape)
-        : new SphereGeometry(
+        : // 가까이 다가가도 테두리가 각져 보이지 않게 행성 64×32, 나머지 48×24
+          new SphereGeometry(
             1,
-            body.kind === 'planet' ? 48 : 28,
-            body.kind === 'planet' ? 24 : 14,
+            body.kind === 'planet' ? 64 : 48,
+            body.kind === 'planet' ? 32 : 24,
           ),
       material,
     )
@@ -485,7 +522,11 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
     const visual: BodyVisual = { id, group, spin, material, pick, radius }
     // 대기가 있는 천체
     if (body.glow) {
-      visual.glow = makeAtmosphere(body.glow.color, body.glow.strength)
+      visual.glow = makeAtmosphere(
+        body.glow.color,
+        body.glow.strength,
+        surfaceUniforms(id).sunset,
+      )
       visual.glow.scale.setScalar(radius)
       group.add(visual.glow)
     }
@@ -496,11 +537,27 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
         body.kind === 'planet' || id === 'moon' ? loadTexture : loadTextureLater
       load(asset(`textures/${name}.webp`))
         .then((texture) => {
+          // 고해상도 지도가 먼저 와 있으면 덮어쓰지 않음
+          if (material.userData.hd) return
           material.uniforms.uMap.value = texture
           material.uniforms.uHasMap.value = 1
+          // 높이 지도가 따로 없으면 이 지도의 밝기로 굴곡을 어림하므로 이웃 텍셀 거리를 이 지도 크기에 맞춤
+          if (!surfaceUniforms(id).height)
+            material.uniforms.uTexel.value = texel(texture)
         })
         .catch(() => {})
     }
+    // 실제 고도로 만든 높이 지도 (표면 사진보다 늦게, 첫 화면을 늦추지 않게)
+    const height = surfaceUniforms(id).height
+    if (height)
+      // 높이는 색이 아닌 자료라 색 공간 변환 없이 (둘째 인자 false)
+      loadTextureLater(asset(`textures/${height}.webp`), false)
+        .then((texture) => {
+          material.uniforms.uHeight.value = texture
+          material.uniforms.uHasHeight.value = 1
+          material.uniforms.uTexel.value = texel(texture)
+        })
+        .catch(() => {})
     // 지구: 밤의 도시 불빛과 구름층
     if (id === 'earth') {
       loadTexture(asset(`textures/${TEXTURES.lights}.webp`))
@@ -528,11 +585,15 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
         .then((texture) => {
           cloudMaterial.uniforms.uMap.value = texture
           cloudMaterial.uniforms.uOpacity.value = 0.85
+          // 같은 구름 지도로 지표에 구름 그림자
+          material.uniforms.uClouds.value = texture
+          material.uniforms.uHasClouds.value = 1
         })
         .catch(() => {})
     }
     // 고리 (토성)
     if (body.rings) {
+      const rings = body.rings
       const ringGeometry = new RingGeometry(
         body.rings.inner,
         body.rings.outer,
@@ -552,18 +613,30 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       }
       // 세워진 원판을 눕힘
       ringGeometry.rotateX(-Math.PI / 2)
-      const ringMaterial = new MeshBasicMaterial({
-        color: '#d9c9a3',
+      // 고리 재질: 행성이 고리에 드리우는 그림자를 그리려고 셰이더로 (태양 방향은 매 프레임 고침)
+      const ringMaterial = new ShaderMaterial({
+        vertexShader: ringVertex,
+        fragmentShader: ringFragment,
+        uniforms: {
+          uMap: { value: null },
+          uHasMap: { value: 0 },
+          uColor: { value: new Color('#d9c9a3') },
+          uOpacity: { value: 0.85 },
+          uSunLocal: { value: material.uniforms.uSunLocal.value },
+          uLight: { value: 1 },
+        },
         transparent: true,
-        opacity: 0.85,
         side: DoubleSide,
         depthWrite: false,
       })
+      visual.ring = ringMaterial
       loadTexture(asset('textures/saturn-ring.webp'))
         .then((texture) => {
-          ringMaterial.map = texture
-          ringMaterial.color.set('#ffffff')
-          ringMaterial.needsUpdate = true
+          ringMaterial.uniforms.uMap.value = texture
+          ringMaterial.uniforms.uHasMap.value = 1
+          // 같은 고리 지도로 행성 표면에 고리 그림자 (안쪽·바깥 반지름은 행성 반지름 단위)
+          material.uniforms.uRingMap.value = texture
+          material.uniforms.uRing.value.set(rings.inner, rings.outer, 1)
         })
         .catch(() => {})
       spin.add(new Mesh(ringGeometry, ringMaterial))
@@ -972,6 +1045,8 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
   // 계산에 다시 쓰는 임시 값
   const tmp = new Vector3()
   const quat = new Quaternion()
+  // 천체 지역 좌표의 태양 방향을 구할 때 다시 쓰는 임시 값 (프레임마다 새로 만들지 않게)
+  const inverseSpin = new Quaternion()
 
   // 천체의 장면 위치 (사라졌거나 모르면 null)
   function scenePosition(world: WorldState, id: BodyId): Vector3 | null {
@@ -1102,9 +1177,40 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
     const u = visual.material.uniforms
     u.uSunPos.value.set(0, 0, 0)
     u.uSunColor.value.copy(sunColor)
+    // 태양(원점) 쪽 방향을 자전하는 지역 좌표로: 고리 그림자는 고리 면이 지역 y = 0이라 이 좌표에서 셈
+    u.uSunLocal.value
+      .copy(pos)
+      .negate()
+      .applyQuaternion(inverseSpin.copy(visual.spin.quaternion).invert())
+      .normalize()
     // 받는 햇빛에 따라 밝기 (먼 천체도 보이도록 0.12제곱으로 눌러 씀)
     const s = bodyInsolation(world, id)
     u.uLight.value = s <= 0 ? 0 : clamp(0.2 + 0.9 * s ** 0.12, 0, 1.6)
+    if (visual.ring) visual.ring.uniforms.uLight.value = u.uLight.value
+    // 카메라가 반지름의 8배 안으로 다가가면 고해상도 지도로 바꿈. 미리 받지 않는 파일이라 못 받으면(오프라인) 기본 지도 그대로
+    if (
+      wantsHd(id, ctx.camera.position.distanceTo(pos), visual.radius, {
+        requested: Boolean(visual.hdRequested),
+        smallTextures: env.smallTextures,
+      })
+    ) {
+      visual.hdRequested = true
+      const url = asset(`textures-hd/${id}.webp`)
+      void hdReachable(
+        url,
+        navigator.onLine,
+        typeof caches === 'undefined' ? undefined : (u) => caches.match(u),
+      )
+        .then((ok) => (ok ? loadTextureLater(url) : null))
+        .then((texture) => {
+          if (!texture) return
+          visual.material.userData.hd = true
+          u.uMap.value = texture
+          u.uHasMap.value = 1
+          if (!surfaceUniforms(id).height) u.uTexel.value = texel(texture)
+        })
+        .catch(() => {})
+    }
     u.uTime.value = ctx.elapsed
     // 표면 온도: 250°C부터 달아올라 붉게
     const temp = bodyTemperatureC(world, id) ?? 0
@@ -1125,9 +1231,12 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       if (visual.clouds) {
         const cu = (visual.clouds.material as ShaderMaterial).uniforms
         cu.uOffset.value = (ctx.elapsed * 0.004) % 1
+        // 구름 그림자도 구름과 함께 흐르고, 구름이 사라지면 그림자도 사라짐
+        u.uCloudOffset.value = cu.uOffset.value
         cu.uOpacity.value = cu.uMap.value
           ? clamp(0.85 * world.earth.ocean, 0, 0.85) * (temp > 200 ? 0 : 1)
           : 0
+        u.uHasClouds.value = cu.uMap.value && cu.uOpacity.value > 0 ? 1 : 0
       }
     }
     // 화성: 대기압에 따라 테라포밍된 모습

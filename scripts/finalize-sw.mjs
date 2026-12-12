@@ -7,7 +7,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 const client = new URL('../dist/client/', import.meta.url)
 const swPath = new URL('sw.js', client)
 const PLACEHOLDER =
-  "/* SW_MANIFEST */ { assets: [], textures: 'dev', models: 'dev', statics: 'dev', precache: [] }"
+  "/* SW_MANIFEST */ { assets: [], textures: 'dev', hd: 'dev', models: 'dev', statics: 'dev', precache: [] }"
 
 const assets = (await readdir(new URL('assets/', client)))
   .filter((name) => !name.endsWith('.map'))
@@ -41,6 +41,8 @@ async function filesHash(paths) {
 const textureFiles = await listFolder('textures')
 const modelFiles = await listFolder('models')
 const textures = await filesHash(textureFiles)
+// 고해상도 텍스처는 미리 받지 않지만, 바뀌면 옛 캐시를 지우도록 해시만 셈
+const hd = await filesHash(await listFolder('textures-hd'))
 const models = await filesHash(modelFiles)
 const statics = await filesHash(STATICS)
 
@@ -57,9 +59,9 @@ await writeFile(
   swPath,
   source.replace(
     PLACEHOLDER,
-    `/* SW_MANIFEST */ ${JSON.stringify({ assets, textures, models, statics, precache })}`,
+    `/* SW_MANIFEST */ ${JSON.stringify({ assets, textures, hd, models, statics, precache })}`,
   ),
 )
 console.log(
-  `sw.js: 해시 파일 ${assets.length}개, 미리 받기 ${precache.length}개, 텍스처 ${textures}, 모델 ${models}, 아이콘 ${statics}`,
+  `sw.js: 해시 파일 ${assets.length}개, 미리 받기 ${precache.length}개, 텍스처 ${textures}, 고해상도 ${hd}, 모델 ${models}, 아이콘 ${statics}`,
 )
