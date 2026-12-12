@@ -28,7 +28,7 @@ pnpm storybook           # http://localhost:6106
 ```
 
 - 환경 변수(이름만): `BASE_PATH`(Pages 하위 경로 빌드용, 기본 `/`). 비밀값은 없습니다.
-- 자료 생성 스크립트: `pnpm fonts`(화면 글자를 바꾸면 다시 실행, 원본 글꼴을 바꾸면 `pnpm fonts --all`), `pnpm icons`, `pnpm models`, `pnpm textures`, `pnpm shapes`, `pnpm logotype`, `pnpm screenshots`
+- 자료 생성 스크립트: `pnpm fonts`(화면 글자를 바꾸면 다시 실행, 원본 글꼴을 바꾸면 `pnpm fonts --all`), `pnpm icons`, `pnpm models`, `pnpm textures`, `pnpm textures:hd`, `pnpm heights`, `pnpm shapes`, `pnpm logotype`, `pnpm screenshots`
 
 ## 4. 검사·테스트 명령
 

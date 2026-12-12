@@ -1,6 +1,6 @@
 {
   "name": "original-universe",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.16.1",
@@ -37,6 +37,8 @@
     "models": "node scripts/build-models.mjs",
     "textures": "node scripts/build-textures.mjs",
     "shapes": "node scripts/build-shapes.mjs",
+    "heights": "node scripts/build-heights.mjs",
+    "textures:hd": "node scripts/build-hd-textures.mjs",
     "logotype": "node scripts/build-logotype.mjs",
     "prepare": "husky || true"
   },

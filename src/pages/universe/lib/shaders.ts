@@ -79,17 +79,25 @@ float fbm(vec3 p) {
  * 행성·위성 표면 (텍스처 또는 잡음으로 그린 표면, 밤 불빛, 크레이터, 오로라, 기후 변화).
  * 정점 셰이더는 프래그먼트 셰이더가 쓸 uv·법선·위치를 넘겨 줍니다
  */
+// vEastW·vNorthW: 텍스처 u(동쪽)·v(북쪽)가 늘어나는 방향을 세계 좌표로. 프래그먼트 셰이더에는 modelMatrix가 없어서
+// 높이 지도로 법선을 기울이거나 구름 그림자를 옮길 때 쓸 방향을 여기서 넘깁니다(극에서는 외적이 0이라 x축으로 대신)
 export const planetVertex = /* glsl */ `
 varying vec3 vWorldPos;
 varying vec3 vNormalW;
 varying vec3 vLocal;
 varying vec2 vUv;
+varying vec3 vEastW;
+varying vec3 vNorthW;
 void main() {
   vUv = uv;
   vLocal = normalize(position);
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWorldPos = wp.xyz;
   vNormalW = normalize(mat3(modelMatrix) * normal);
+  vec3 e = cross(vec3(0.0, 1.0, 0.0), vLocal);
+  e = length(e) < 1e-4 ? vec3(1.0, 0.0, 0.0) : normalize(e);
+  vEastW = normalize(mat3(modelMatrix) * e);
+  vNorthW = normalize(mat3(modelMatrix) * cross(vLocal, e));
   gl_Position = projectionMatrix * viewMatrix * wp;
 }
 `
@@ -104,10 +112,31 @@ export const MAX_MARKS = 8
 // 지구 밤 불빛 → 뜨거운 표면의 용암 빛(uHeat) → 위도 약 67° 띠의 오로라(uAurora).
 // 천체마다 셰이더를 따로 두지 않고 uniform 값으로 켜고 끕니다.
 // (설명을 GLSL 문자열 밖에 두는 까닭: 문자열 안 한글은 묶음 크기와 화면 글꼴 글자 수에 들어갑니다)
+//
+// 1.18.0에서 더한 것 (모두 uniform이 0이면 꺼져 예전 모습 그대로):
+// - 표면 굴곡(uBump): 높이 지도(uHeight, 없으면 표면 사진의 밝기)의 이웃 텍셀 차이로 법선을 동쪽·북쪽으로 기울여
+//   낮밤 경계에서 산·충돌구가 입체로 보이게 합니다. 낮밤 경계(day)는 기울이기 전 법선으로 정해 경계가 지저분해지지 않게 함
+// - 바다 반사(uOcean): 파란 바다에만 블린-퐁 반사광. 바다가 마르거나 얼면 꺼짐
+// - 구름 그림자(uHasClouds): 지표에서 태양 쪽으로 조금 옮긴 자리의 구름 양만큼 어둡게 (구름층 높이를 반지름의 약 1.2%로 봄)
+// - 고리 그림자(uRing = 안쪽·바깥 반지름·켜짐): 지표에서 태양으로 가는 빛이 고리 면(지역 y = 0)을 지나면 그 자리 고리 알파만큼 어둡게.
+//   uSunLocal은 천체 지역 좌표의 태양 방향이라 JS가 매 프레임 넘김
+// - 가장자리 대기빛(uHaze = 색·세기): 시선이 스치는 가장자리의 낮 쪽에 대기 색 빛을 엷게 더함
 export const planetFragment = /* glsl */ `
 ${NOISE}
 uniform sampler2D uMap;
 uniform float uHasMap;
+uniform sampler2D uHeight;
+uniform float uHasHeight;
+uniform float uBump;
+uniform vec2 uTexel;
+uniform float uOcean;
+uniform sampler2D uClouds;
+uniform float uHasClouds;
+uniform float uCloudOffset;
+uniform vec3 uRing;
+uniform sampler2D uRingMap;
+uniform vec3 uSunLocal;
+uniform vec4 uHaze;
 uniform sampler2D uNight;
 uniform float uHasNight;
 uniform vec3 uColorA;
@@ -132,6 +161,13 @@ varying vec3 vWorldPos;
 varying vec3 vNormalW;
 varying vec3 vLocal;
 varying vec2 vUv;
+varying vec3 vEastW;
+varying vec3 vNorthW;
+
+float heightAt(vec2 uv) {
+  if (uHasHeight > 0.5) return texture2D(uHeight, uv).r;
+  return dot(texture2D(uMap, uv).rgb, vec3(0.299, 0.587, 0.114));
+}
 
 vec3 surface() {
   if (uHasMap > 0.5) return texture2D(uMap, vUv).rgb;
@@ -148,9 +184,19 @@ vec3 surface() {
 void main() {
   vec3 N = normalize(vNormalW);
   vec3 L = normalize(uSunPos - vWorldPos);
+  vec3 V = normalize(cameraPosition - vWorldPos);
   float ndl = dot(N, L);
   float day = smoothstep(-0.08, 0.22, ndl);
   vec3 albedo = surface();
+  vec3 E = normalize(vEastW);
+  vec3 No = normalize(vNorthW);
+
+  vec3 Nb = N;
+  if (uBump > 0.0 && (uHasMap > 0.5 || uHasHeight > 0.5)) {
+    float hx = heightAt(vUv + vec2(uTexel.x, 0.0)) - heightAt(vUv - vec2(uTexel.x, 0.0));
+    float hy = heightAt(vUv + vec2(0.0, uTexel.y)) - heightAt(vUv - vec2(0.0, uTexel.y));
+    Nb = normalize(N - uBump * (hx * E + hy * No));
+  }
 
   float ocean = smoothstep(0.02, 0.12, albedo.b - max(albedo.r, albedo.g));
   albedo = mix(albedo, vec3(0.62, 0.55, 0.46) * (0.7 + 0.3 * albedo.b), ocean * uDry);
@@ -183,8 +229,37 @@ void main() {
     }
   }
 
-  float light = uLight * max(ndl, 0.0);
+  float shade = 1.0;
+  if (uHasClouds > 0.5) {
+    float cosLat = max(sqrt(1.0 - lat * lat), 0.2);
+    vec2 shift = vec2(dot(L, E) / (6.2832 * cosLat), dot(L, No) / 3.1416) * 0.012;
+    vec2 cuv = vUv + shift;
+    float cloud = smoothstep(0.3, 0.9, texture2D(uClouds, vec2(fract(cuv.x + uCloudOffset), cuv.y)).a);
+    shade *= 1.0 - 0.3 * cloud;
+  }
+  if (uRing.z > 0.5 && abs(uSunLocal.y) > 1e-4) {
+    float t = -vLocal.y / uSunLocal.y;
+    if (t > 0.0) {
+      float r = length((vLocal + uSunLocal * t).xz);
+      if (r > uRing.x && r < uRing.y) {
+        float a = texture2D(uRingMap, vec2((r - uRing.x) / (uRing.y - uRing.x), 0.5)).a;
+        shade *= 1.0 - 0.8 * a;
+      }
+    }
+  }
+
+  float light = uLight * max(dot(Nb, L), 0.0) * smoothstep(-0.05, 0.08, ndl) * shade;
   vec3 color = albedo * (uSunColor * light + 0.035);
+  if (uOcean > 0.0) {
+    float wet = ocean * (1.0 - uDry) * (1.0 - clamp(uIce * (0.6 + lat), 0.0, 1.0)) * (1.0 - uTerraform);
+    vec3 H = normalize(L + V);
+    float glint = pow(max(dot(N, H), 0.0), 220.0) * 0.55 + pow(max(dot(N, H), 0.0), 40.0) * 0.05;
+    color += uSunColor * glint * wet * uOcean * uLight * max(ndl, 0.0) * shade;
+  }
+  if (uHaze.a > 0.0) {
+    float rim = pow(1.0 - max(dot(N, V), 0.0), 5.0);
+    color += uHaze.rgb * uLight * rim * uHaze.a * smoothstep(0.0, 0.35, ndl) * 0.6;
+  }
   if (uHasNight > 0.5) {
     vec3 lights = texture2D(uNight, vUv).rgb;
     color += lights * vec3(1.0, 0.82, 0.55) * (1.0 - day) * uCityLights * (1.0 - uDry) * (1.0 - uIce);
@@ -216,12 +291,15 @@ void main() {
 }
 `
 
-// 시선이 스치는 가장자리일수록, 그리고 태양 쪽일수록 밝게
+// 시선이 스치는 가장자리일수록, 그리고 태양 쪽일수록 밝게.
+// 1.18.0: 낮밤 경계 근처(태양 방향과 거의 수직인 띠)는 빛이 대기를 길게 지나 노을 색(uSunset, 지구 주황·화성 파랑)으로 물들고,
+// 태양을 등지고 볼 때(햇빛이 대기를 뚫고 나옴) 앞쪽 산란으로 가장자리가 조금 더 밝아집니다
 export const atmosphereFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform float uStrength;
 uniform vec3 uSunPos;
 uniform vec3 uCenter;
+uniform vec4 uSunset;
 varying vec3 vNormalW;
 varying vec3 vWorldPos;
 void main() {
@@ -229,9 +307,45 @@ void main() {
   vec3 N = normalize(vNormalW);
   float rim = pow(clamp(1.0 + dot(V, N) * 1.15, 0.0, 1.0), 2.6);
   vec3 L = normalize(uSunPos - uCenter);
-  float lit = smoothstep(-0.45, 0.5, dot(normalize(vWorldPos - uCenter), L));
-  float a = rim * uStrength * (0.15 + 0.85 * lit);
-  gl_FragColor = vec4(uColor * a, a);
+  float sl = dot(normalize(vWorldPos - uCenter), L);
+  float lit = smoothstep(-0.45, 0.5, sl);
+  float band = exp(-pow((sl + 0.05) / 0.22, 2.0));
+  vec3 col = mix(uColor, uSunset.rgb, band * uSunset.a);
+  float forward = pow(max(dot(-V, L), 0.0), 6.0);
+  float a = rim * uStrength * (0.15 + 0.85 * lit + 0.6 * forward * smoothstep(-0.3, 0.1, sl));
+  gl_FragColor = vec4(col * a, a);
+}
+`
+
+// 토성 고리: 고리 텍스처(알파가 고리 밀도)를 받는 빛의 세기로 칠하고, 행성이 가리는 곳은 그림자로.
+// vLocal은 천체 지역 좌표(행성 반지름 = 1)라 태양 방향 uSunLocal로 쏜 반직선이 반지름 1 구와 만나는지만 보면 됩니다
+export const ringVertex = /* glsl */ `
+varying vec3 vLocal;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vLocal = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+
+export const ringFragment = /* glsl */ `
+uniform sampler2D uMap;
+uniform float uHasMap;
+uniform vec3 uColor;
+uniform float uOpacity;
+uniform vec3 uSunLocal;
+uniform float uLight;
+varying vec3 vLocal;
+varying vec2 vUv;
+void main() {
+  vec4 tex = uHasMap > 0.5 ? texture2D(uMap, vUv) : vec4(uColor, 1.0);
+  float b = dot(vLocal, uSunLocal);
+  float c = dot(vLocal, vLocal) - 1.0;
+  float shadow = (b < 0.0 && b * b - c > 0.0) ? 0.1 : 1.0;
+  float lit = mix(0.75, 1.0, clamp(uLight, 0.0, 1.0)) * shadow;
+  gl_FragColor = vec4(tex.rgb * lit, tex.a * uOpacity);
+  #include <colorspace_fragment>
 }
 `
 
