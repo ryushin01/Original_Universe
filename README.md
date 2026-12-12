@@ -143,11 +143,11 @@ src/
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [아키텍처](docs/ARCHITECTURE.md)                                  | 구성, 데이터 흐름, 렌더링 경로, 지연 불러오기, 오프라인                              |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md)                    | 처음 열기, 대체 경로, 한 프레임, 고르기, 재해, 저장·공유, 오프라인                   |
-| [개발 가이드](docs/development.md)                                | 구조, 상태, 시뮬레이션 모델, 신화 모드·우주 대전, 렌더링, 글꼴, 주석, 테스트, 접근성 |
+| [개발 가이드](docs/DEVELOPMENT.md)                                | 구조, 상태, 시뮬레이션 모델, 신화 모드·우주 대전, 렌더링, 글꼴, 주석, 테스트, 접근성 |
 | [디자인 시스템](docs/DESIGN_SYSTEM.md)                            | 토큰, 글꼴, 공용 컴포넌트, 접근성 규칙                                               |
 | [데이터 출처](docs/data-sources.md)                               | 궤도 요소·텍스처·천체 자료·3D 모델과 라이선스                                        |
 | [성능](docs/performance.md)                                       | 묶음 크기 예산, Lighthouse 측정 결과, 메모리                                         |
-| [배포](docs/deployment.md)                                        | GitHub Pages 배포, 하위 경로, 서비스 워커 캐시                                       |
+| [배포](docs/DEPLOYMENT.md)                                        | GitHub Pages 배포, 하위 경로, 서비스 워커 캐시                                       |
 | [운영 런북](docs/RUNBOOK.md)                                      | 확인할 곳, 심각도, 되돌리기, 자주 겪는 상황                                          |
 | [기술 결정](docs/adr/001-prerendered-solid-with-render-worker.md) | 사전 렌더링한 Solid 화면과 워커 렌더링을 고른 까닭                                   |
 | [로드맵](ROADMAP.md) · [보안](SECURITY.md)                        | 마일스톤과 다음 후보 · 취약점 제보와 비밀값 기준                                     |
@@ -162,7 +162,7 @@ src/
 | 학교안심 별빛하늘    | 한글 큰 제목 (패널 제목, 천체 이름, 결과 창 제목)                            | Bold                | 한국교육학술정보원(KERIS), 디자인 헤움디자인(허원준) | SIL OFL 1.1 | [학교 안심폰트](https://copyright.keris.or.kr/wft/fntDwnld)                     |
 | Herr Von Muellerhoff | 소개 화면의 필기체 로고 (글자 윤곽만 그림으로 씀, 글꼴 파일은 배포하지 않음) | Regular             | Alejandro Paul (Sudtipos)                            | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Herr+Von+Muellerhoff)          |
 
-모든 글꼴을 저장소에 넣어 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 프리젠테이션은 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. 학교안심 별빛하늘은 한글 큰 제목에 쓰는 한글(패널 제목·천체 이름 등)만 담은 파일 하나(약 20KB)를 씁니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/freesentation/OFL.txt`, `scripts/fonts/byeolbichhaneul/OFL.txt`에 있습니다.
+모든 글꼴을 저장소에 넣어 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 프리젠테이션은 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. 학교안심 별빛하늘은 한글 큰 제목에 쓰는 한글(패널 제목·천체 이름 등)만 담은 파일 하나(약 20KB)를 씁니다([개발 가이드](docs/DEVELOPMENT.md#글꼴)). 라이선스 전문은 `scripts/fonts/freesentation/OFL.txt`, `scripts/fonts/byeolbichhaneul/OFL.txt`에 있습니다.
 
 ## 출처
 

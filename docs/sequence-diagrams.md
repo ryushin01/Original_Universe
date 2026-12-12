@@ -1,6 +1,6 @@
 # 시퀀스 다이어그램
 
-주요 흐름을 차례대로 그립니다. 구조와 까닭은 [아키텍처](ARCHITECTURE.md), 자세한 설명은 [개발 가이드](development.md)에 있습니다. GitHub는 Mermaid 그림을 바로 보여 줍니다.
+주요 흐름을 차례대로 그립니다. 구조와 까닭은 [아키텍처](ARCHITECTURE.md), 자세한 설명은 [개발 가이드](DEVELOPMENT.md)에 있습니다. GitHub는 Mermaid 그림을 바로 보여 줍니다.
 
 ## 1. 처음 열기: 사전 렌더링 → hydrate → 3D 준비
 
