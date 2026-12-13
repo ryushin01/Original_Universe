@@ -33,6 +33,13 @@ describe('TimeControls', () => {
     expect(slider).toHaveAccessibleDescription(/행성 위치를 멈추고/)
   })
 
+  it('느린 속도에서 시각은 날짜와 따로 보여 숫자 폭에 따라 줄이 바뀌지 않는다', () => {
+    render(() => <TimeControls />)
+    // 날짜와 시각이 각자 요소에 있어야 시각을 늘 다음 줄에 둘 수 있음
+    expect(screen.getByText(/^\d{4}\.\d{2}\.\d{2}$/)).toBeInTheDocument()
+    expect(screen.getByText(/^\d{2}:\d{2}$/)).toBeInTheDocument()
+  })
+
   it('먼 미래의 날짜는 몇 년 후로 보여 준다', () => {
     __setWorldForTest(initialWorld(2026 + 1.2e9))
     render(() => <TimeControls />)

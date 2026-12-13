@@ -24,6 +24,13 @@ export function TimeControls() {
       : isOrbitFrozen(speed())
         ? t('time.frozen')
         : t('time.moving')
+  const date = () => formatSimDate(world().year, locale())
+  // 시각까지 붙인 글자에서 날짜 뒤('HH:MM')만 떼어 냄. 먼 미래('N년 후')는 시각이 없어 빈 글자
+  const time = () => {
+    if (speed() > 1) return ''
+    const full = formatSimDate(world().year, locale(), true)
+    return full === date() ? '' : full.slice(date().length).trim()
+  }
   return (
     <section aria-labelledby="time-title" class={styles.block}>
       <h3 id="time-title" class={styles.heading}>
@@ -59,10 +66,12 @@ export function TimeControls() {
         </button>
         <p class={styles.date}>
           <span class="label-caps">{t('time.date')}</span>
-          {/* 느린 속도에서는 시각까지 보여 줌 */}
-          <span class={styles.dateValue}>
-            {formatSimDate(world().year, locale(), speed() <= 1)}
-          </span>
+          <span class={styles.dateValue}>{date()}</span>
+          {/* 느린 속도에서는 시각까지 보여 줌. 날짜 글꼴(Audiowide)은 숫자 폭이 제각각이라
+              한 줄에 이어 쓰면 숫자에 따라 줄바꿈이 생겼다 없어졌다 하므로 늘 다음 줄에 둠 */}
+          <Show when={time()}>
+            <span class={cn(styles.dateValue, styles.dateTime)}>{time()}</span>
+          </Show>
           <span class={styles.small}>
             {t('time.sunAge', {
               age: formatYears(

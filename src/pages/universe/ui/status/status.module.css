@@ -87,6 +87,12 @@
   line-height: 1.15;
 }
 
+/* 시각: 날짜 아래 줄에 따로 (숫자 폭에 따라 줄 수가 바뀌지 않게) */
+.dateTime {
+  display: block;
+  margin-top: -0.1rem;
+}
+
 .small {
   font-size: 0.8125rem;
   color: var(--muted);
