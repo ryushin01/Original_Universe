@@ -188,4 +188,13 @@ sequenceDiagram
   B->>SW: fetch(assets·텍스처·모델)
   SW->>C: 캐시 먼저
   C-->>B: 응답 → 3D까지 뜸
+  Note over B,C: 천체에 다가가면 고해상도 지도(textures-hd, 미리 받지 않음)
+  B->>C: 오프라인이면 먼저 캐시에 있는지 확인(hdReachable)
+  alt 예전에 받아 캐시에 있음
+    B->>SW: fetch(textures-hd/…)
+    SW->>C: 캐시 먼저
+    C-->>B: 고해상도로 바꿔 끼움
+  else 캐시에 없음
+    Note over B: 요청하지 않고 기본 지도 그대로 (실패한 요청 없음)
+  end
 ```

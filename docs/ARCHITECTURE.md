@@ -43,7 +43,7 @@ Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScri
 
 ## 오프라인
 
-실행 중 외부 요청이 없고, 서비스 워커가 설치 때 `assets/`·텍스처·모델·아이콘(약 8 MB)을 받아 둡니다. 서버까지 끊긴 다시 방문에서도 3D가 뜹니다(`docs/DEPLOYMENT.md`).
+실행 중 외부 요청이 없고, 서비스 워커가 설치 때 `assets/`·텍스처·모델·아이콘(약 10 MB)을 받아 둡니다. 다가갈 때만 쓰는 고해상도 지도(`textures-hd/`, 약 4 MB)는 처음 쓸 때 받아 캐시에 남깁니다. 서버까지 끊긴 다시 방문에서도 3D가 뜹니다(`docs/DEPLOYMENT.md`).
 
 첫 화면에서 바로 쓰는 앱 코드는 `vite.config.ts`의 `codeSplitting.groups`로 한 조각(`app-*.js`)에 모읍니다. 그대로 두면 Rolldown이 따로 받는 조각과 함께 쓰는 모듈을 작은 조각 여러 개로 나눠 압축 효율이 떨어집니다. 새로 뗄 모듈은 그 설정의 `LATER` 목록에도 더합니다.
 
