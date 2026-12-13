@@ -36,9 +36,10 @@ test.describe('첫 화면', () => {
     })
     // 둘러보기: 지금 구간이 메뉴에 표시되고, 시뮬레이터 영역은 inert
     const tour = page.getByRole('navigation', { name: '소개 둘러보기' })
-    await expect(
-      tour.getByRole('link', { name: '태양', exact: true }),
-    ).toHaveAttribute('aria-current', 'true')
+    await expect(tour.getByRole('link', { name: '지구' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
     const panels = page
       .locator('main > div')
       .filter({ has: page.locator('#controls') })
@@ -46,9 +47,9 @@ test.describe('첫 화면', () => {
     await expect(page.locator('#stage')).toHaveAttribute('inert', '')
     await expect(panels).toHaveAttribute('inert', '')
     await axe(page, 'intro')
-    // 아래 구간 표시로 지구, 메뉴로 마지막 구간(우리 은하)
+    // 아래 구간 표시로 달, 메뉴로 마지막 구간(우리 은하)
     await page.getByRole('button', { name: '다음 구간' }).click()
-    await expect(tour.getByRole('link', { name: '지구' })).toHaveAttribute(
+    await expect(tour.getByRole('link', { name: '달' })).toHaveAttribute(
       'aria-current',
       'true',
     )
@@ -484,7 +485,7 @@ test.describe('시뮬레이션 흐름', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(
       page
-        .locator('#intro-sun')
+        .locator('#intro-earth')
         .getByRole('button', { name: 'Start exploring', exact: true }),
     ).toBeAttached()
   })

@@ -4,7 +4,7 @@
 import type { ScaleId } from '../../model/view'
 import type { MessageKey } from '../i18n'
 
-// 구간 id: 태양 → 지구 → 달 → 태양계 → 우리 은하 (1.20.0에서 사용자가 정한 다섯 칸)
+// 구간 id: 지구 → 달 → 태양 → 태양계 → 우리 은하 (1.20.0에서 사용자가 정한 다섯 칸, 1.20.1에서 지구·달·태양 순으로)
 export type StopId = 'sun' | 'earth' | 'moon' | 'solar' | 'galaxy'
 
 /** 소개 둘러보기의 한 구간: 스크롤해 머물면 카메라가 그 천체(또는 규모 전체)로 갑니다 */
@@ -28,21 +28,12 @@ export interface JourneyStop {
 // 첫 구간은 로고가 제목인 첫 화면이고, 처음·마지막 구간에 시작 버튼이 있습니다(IntroJourney가 순서로 가려냄)
 export const JOURNEY: readonly JourneyStop[] = [
   {
-    id: 'sun',
-    scale: 'solar',
-    focus: 'sun',
-    nav: 'intro.sun.nav',
-    place: 'intro.sun.place',
-    body: 'page.lead',
-  },
-  {
     id: 'earth',
     scale: 'solar',
     focus: 'earth',
     nav: 'intro.earth.nav',
     place: 'intro.earth.place',
-    title: 'intro.earth.title',
-    body: 'intro.earth.body',
+    body: 'page.lead',
   },
   {
     id: 'moon',
@@ -52,6 +43,15 @@ export const JOURNEY: readonly JourneyStop[] = [
     place: 'intro.moon.place',
     title: 'intro.moon.title',
     body: 'intro.moon.body',
+  },
+  {
+    id: 'sun',
+    scale: 'solar',
+    focus: 'sun',
+    nav: 'intro.sun.nav',
+    place: 'intro.sun.place',
+    title: 'intro.sun.title',
+    body: 'intro.sun.body',
   },
   {
     // 천체 하나가 아니라 태양계 전체를 봄

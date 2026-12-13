@@ -39,7 +39,7 @@ function flyTo(stop: JourneyStop) {
 }
 
 /**
- * 소개 둘러보기: 스크롤하면 태양 → 지구 → 달 → 태양계 → 우리 은하로 카메라가 옮겨 가고,
+ * 소개 둘러보기: 스크롤하면 지구 → 달 → 태양 → 태양계 → 우리 은하로 카메라가 옮겨 가고,
  * 구간마다 천체 좌표 표지와 기능 소개가 나옵니다. 오른쪽 아래에서 구간을 오갈 수 있음
  */
 export function IntroJourney(props: { onStart: () => void }) {
