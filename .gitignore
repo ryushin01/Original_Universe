@@ -23,3 +23,6 @@ lhci-report
 
 # Playwright MCP 스냅샷
 .playwright-mcp
+
+# 천체 3D 모델 원본 (pnpm bodies가 public/models/bodies/로 줄여 씀, 원본은 커밋하지 않음)
+scripts/bodies/*.glb

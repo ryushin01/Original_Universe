@@ -1,7 +1,7 @@
 # ORIGINAL UNIVERSE - 우주 환경·재해 대응 시뮬레이터
 
 [![CI](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.20.1-7c9cff)
+![version](https://img.shields.io/badge/version-1.21.0-7c9cff)
 
 태양계에서 우주 거대 구조까지 오가며 소행성 충돌, 태양 폭풍, 초신성·감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화, 신화 속 우주적 존재의 격돌을 일으키고 다이슨 스웜·링월드·궤도 이동 같은 우주 구조물로 대응해 보는 3D 우주 시뮬레이터입니다. [TerraNova](https://github.com/ryushin01/TerraNova)의 우주판입니다.
 
@@ -104,26 +104,54 @@ pnpm dev    # http://localhost:3100
 
 `.env`나 비밀값 없이 바로 돌고, 글꼴·3D 모델·텍스처를 모두 저장소에서 내려주어 인터넷이 끊겨도 모든 화면이 뜹니다(모든 E2E가 외부 요청을 막고 돌며, `e2e/offline.spec.ts`가 처음 방문과 설치 뒤 서버까지 끊긴 다시 방문을 확인).
 
-| 명령                                   | 설명                                                                                       |
-| -------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm build` / `pnpm preview`          | 정적 사이트 빌드와 첫 화면 사전 렌더링(`dist/client`) / 빌드 결과 실행                     |
-| `pnpm build:all`                       | 사이트와 Storybook을 함께 빌드 (하위 경로는 `BASE_PATH=/Original_Universe/`)               |
-| `pnpm lint` / `lint:fsd` / `typecheck` | ESLint / FSD 구조 검사 / 타입 검사                                                         |
-| `pnpm check`                           | CI와 같은 검사를 한 번에 (`check:static`·`check:e2e`·`check:visual`·`check:lighthouse`)    |
-| `pnpm test`                            | 천체 역학·재해·엔진 단위 테스트와 컴포넌트 테스트                                          |
-| `pnpm test:coverage`                   | 커버리지(로직 계층 80%, 전체 기준선)                                                       |
-| `pnpm size`                            | 묶음 크기 예산 검사 (먼저 `build` 필요)                                                    |
-| `pnpm check:visual`                    | 시각 회귀: Playwright 공식 Docker 이미지에서 화면·스토리 비교 (Docker 필요)                |
-| `pnpm test:e2e`                        | 프로덕션 빌드 E2E·접근성 검사 (먼저 `build` 필요)                                          |
-| `pnpm lighthouse`                      | Lighthouse CI 점수 검사 (먼저 `build` 필요)                                                |
-| `pnpm storybook`                       | Storybook 개발 서버 (`http://localhost:6106`)                                              |
-| `pnpm fonts`                           | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤)                                             |
-| `pnpm logotype`                        | 소개 화면의 필기체 로고 윤곽 다시 만들기                                                   |
-| `pnpm models`                          | 우주적 존재 3D 모델 받아 가공하기 (`scripts/models/sources.json`)                          |
-| `pnpm textures`                        | 위성·왜행성·태양 텍스처 받아 가공하기 (libwebp의 `cwebp`·`dwebp` 필요)                     |
-| `pnpm textures:hd`                     | 고해상도·구름 지도 받아 만들기 (다가갈 때만 받는 `public/textures-hd/`)                    |
-| `pnpm heights`                         | 실제 고도로 높이 지도 만들기 (달·화성·지구·수성·세레스, `HEIGHTS_DIR`로 받아 둔 원본 사용) |
-| `pnpm screenshots`                     | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                   |
+| 명령                                   | 설명                                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm build` / `pnpm preview`          | 정적 사이트 빌드와 첫 화면 사전 렌더링(`dist/client`) / 빌드 결과 실행                        |
+| `pnpm build:all`                       | 사이트와 Storybook을 함께 빌드 (하위 경로는 `BASE_PATH=/Original_Universe/`)                  |
+| `pnpm lint` / `lint:fsd` / `typecheck` | ESLint / FSD 구조 검사 / 타입 검사                                                            |
+| `pnpm check`                           | CI와 같은 검사를 한 번에 (`check:static`·`check:e2e`·`check:visual`·`check:lighthouse`)       |
+| `pnpm test`                            | 천체 역학·재해·엔진 단위 테스트와 컴포넌트 테스트                                             |
+| `pnpm test:coverage`                   | 커버리지(로직 계층 80%, 전체 기준선)                                                          |
+| `pnpm size`                            | 묶음 크기 예산 검사 (먼저 `build` 필요)                                                       |
+| `pnpm check:visual`                    | 시각 회귀: Playwright 공식 Docker 이미지에서 화면·스토리 비교 (Docker 필요)                   |
+| `pnpm test:e2e`                        | 프로덕션 빌드 E2E·접근성 검사 (먼저 `build` 필요)                                             |
+| `pnpm lighthouse`                      | Lighthouse CI 점수 검사 (먼저 `build` 필요)                                                   |
+| `pnpm storybook`                       | Storybook 개발 서버 (`http://localhost:6106`)                                                 |
+| `pnpm fonts`                           | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤)                                                |
+| `pnpm logotype`                        | 소개 화면의 필기체 로고 윤곽 다시 만들기                                                      |
+| `pnpm models`                          | 우주적 존재 3D 모델 받아 가공하기 (`scripts/models/sources.json`)                             |
+| `pnpm textures`                        | 위성·왜행성·태양 텍스처 받아 가공하기 (libwebp의 `cwebp`·`dwebp` 필요)                        |
+| `pnpm textures:hd`                     | 고해상도·구름 지도 받아 만들기 (다가갈 때만 받는 `public/textures-hd/`)                       |
+| `pnpm heights`                         | 실제 고도로 높이 지도 만들기 (달·화성·지구·수성·세레스, `HEIGHTS_DIR`로 받아 둔 원본 사용)    |
+| `pnpm bodies`                          | `scripts/bodies/`에 넣은 천체 3D 모델(GLB)을 장면에 맞게 줄여 넣기 (아래 천체 3D 모델 바꾸기) |
+| `pnpm screenshots`                     | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                      |
+
+### 천체 3D 모델 바꾸기
+
+지구·달·화성 같은 천체를 직접 구한 3D 모델로 바꿀 수 있습니다. 모델의 **모양과 텍스처**를 쓰고, 빛·그림자·구름·밤 불빛·일식·재해 흔적 같은 효과는 그대로 입힙니다.
+
+1. GLB 파일을 `scripts/bodies/<천체 id>.glb`로 넣습니다. 천체 id: `sun`, `mercury`, `venus`, `earth`, `moon`, `mars`, `ceres`, `jupiter`, `io`, `europa`, `ganymede`, `callisto`, `saturn`, `titan`, `uranus`, `neptune`, `pluto`, `halley`, `apophis` (원본 GLB는 커밋하지 않음)
+2. `scripts/bodies/sources.json`에 출처를 적습니다.
+   ```json
+   {
+     "bodies": [
+       {
+         "id": "earth",
+         "title": "모델 이름",
+         "author": "만든 사람",
+         "license": "CC BY 4.0",
+         "url": "https://…"
+       }
+     ]
+   }
+   ```
+   선택 항목: `turn`·`tilt`(모델을 세로축·가로축으로 돌릴 각도, 도), `textureSize`(텍스처 가로 크기, 기본 2048), `keepRings`(고리를 남길지, 기본 `false`. 장면이 고리를 따로 그리므로 납작한 부분은 기본으로 뺌)
+3. `pnpm bodies`를 돌리면 `public/models/bodies/`에 모양(GLB)과 텍스처(WebP)가 생기고 장면이 읽는 목록(`bodyModels.ts`)이 바뀝니다. `pnpm dev`로 확인하고, 아래 [출처](#출처) 표에도 한 줄 적은 뒤 PR로 올리면 배포됩니다.
+4. 되돌리려면 GLB를 지우고 `pnpm bodies`를 다시 돌립니다.
+
+- 모델은 가운데를 맞추고 가장 먼 점을 천체 반지름에 맞춰 크기를 정합니다. 북극이 위(+Y)인 모델을 기준으로 하고, 다르면 `tilt`로 세웁니다.
+- 효과에 쓰는 지도(실제 고도·구름·밤 불빛 등)는 모델 UV와 상관없이 경위도로 입혀집니다. 모델 텍스처가 없으면 지금 텍스처를 그대로 씁니다.
+- 출처(제목·작가·라이선스·주소)가 없으면 `pnpm bodies`와 테스트가 실패합니다. 라이선스는 상업 이용 제한이 없는 것(CC0, CC BY 등)을 권합니다.
 
 ## 프로젝트 구조
 

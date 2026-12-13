@@ -144,6 +144,7 @@ import { createBeingLayer } from './beings/BeingLayer'
 import { SHAPES, loadRealShape, makeShapeGeometry } from './shapes'
 import { createWarLayer } from './war/WarLayer'
 import { createCivFleetLayer } from './civ/CivFleetLayer'
+import { loadBodyModel } from './bodyModel'
 import {
   MAX_OCCLUDERS,
   hdReachable,
@@ -258,6 +259,8 @@ function makePlanetMaterial(id: BodyId) {
       // 낮 지도와 밤 지도 (불러오면 채움)
       uMap: { value: null },
       uHasMap: { value: 0 },
+      // 사용자가 넣은 3D 모델의 텍스처면 1 (모델 UV로 읽음)
+      uModelMap: { value: 0 },
       uNight: { value: null },
       uHasNight: { value: 0 },
       // 잡음 표면의 두 색·크기·능선
@@ -533,10 +536,29 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
     // 실제 모양 모델을 불러오면 근사 모양과 바꿈. void는 "이 Promise를 일부러 기다리지 않는다"는 표시
     if (shape)
       void loadRealShape(id).then((real) => {
-        if (!real) return
+        // 사용자가 넣은 3D 모델이 먼저 와 있으면 그것을 둠
+        if (!real || mesh.userData.model) return
         mesh.geometry.dispose()
         mesh.geometry = real
       })
+    // 사용자가 넣은 3D 모델(scripts/bodies → pnpm bodies)이 있으면 모양과 텍스처를 바꿔 끼움. 효과는 그대로
+    void loadBodyModel(id)
+      .then((model) => {
+        if (!model) return
+        mesh.geometry.dispose()
+        mesh.geometry = model.geometry
+        mesh.userData.model = true
+        if (model.texture)
+          void loadTexture(model.texture).then((texture) => {
+            material.userData.model = true
+            material.uniforms.uMap.value = texture
+            material.uniforms.uHasMap.value = 1
+            material.uniforms.uModelMap.value = 1
+            // 높이 지도가 없으면 굴곡을 사진 밝기로 어림하는데, 모델 텍스처는 경위도 지도가 아니라 끔
+            if (!surfaceUniforms(id).height) material.uniforms.uBump.value = 0
+          })
+      })
+      .catch(() => {})
     // 반지름 1짜리 공을 화면 반지름만큼 키움
     spin.scale.setScalar(radius)
     group.add(spin)
@@ -566,8 +588,8 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
         body.kind === 'planet' || id === 'moon' ? loadTexture : loadTextureLater
       load(asset(`textures/${name}.webp`))
         .then((texture) => {
-          // 고해상도 지도가 먼저 와 있으면 덮어쓰지 않음
-          if (material.userData.hd) return
+          // 고해상도 지도나 사용자 모델의 텍스처가 먼저 와 있으면 덮어쓰지 않음
+          if (material.userData.hd || material.userData.model) return
           material.uniforms.uMap.value = texture
           material.uniforms.uHasMap.value = 1
           // 높이 지도가 따로 없으면 이 지도의 밝기로 굴곡을 어림하므로 이웃 텍셀 거리를 이 지도 크기에 맞춤
@@ -1248,10 +1270,13 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       void loadHd(`${id}.webp`)
         .then((texture) => {
           if (!texture) return
-          visual.material.userData.hd = true
-          u.uMap.value = texture
-          u.uHasMap.value = 1
-          if (!surfaceUniforms(id).height) u.uTexel.value = texel(texture)
+          // 사용자 모델의 텍스처가 있으면 낮 지도는 그대로 두고(밤 불빛·구름은 아래에서 바꿈)
+          if (!visual.material.userData.model) {
+            visual.material.userData.hd = true
+            u.uMap.value = texture
+            u.uHasMap.value = 1
+            if (!surfaceUniforms(id).height) u.uTexel.value = texel(texture)
+          }
           // 지구는 밤 불빛과 구름도 4K로 (파일마다 받을 수 있는지 따로 확인: 오프라인이면 캐시에 있는 것만)
           if (id === 'earth') {
             void loadHd('earth-lights.webp')
