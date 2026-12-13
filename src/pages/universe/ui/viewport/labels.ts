@@ -11,17 +11,56 @@ import type { LabelPosition } from '../scene/types'
  */
 const applied = new WeakMap<HTMLElement, string>()
 
-/** 엔진이 계산한 위치로 이름표를 옮기고, 목록에 없는(화면 밖·숨김) 이름표는 감춥니다. */
+/** 이름표끼리 이만큼(px) 떨어져 있어야 겹치지 않은 것으로 봅니다 */
+const LABEL_GAP = 2
+
+/**
+ * 엔진이 계산한 위치로 이름표를 옮기고, 목록에 없는(화면 밖·숨김) 이름표는 감춥니다.
+ * 먼저 자리 잡은 이름표와 겹치는 이름표도 감춥니다(고른 천체가 먼저, 나머지는 받은 순서).
+ */
 export function placeLabels(
   elements: Map<string, HTMLElement>,
   positions: LabelPosition[],
+  selectedId?: string | null,
 ) {
+  // 고른 천체의 이름표가 가려지지 않도록 맨 앞으로 (sort는 같은 값끼리 순서를 지킴)
+  const ordered = selectedId
+    ? [...positions].sort(
+        (a, b) => Number(b.id === selectedId) - Number(a.id === selectedId),
+      )
+    : positions
+  // 크기는 위치를 쓰기 전에 한꺼번에 읽어 읽기·쓰기가 번갈아 레이아웃을 여러 번 다시 계산하지 않게 합니다.
+  // offsetWidth는 transform의 영향을 받지 않아 지금 위치와 관계없이 이름표 크기를 줍니다
+  const sizes = ordered.map((p) => {
+    const el = elements.get(p.id)
+    return el ? { w: el.offsetWidth, h: el.offsetHeight } : null
+  })
+  // 이미 자리 잡은 이름표의 상자(가운데 기준이므로 반 크기씩 펼침)
+  const taken: { left: number; right: number; top: number; bottom: number }[] =
+    []
   // 이번에 보이는 이름표의 id
   const shown = new Set<string>()
-  for (const p of positions) {
+  for (const [index, p] of ordered.entries()) {
     const el = elements.get(p.id)
+    const size = sizes[index]
     // 이름표가 아직 없으면(방금 사라졌거나 아직 안 그려짐) 건너뜀
-    if (!el) continue
+    if (!el || !size) continue
+    const box = {
+      left: p.x - size.w / 2 - LABEL_GAP,
+      right: p.x + size.w / 2 + LABEL_GAP,
+      top: p.y - size.h / 2 - LABEL_GAP,
+      bottom: p.y + size.h / 2 + LABEL_GAP,
+    }
+    // 앞서 자리 잡은 이름표와 겹치면 이번에는 보이지 않음(아래에서 감춤)
+    const overlaps = taken.some(
+      (b) =>
+        box.left < b.right &&
+        b.left < box.right &&
+        box.top < b.bottom &&
+        b.top < box.bottom,
+    )
+    if (overlaps) continue
+    taken.push(box)
     shown.add(p.id)
     // 천체가 크게 보이면 이름을 한가운데에, 아니면 아래에
     const mode = p.centered ? 'center' : 'below'
