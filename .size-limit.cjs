@@ -17,12 +17,13 @@ module.exports = [
     limit: '205 kB',
   },
   {
+    // 1.19.0에서 일식·월식, 가스 행성 대기 흐름 셰이더를 넣으려고 169 → 172 kB로 올림(사용자 결정, 1.18.0 168.6 kB)
     name: '3D 엔진(워커를 못 쓸 때 메인 스레드용)',
     path: [
       'dist/client/assets/Engine-*.js',
       'dist/client/assets/three.core-*.js',
     ],
-    limit: '169 kB',
+    limit: '172 kB',
   },
   {
     name: '나중에 받는 조각(전승·존재 모델·실제 모양)',

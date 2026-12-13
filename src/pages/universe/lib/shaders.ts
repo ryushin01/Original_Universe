@@ -121,6 +121,20 @@ export const MAX_MARKS = 8
 // - 고리 그림자(uRing = 안쪽·바깥 반지름·켜짐): 지표에서 태양으로 가는 빛이 고리 면(지역 y = 0)을 지나면 그 자리 고리 알파만큼 어둡게.
 //   uSunLocal은 천체 지역 좌표의 태양 방향이라 JS가 매 프레임 넘김
 // - 가장자리 대기빛(uHaze = 색·세기): 시선이 스치는 가장자리의 낮 쪽에 대기 색 빛을 엷게 더함
+//
+// 1.19.0에서 더한 것:
+// - 일식·월식(uOccluders = 가리는 천체의 세계 좌표 중심·반그림자 반지름, uOccluderShape = 본그림자 반지름·가운데 가림 비율·붉은빛):
+//   가리는 천체를 지나 태양 반대쪽으로 뻗는 그림자 기둥과 이 점 사이의 거리로 가려진 비율을 정합니다(본그림자 안 = 다 가림,
+//   반그림자 끝까지 서서히 밝아짐). 크기는 JS가 실제 반지름·거리 비율로 넘겨(surface.ts의 eclipseShadow) 부풀린 장면에서도 작게 맺힙니다.
+//   가리는 천체에 대기가 있으면(지구) 대기를 지나 굽은 붉은빛이 그늘에 남아 개기월식 때 달이 붉게 보입니다
+// - 대기 흐름(uFlow, 가스 행성): 위도마다 다른 속도로 띠를 가로로 흘립니다. 계속 밀면 지도가 끝없이 일그러지므로
+//   40초 주기로 위상 둘(반 주기 어긋남)을 번갈아 섞는 흐름 지도 기법을 씁니다. uSwirl(중심 uv·반지름·세기)은 대적점의 소용돌이.
+//   uFlowTime은 '동작 줄이기'면 0으로 멈춤
+// - 실제 해안선(uOcean과 높이 지도): 높이가 0(해수면 아래를 0으로 누른 ETOPO5)인 곳을 바다로 봅니다. 색으로 추정하던 것보다 정확
+// - 밤 불빛: 대비를 키워 도시가 또렷하고, 그 자리 구름이 불빛을 가립니다. 주변 불빛을 넓게 한 번 더 읽어 은은히 번지게 함
+// - 지구 다듬기(uOcean > 0일 때만):
+//   낮밤 경계 노을빛: 해가 낮게 뜬 띠(ndl ≈ 0~0.25)는 빛이 대기를 길게 지나 붉어지므로 받는 빛을 주황으로 기울임.
+//   바다: 비스듬히 볼수록(프레넬) 하늘빛을 더 반사하고, 반짝임의 법선을 잔물결 잡음으로 흔들어 한 점이 아닌 넓은 반짝임으로
 export const planetFragment = /* glsl */ `
 ${NOISE}
 uniform sampler2D uMap;
@@ -137,6 +151,11 @@ uniform vec3 uRing;
 uniform sampler2D uRingMap;
 uniform vec3 uSunLocal;
 uniform vec4 uHaze;
+uniform vec4 uOccluders[4];
+uniform vec4 uOccluderShape[4];
+uniform float uFlow;
+uniform float uFlowTime;
+uniform vec4 uSwirl;
 uniform sampler2D uNight;
 uniform float uHasNight;
 uniform vec3 uColorA;
@@ -169,8 +188,32 @@ float heightAt(vec2 uv) {
   return dot(texture2D(uMap, uv).rgb, vec3(0.299, 0.587, 0.114));
 }
 
+vec2 flowUv(vec2 uv, float phase) {
+  float lat = (uv.y - 0.5) * 3.1416;
+  float speed = sin(lat * 14.0) * 0.6 + sin(lat * 5.0) * 0.4;
+  vec2 p = uv + vec2(speed * uFlow * phase, 0.0);
+  if (uSwirl.w > 0.0) {
+    vec2 q = (p - uSwirl.xy) * vec2(2.0, 1.0);
+    float r = length(q) / uSwirl.z;
+    if (r < 1.0) {
+      float a = uSwirl.w * phase * (1.0 - r) * (1.0 - r);
+      q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+      p = uSwirl.xy + q * vec2(0.5, 1.0);
+    }
+  }
+  return p;
+}
+
+vec3 flowed() {
+  float p0 = fract(uFlowTime / 40.0);
+  float p1 = fract(uFlowTime / 40.0 + 0.5);
+  vec3 a = texture2D(uMap, flowUv(vUv, p0)).rgb;
+  vec3 b = texture2D(uMap, flowUv(vUv, p1)).rgb;
+  return mix(a, b, abs(p0 * 2.0 - 1.0));
+}
+
 vec3 surface() {
-  if (uHasMap > 0.5) return texture2D(uMap, vUv).rgb;
+  if (uHasMap > 0.5) return uFlow > 0.0 ? flowed() : texture2D(uMap, vUv).rgb;
   float n = fbm(vLocal * uNoiseScale);
   if (uRidged > 0.5) n = 1.0 - abs(n) * 2.2;
   vec3 c = mix(uColorA, uColorB, smoothstep(-0.45, 0.55, n));
@@ -199,6 +242,7 @@ void main() {
   }
 
   float ocean = smoothstep(0.02, 0.12, albedo.b - max(albedo.r, albedo.g));
+  if (uOcean > 0.0 && uHasHeight > 0.5) ocean = 1.0 - smoothstep(0.0, 0.004, texture2D(uHeight, vUv).r);
   albedo = mix(albedo, vec3(0.62, 0.55, 0.46) * (0.7 + 0.3 * albedo.b), ocean * uDry);
   float lat = abs(vLocal.y);
   albedo = mix(albedo, vec3(0.92, 0.95, 1.0), clamp(uIce * (0.6 + lat), 0.0, 1.0));
@@ -230,7 +274,23 @@ void main() {
   }
 
   float shade = 1.0;
+  float cloudHere = 0.0;
+  float blocked = 0.0;
+  float reddened = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 o = uOccluders[i];
+    vec4 sh = uOccluderShape[i];
+    if (o.w <= 0.0) continue;
+    vec3 c = o.xyz - vWorldPos;
+    float t = dot(c, L);
+    if (t <= 0.0) continue;
+    float cover = (1.0 - smoothstep(sh.x, o.w, length(c - L * t))) * sh.y;
+    blocked = max(blocked, cover);
+    reddened = max(reddened, cover * sh.z);
+  }
+  shade *= 1.0 - blocked;
   if (uHasClouds > 0.5) {
+    cloudHere = smoothstep(0.3, 0.9, texture2D(uClouds, vec2(fract(vUv.x + uCloudOffset), vUv.y)).a);
     float cosLat = max(sqrt(1.0 - lat * lat), 0.2);
     vec2 shift = vec2(dot(L, E) / (6.2832 * cosLat), dot(L, No) / 3.1416) * 0.012;
     vec2 cuv = vUv + shift;
@@ -249,19 +309,26 @@ void main() {
   }
 
   float light = uLight * max(dot(Nb, L), 0.0) * smoothstep(-0.05, 0.08, ndl) * shade;
-  vec3 color = albedo * (uSunColor * light + 0.035);
+  vec3 sunTint = uSunColor;
+  if (uOcean > 0.0) sunTint *= mix(vec3(1.0), vec3(1.0, 0.62, 0.38), (1.0 - smoothstep(0.0, 0.28, ndl)) * 0.85);
+  vec3 color = albedo * (sunTint * light + 0.035);
+  color += albedo * vec3(0.55, 0.17, 0.07) * 0.45 * uLight * reddened * max(ndl, 0.0);
   if (uOcean > 0.0) {
     float wet = ocean * (1.0 - uDry) * (1.0 - clamp(uIce * (0.6 + lat), 0.0, 1.0)) * (1.0 - uTerraform);
+    vec3 Nw = normalize(N + (snoise(vLocal * 180.0) * E + snoise(vLocal * 180.0 + 31.0) * No) * 0.035);
     vec3 H = normalize(L + V);
-    float glint = pow(max(dot(N, H), 0.0), 220.0) * 0.55 + pow(max(dot(N, H), 0.0), 40.0) * 0.05;
-    color += uSunColor * glint * wet * uOcean * uLight * max(ndl, 0.0) * shade;
+    float glint = pow(max(dot(Nw, H), 0.0), 220.0) * 0.55 + pow(max(dot(N, H), 0.0), 40.0) * 0.05;
+    color += sunTint * glint * wet * uOcean * uLight * max(ndl, 0.0) * shade;
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+    color += vec3(0.22, 0.42, 0.75) * fresnel * wet * uOcean * uLight * day * 0.35;
   }
   if (uHaze.a > 0.0) {
     float rim = pow(1.0 - max(dot(N, V), 0.0), 5.0);
     color += uHaze.rgb * uLight * rim * uHaze.a * smoothstep(0.0, 0.35, ndl) * 0.6;
   }
   if (uHasNight > 0.5) {
-    vec3 lights = texture2D(uNight, vUv).rgb;
+    vec3 near = texture2D(uNight, vUv, 3.0).rgb;
+    vec3 lights = (pow(texture2D(uNight, vUv).rgb, vec3(1.35)) * 1.5 + near * 0.35) * (1.0 - 0.7 * cloudHere);
     color += lights * vec3(1.0, 0.82, 0.55) * (1.0 - day) * uCityLights * (1.0 - uDry) * (1.0 - uIce);
   }
   if (uHeat > 0.0) {
@@ -349,7 +416,10 @@ void main() {
 }
 `
 
-/** 구름층 (알파 텍스처). 구름 양은 텍스처의 알파 채널에 들어 있습니다 (색 채널은 압축으로 깨져 있음) */
+/**
+ * 구름층 (알파 텍스처). 구름 양은 텍스처의 알파 채널에 들어 있습니다 (색은 흰색 하나).
+ * 1.19.0: 낮밤 경계 바로 안쪽 띠(ndl ≈ −0.1~0.3)의 구름은 노을빛으로 물듦
+ */
 export const cloudFragment = /* glsl */ `
 uniform sampler2D uMap;
 uniform vec3 uSunPos;
@@ -363,8 +433,10 @@ void main() {
   float c = texture2D(uMap, vec2(fract(vUv.x + uOffset), vUv.y)).a;
   float a = smoothstep(0.12, 0.85, c);
   vec3 L = normalize(uSunPos - vWorldPos);
-  float light = smoothstep(-0.1, 0.35, dot(normalize(vNormalW), L));
-  gl_FragColor = vec4(vec3(0.95) * (0.05 + light), a * uOpacity * (0.25 + 0.75 * light));
+  float ndl = dot(normalize(vNormalW), L);
+  float light = smoothstep(-0.1, 0.35, ndl);
+  vec3 tint = mix(vec3(0.95), vec3(1.0, 0.6, 0.45), (1.0 - smoothstep(-0.02, 0.3, ndl)) * smoothstep(-0.12, 0.02, ndl));
+  gl_FragColor = vec4(tint * (0.05 + light), a * uOpacity * (0.25 + 0.75 * light));
 }
 `
 
