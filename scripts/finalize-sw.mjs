@@ -3,6 +3,8 @@
 // 새 서비스 워커가 켜질 때 이 목록에 없는 옛 코드 파일과 바뀐 텍스처·모델 캐시를 지웁니다.
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const client = new URL('../dist/client/', import.meta.url)
 const swPath = new URL('sw.js', client)
@@ -14,10 +16,25 @@ const assets = (await readdir(new URL('assets/', client)))
   .sort()
   .map((name) => `assets/${name}`)
 
+// 하위 폴더까지 펼쳐 파일만 (천체 3D 모델이 models/bodies/에 있음). 경로는 dist/client 기준, 구분자는 /
 const listFolder = async (folder) =>
-  (await readdir(new URL(`${folder}/`, client)))
+  (
+    await readdir(new URL(`${folder}/`, client), {
+      recursive: true,
+      withFileTypes: true,
+    })
+  )
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path
+        .relative(
+          fileURLToPath(client),
+          path.join(entry.parentPath, entry.name),
+        )
+        .split(path.sep)
+        .join('/'),
+    )
     .sort()
-    .map((name) => `${folder}/${name}`)
 
 // 맨 위의 아이콘·매니페스트(설치한 앱 아이콘, 오프라인으로 다시 열 때 탭 아이콘). sw.js의 STATICS와 같게 둠
 const STATICS = [

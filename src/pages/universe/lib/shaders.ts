@@ -81,7 +81,11 @@ float fbm(vec3 p) {
  */
 // vEastW·vNorthW: 텍스처 u(동쪽)·v(북쪽)가 늘어나는 방향을 세계 좌표로. 프래그먼트 셰이더에는 modelMatrix가 없어서
 // 높이 지도로 법선을 기울이거나 구름 그림자를 옮길 때 쓸 방향을 여기서 넘깁니다(극에서는 외적이 0이라 x축으로 대신)
+// aModelUv·vModelUv: 사용자가 넣은 천체 3D 모델(solar/bodyModel.ts)의 원래 UV. 모델 텍스처(uModelMap)만 이 UV로 읽고,
+// 효과 지도(높이·밤 불빛·구름 등)는 경위도 UV(uv)로 읽습니다. 모델이 아닌 메시에는 이 속성이 없어 0으로 들어옴
 export const planetVertex = /* glsl */ `
+attribute vec2 aModelUv;
+varying vec2 vModelUv;
 varying vec3 vWorldPos;
 varying vec3 vNormalW;
 varying vec3 vLocal;
@@ -90,6 +94,7 @@ varying vec3 vEastW;
 varying vec3 vNorthW;
 void main() {
   vUv = uv;
+  vModelUv = aModelUv;
   vLocal = normalize(position);
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWorldPos = wp.xyz;
@@ -130,6 +135,7 @@ export const MAX_MARKS = 8
 // - 대기 흐름(uFlow, 가스 행성): 위도마다 다른 속도로 띠를 가로로 흘립니다. 계속 밀면 지도가 끝없이 일그러지므로
 //   40초 주기로 위상 둘(반 주기 어긋남)을 번갈아 섞는 흐름 지도 기법을 씁니다. uSwirl(중심 uv·반지름·세기)은 대적점의 소용돌이.
 //   uFlowTime은 '동작 줄이기'면 0으로 멈춤
+// - 모델 텍스처(uModelMap, 1.21.0): 사용자가 넣은 천체 모델의 텍스처는 모델 UV(vModelUv)로 읽고 흐름은 쓰지 않음
 // - 실제 해안선(uOcean과 높이 지도): 높이가 0(해수면 아래를 0으로 누른 ETOPO5)인 곳을 바다로 봅니다. 색으로 추정하던 것보다 정확
 // - 밤 불빛: 대비를 키워 도시가 또렷하고, 그 자리 구름이 불빛을 가립니다. 주변 불빛을 넓게 한 번 더 읽어 은은히 번지게 함
 // - 지구 다듬기(uOcean > 0일 때만):
@@ -139,6 +145,7 @@ export const planetFragment = /* glsl */ `
 ${NOISE}
 uniform sampler2D uMap;
 uniform float uHasMap;
+uniform float uModelMap;
 uniform sampler2D uHeight;
 uniform float uHasHeight;
 uniform float uBump;
@@ -182,6 +189,7 @@ varying vec3 vLocal;
 varying vec2 vUv;
 varying vec3 vEastW;
 varying vec3 vNorthW;
+varying vec2 vModelUv;
 
 float heightAt(vec2 uv) {
   if (uHasHeight > 0.5) return texture2D(uHeight, uv).r;
@@ -213,6 +221,7 @@ vec3 flowed() {
 }
 
 vec3 surface() {
+  if (uHasMap > 0.5 && uModelMap > 0.5) return texture2D(uMap, vModelUv).rgb;
   if (uHasMap > 0.5) return uFlow > 0.0 ? flowed() : texture2D(uMap, vUv).rgb;
   float n = fbm(vLocal * uNoiseScale);
   if (uRidged > 0.5) n = 1.0 - abs(n) * 2.2;

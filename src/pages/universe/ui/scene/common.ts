@@ -23,6 +23,7 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   NoColorSpace,
+  RepeatWrapping,
   Texture,
   Vector3,
 } from 'three'
@@ -106,6 +107,8 @@ export function loadTexture(
       const texture = new Texture(bitmap as ImageBitmap)
       texture.flipY = false
       texture.colorSpace = srgb ? SRGBColorSpace : NoColorSpace
+      // 경위도 지도는 가로로 이어지므로 되풀이 (천체 3D 모델의 경위도 UV가 이음매에서 1을 조금 넘음)
+      texture.wrapS = RepeatWrapping
       // 비스듬히 볼 때 흐려지지 않게 하는 필터 (4배)
       texture.anisotropy = 4
       texture.needsUpdate = true

@@ -13,7 +13,7 @@
 - Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScript 6, 빌드 때 사전 렌더링(`vite build --ssr` → `scripts/prerender.mjs`) 뒤 hydrate, 서비스 워커(`public/sw.js`)
 - Feature-Sliced Design 2.1, pages-first: 한 곳에서만 쓰는 코드는 `src/pages/universe` 슬라이스(`model`·`lib`·`ui`) 안에, 여러 곳에서 쓰는 UI·유틸만 `src/shared`에 둡니다. 층 순서 `app` → `pages` → `shared`, `pnpm lint:fsd`(Steiger)로 검사합니다.
 - 시뮬레이션 상태(`WorldState`)는 불변 객체이고 엔진(`tick`)은 순수 함수입니다. 화면 상태는 `model/view.ts`에 따로 둡니다.
-- 자세한 내용: `docs/DEVELOPMENT.md`(구조·상태·모델·렌더링·언어·글꼴·주석·테스트·접근성), `docs/sequence-diagrams.md`(흐름 그림), `docs/DEPLOYMENT.md`, `docs/performance.md`, `docs/data-sources.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`
+- 자세한 내용: `docs/DEVELOPMENT.md`(구조·상태·모델·렌더링·언어·글꼴·주석·테스트·접근성), `docs/sequence-diagrams.md`(흐름 그림), `docs/DEPLOYMENT.md`, `docs/performance.md`, `docs/data-sources.md`, `docs/3d-models.md`(천체 3D 모델 바꾸기), `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`
 
 ## 3. 설치·개발 명령
 
@@ -28,7 +28,7 @@ pnpm storybook           # http://localhost:6106
 ```
 
 - 환경 변수(이름만): `BASE_PATH`(Pages 하위 경로 빌드용, 기본 `/`). 비밀값은 없습니다.
-- 자료 생성 스크립트: `pnpm fonts`(화면 글자를 바꾸면 다시 실행, 원본 글꼴을 바꾸면 `pnpm fonts --all`), `pnpm icons`, `pnpm models`, `pnpm textures`, `pnpm textures:hd`, `pnpm heights`, `pnpm shapes`, `pnpm logotype`, `pnpm screenshots`
+- 자료 생성 스크립트: `pnpm fonts`(화면 글자를 바꾸면 다시 실행, 원본 글꼴을 바꾸면 `pnpm fonts --all`), `pnpm icons`, `pnpm models`, `pnpm textures`, `pnpm textures:hd`, `pnpm heights`, `pnpm bodies`(천체 3D 모델 줄이기, 선택. 모델은 `models/bodies/<천체 id>.glb|.gltf`에 넣으면 자동, `docs/3d-models.md`), `pnpm shapes`, `pnpm logotype`, `pnpm screenshots`
 
 ## 4. 검사·테스트 명령
 

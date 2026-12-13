@@ -1,7 +1,7 @@
 # ORIGINAL UNIVERSE - 우주 환경·재해 대응 시뮬레이터
 
 [![CI](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.20.1-7c9cff)
+![version](https://img.shields.io/badge/version-1.21.0-7c9cff)
 
 태양계에서 우주 거대 구조까지 오가며 소행성 충돌, 태양 폭풍, 초신성·감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화, 신화 속 우주적 존재의 격돌을 일으키고 다이슨 스웜·링월드·궤도 이동 같은 우주 구조물로 대응해 보는 3D 우주 시뮬레이터입니다. [TerraNova](https://github.com/ryushin01/TerraNova)의 우주판입니다.
 
@@ -123,7 +123,20 @@ pnpm dev    # http://localhost:3100
 | `pnpm textures`                        | 위성·왜행성·태양 텍스처 받아 가공하기 (libwebp의 `cwebp`·`dwebp` 필요)                     |
 | `pnpm textures:hd`                     | 고해상도·구름 지도 받아 만들기 (다가갈 때만 받는 `public/textures-hd/`)                    |
 | `pnpm heights`                         | 실제 고도로 높이 지도 만들기 (달·화성·지구·수성·세레스, `HEIGHTS_DIR`로 받아 둔 원본 사용) |
+| `pnpm bodies`                          | `models/bodies/`에 넣은 천체 3D 모델 줄이기(선택, meshopt·WebP, 아래 천체 3D 모델 바꾸기)  |
 | `pnpm screenshots`                     | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                   |
+
+### 천체 3D 모델 바꾸기
+
+지구·달·화성 같은 천체를 직접 구한 3D 모델로 바꿀 수 있습니다. 모델의 **모양과 텍스처**를 쓰고, 빛·그림자·구름·밤 불빛·일식·재해 흔적 같은 효과는 그대로 입힙니다. 자세한 규칙은 [docs/3d-models.md](docs/3d-models.md)에 있습니다.
+
+1. 모델을 `models/bodies/<천체 id>.glb`(또는 `.gltf`와 함께 오는 `.bin`·이미지)로 넣습니다. 천체 id: `sun`, `mercury`, `venus`, `earth`, `moon`, `mars`, `ceres`, `jupiter`, `io`, `europa`, `ganymede`, `callisto`, `saturn`, `titan`, `uranus`, `neptune`, `pluto`, `halley`, `apophis`
+2. `models/bodies/sources.json`에 출처(`title`·`author`·`license`·`url`)를 적고, 아래 [출처](#출처) 표에도 한 줄 더합니다. 빠지면 테스트가 실패합니다.
+3. `pnpm dev`로 확인합니다. 등록이나 스크립트 없이 dev·build가 폴더를 알아봅니다. 방향이 틀리면 `sources.json`의 `turn`·`tilt`(도)로 돌립니다.
+4. 파일이 크면(권장 5 MB 이하) `pnpm bodies`로 줄입니다(선택, `brew install webp` 필요). PR로 올려 병합하면 배포됩니다.
+
+- 가운데를 맞추고 가장 먼 점을 천체 반지름에 맞춥니다. 북극이 위(+Y)인 모델이 기준이고, 고리처럼 납작한 부분은 기본으로 뺍니다(`keepRings`).
+- 파일이 없거나 깨졌으면(Draco·KTX2 압축 포함) 지금 기본 모습을 그대로 씁니다. 되돌리려면 파일을 지웁니다.
 
 ## 프로젝트 구조
 
