@@ -144,7 +144,14 @@ import { createBeingLayer } from './beings/BeingLayer'
 import { SHAPES, loadRealShape, makeShapeGeometry } from './shapes'
 import { createWarLayer } from './war/WarLayer'
 import { createCivFleetLayer } from './civ/CivFleetLayer'
-import { hdReachable, surfaceUniforms, wantsHd } from './surface'
+import {
+  MAX_OCCLUDERS,
+  hdReachable,
+  occludersOf,
+  shadowFrom,
+  surfaceUniforms,
+  wantsHd,
+} from './surface'
 
 /** 지구 텍스처: 화면이 좁거나 메모리가 적은 기기는 1024px 벌 */
 const earthTextures = (env: SceneEnv) =>
@@ -174,6 +181,17 @@ const PROCEDURAL: Partial<
 function colorVec4([hex, amount]: [string, number]) {
   const c = new Color(hex)
   return new Vector4(c.r, c.g, c.b, amount)
+}
+
+/** 고해상도 지도 받기: 받을 수 없으면(오프라인인데 캐시에도 없음) 요청하지 않고 null */
+function loadHd(file: string) {
+  const url = asset(`textures-hd/${file}`)
+  return hdReachable(
+    url,
+    navigator.onLine,
+    // 타입으로는 늘 있지만 안전하지 않은 주소 등에서는 실제로 없을 수 있어 hdReachable이 없음을 처리
+    globalThis.caches,
+  ).then((ok) => (ok ? loadTextureLater(url) : null))
 }
 
 /** 이웃 텍셀까지의 uv 거리 (높이 차이를 잴 간격) */
@@ -282,6 +300,17 @@ function makePlanetMaterial(id: BodyId) {
       uRingMap: { value: null },
       uSunLocal: { value: new Vector3(1, 0, 0) },
       uHaze: { value: look.haze ? colorVec4(look.haze) : new Vector4() },
+      // 일식·월식: 가리는 천체의 세계 좌표 중심·반그림자 반지름(0이면 없음)과 본그림자 반지름·가운데 가림 비율·붉은빛 (매 프레임 채움)
+      uOccluders: {
+        value: Array.from({ length: MAX_OCCLUDERS }, () => new Vector4()),
+      },
+      uOccluderShape: {
+        value: Array.from({ length: MAX_OCCLUDERS }, () => new Vector4()),
+      },
+      // 가스 행성 띠의 흐름과 대적점 소용돌이
+      uFlow: { value: look.flow },
+      uFlowTime: { value: 0 },
+      uSwirl: { value: new Vector4(...look.swirl) },
     },
   })
 }
@@ -1183,6 +1212,27 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       .negate()
       .applyQuaternion(inverseSpin.copy(visual.spin.quaternion).invert())
       .normalize()
+    // 일식·월식: 그림자를 드리울 수 있는 천체(모행성·위성)의 화면 위치와, 실제 반지름·거리로 정한 그림자 크기.
+    // 어느 쪽이든 안 보이거나 위치를 모르면 반그림자 반지름 0으로 끔
+    const occluders = u.uOccluders.value as Vector4[]
+    const shapes = u.uOccluderShape.value as Vector4[]
+    const hereAu = bodyPositionAu(world, id)
+    occludersOf(id).forEach((other, i) => {
+      const at = positions.get(other)
+      const shadow = shadowFrom(
+        id,
+        other,
+        hereAu,
+        bodyPositionAu(world, other),
+        sunState(world).radius,
+        visual.radius,
+      )
+      if (!at || !shadow) return occluders[i]!.set(0, 0, 0, 0)
+      occluders[i]!.set(at.x, at.y, at.z, shadow.penumbra)
+      shapes[i]!.set(shadow.umbra, shadow.maxCover, shadow.red, 0)
+    })
+    // 띠의 흐름은 실제 흐른 시간으로 ('동작 줄이기'면 멈춤)
+    u.uFlowTime.value = ctx.reducedMotion ? 0 : ctx.elapsed
     // 받는 햇빛에 따라 밝기 (먼 천체도 보이도록 0.12제곱으로 눌러 씀)
     const s = bodyInsolation(world, id)
     u.uLight.value = s <= 0 ? 0 : clamp(0.2 + 0.9 * s ** 0.12, 0, 1.6)
@@ -1195,19 +1245,32 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       })
     ) {
       visual.hdRequested = true
-      const url = asset(`textures-hd/${id}.webp`)
-      void hdReachable(
-        url,
-        navigator.onLine,
-        typeof caches === 'undefined' ? undefined : (u) => caches.match(u),
-      )
-        .then((ok) => (ok ? loadTextureLater(url) : null))
+      void loadHd(`${id}.webp`)
         .then((texture) => {
           if (!texture) return
           visual.material.userData.hd = true
           u.uMap.value = texture
           u.uHasMap.value = 1
           if (!surfaceUniforms(id).height) u.uTexel.value = texel(texture)
+          // 지구는 밤 불빛과 구름도 4K로 (파일마다 받을 수 있는지 따로 확인: 오프라인이면 캐시에 있는 것만)
+          if (id === 'earth') {
+            void loadHd('earth-lights.webp')
+              .then((lights) => {
+                if (lights) u.uNight.value = lights
+              })
+              .catch(() => {})
+            void loadHd('earth-clouds.webp')
+              .then((clouds) => {
+                if (!clouds) return
+                // 구름층과 지표의 구름 그림자가 같은 지도를 쓰게
+                if (visual.clouds)
+                  (
+                    visual.clouds.material as ShaderMaterial
+                  ).uniforms.uMap.value = clouds
+                u.uClouds.value = clouds
+              })
+              .catch(() => {})
+          }
         })
         .catch(() => {})
     }

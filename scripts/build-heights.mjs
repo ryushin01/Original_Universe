@@ -4,16 +4,22 @@
  * 표면 굴곡(셰이더의 uBump)에 쓰는 1024×512 흑백 WebP(`public/textures/<이름>-height.webp`)를 만듭니다.
  * 밝을수록 높고, 가장 낮은 곳이 0·가장 높은 곳이 255입니다. 지구는 바다 밑을 0으로 눌러 육지 지형만 남깁니다.
  * 표면 사진과 같게 왼쪽 끝이 경도 180°(가운데가 0°)가 되도록 돌립니다.
- * 필요: libwebp의 `cwebp` (macOS: `brew install webp`). 받은 원본은 메모리에서만 다룹니다.
+ * 필요: libwebp의 `cwebp` (macOS: `brew install webp`). 받은 원본은 메모리에서만 다룹니다(HEIGHTS_DIR로 미리 받은 파일을 쓸 수 있음).
  *
  * - 달: LRO LOLA 고도 (NASA SVS CGI Moon Kit `ldem_4.tif`, 4픽셀/도, km, 32비트 실수 TIFF, 가운데가 경도 0°)
  * - 화성: MGS MOLA MEGDR (PDS `megt90n000cb.img`, 4픽셀/도, m, 16비트 빅엔디언, 왼쪽 끝이 경도 0°)
  * - 지구: NOAA ETOPO5 (5분 격자, m, 16비트 빅엔디언, 왼쪽 끝이 경도 0°)
+ * - 수성: MESSENGER USGS DEM (665 m/픽셀, 23040×11520, 16비트 정수 TIFF, 약 530 MB)
+ * - 세레스: Dawn HAMO DTM (DLR, 60픽셀/도, 21600×10800, 16비트 정수 TIFF, 약 470 MB)
+ *   두 TIFF의 좌표 태그는 왼쪽 끝을 −180°로 적고 있지만, 실제 자료는 표면 사진과 반 바퀴 어긋나 있어 돌려 맞춥니다
+ *   (세레스는 사진의 가장 밝은 점이 오카토르 자리(북위 20°·동경 239°)에 있어 사진이 맞음을 확인)
+ *   두 원본은 너무 커서 통째로 풀지 않고, 읽으면서 바로 1024×512로 평균 냅니다
  *
  * 출처는 docs/data-sources.md에 있습니다.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -30,6 +36,18 @@ const SOURCES = {
   mars: {
     url: 'https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/megt90n000cb.img',
     read: (bytes) => readInt16BE(bytes, 1440, 720),
+    roll: 0.5,
+  },
+  mercury: {
+    url: 'https://planetarymaps.usgs.gov/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif',
+    read: readInt16TiffShrunk,
+    // 높이 기울기와 표면 사진 밝기의 상관: 그대로 0.00, 반 바퀴 0.15 (같은 방법으로 정렬된 달은 그대로 0.19)
+    roll: 0.5,
+  },
+  ceres: {
+    url: 'https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_HAMO_DTM_DLR_Global_60ppd_Oct2016.tif',
+    read: readInt16TiffShrunk,
+    // 상관: 그대로 0.01, 반 바퀴 0.23
     roll: 0.5,
   },
   earth: {
@@ -79,6 +97,57 @@ function readFloatTiff(bytes) {
   return { w, h, z }
 }
 
+/**
+ * 압축 없는 한 채널 16비트 부호 있는 정수 TIFF(리틀엔디언)를 읽으면서 W×H로 상자 평균 냄.
+ * 원본 전체를 Float32Array로 풀면 1 GB가 넘어, 줄마다 읽어 해당 칸의 합과 개수에 바로 더함 (−32768은 자료 없음)
+ */
+function readInt16TiffShrunk(bytes) {
+  if (bytes.toString('latin1', 0, 2) !== 'II')
+    throw new Error('리틀엔디언 TIFF가 아닙니다')
+  const ifd = bytes.readUInt32LE(4)
+  const tags = new Map()
+  for (let i = 0; i < bytes.readUInt16LE(ifd); i++) {
+    const at = ifd + 2 + i * 12
+    const type = bytes.readUInt16LE(at + 2)
+    const count = bytes.readUInt32LE(at + 4)
+    tags.set(bytes.readUInt16LE(at), {
+      count,
+      value:
+        type === 3 && count === 1
+          ? bytes.readUInt16LE(at + 8)
+          : bytes.readUInt32LE(at + 8),
+    })
+  }
+  const w = tags.get(256).value
+  const h = tags.get(257).value
+  if (
+    tags.get(259).value !== 1 ||
+    tags.get(258).value !== 16 ||
+    tags.get(339)?.value !== 2
+  )
+    throw new Error('압축 없는 16비트 정수 TIFF가 아닙니다')
+  const strips = tags.get(273)
+  if (strips.count !== h) throw new Error('한 띠에 한 줄인 TIFF만 읽습니다')
+  const sum = new Float64Array(W * H)
+  const count = new Uint32Array(W * H)
+  for (let y = 0; y < h; y++) {
+    const offset = bytes.readUInt32LE(strips.value + 4 * y)
+    const row = Math.min(H - 1, Math.floor((y * H) / h)) * W
+    for (let x = 0; x < w; x++) {
+      const v = bytes.readInt16LE(offset + 2 * x)
+      if (v === -32768) continue
+      const k = row + Math.min(W - 1, Math.floor((x * W) / w))
+      sum[k] += v
+      count[k]++
+    }
+  }
+  return {
+    w: W,
+    h: H,
+    z: Float32Array.from(sum, (v, i) => (count[i] ? v / count[i] : 0)),
+  }
+}
+
 /** 머리말 없는 16비트 빅엔디언 정수 격자 */
 function readInt16BE(bytes, w, h) {
   if (bytes.length < w * h * 2) throw new Error('자료가 짧습니다')
@@ -122,6 +191,21 @@ function toBytes(z, floor) {
   }
 }
 
+/**
+ * 원본 받기. HEIGHTS_DIR에 같은 파일 이름으로 이미 받아 둔 것이 있으면 그것을 씀
+ * (수성·세레스 원본은 수백 MB라 다시 받지 않게: `HEIGHTS_DIR=~/Downloads pnpm heights mercury`)
+ */
+async function download(url) {
+  const dir = process.env.HEIGHTS_DIR
+  if (dir) {
+    const local = path.join(dir, path.basename(new URL(url).pathname))
+    if (existsSync(local)) return readFile(local)
+  }
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`${response.status} ${url}`)
+  return Buffer.from(await response.arrayBuffer())
+}
+
 const names = process.argv.slice(2).length
   ? process.argv.slice(2)
   : Object.keys(SOURCES)
@@ -133,10 +217,7 @@ try {
       throw new Error(
         `모르는 높이 지도: ${name} (${Object.keys(SOURCES).join(', ')})`,
       )
-    const response = await fetch(source.url)
-    if (!response.ok)
-      throw new Error(`${name}: ${response.status} ${source.url}`)
-    const grid = source.read(Buffer.from(await response.arrayBuffer()))
+    const grid = source.read(await download(source.url))
     const { px, lo, hi } = toBytes(resample(grid, source.roll), source.floor)
     // 흑백을 RGB 세 채널에 똑같이 넣은 PPM → 손실 없는 WebP (손실 압축의 네모 무늬가 굴곡으로 보이지 않게)
     const rgb = new Uint8Array(W * H * 3)
