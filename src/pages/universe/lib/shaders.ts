@@ -460,6 +460,9 @@ const SUN_MAP_MEAN = 0.6
  * 표면 지도(쌀알 무늬·밝은 활동 영역)는 밝기만 써서 온도에 따른 색은 그대로 두고,
  * 잔 잡음으로 일렁이게 함. 거성이 되면 지도 대신 큰 대류 세포만 남음.
  * 주연 감광은 가장자리로 갈수록 어두워 보이는 현상이고, 흑점은 드물게(강한 잡음 꼭대기만) 나옵니다.
+ * 1.20.0(소개 첫 화면이 태양이 되며 가까이서도 빛나 보이게): 가운데는 희고 밝게, 가장자리는 주황으로 어두워지게
+ * 색까지 바꾸고(실제 주연 감광도 가장자리가 붉음), 흑점은 작게 줄여 어두운 본그림자와 반그림자로 나누며,
+ * 가장자리 근처에 밝은 백반(쌀알 무늬가 밝은 곳)을 더합니다
  */
 export const sunFragment = /* glsl */ `
 ${NOISE}
@@ -481,9 +484,13 @@ void main() {
     float detail = 1.0 + (lum - 1.0) * 0.45 + max(lum - 1.25, 0.0) * 0.35;
     cells = mix(detail * shimmer, cells, uGiant);
   }
-  float spots = smoothstep(0.8, 0.9, snoise(vLocal * 2.2 + uTime * 0.004)) * (1.0 - uGiant);
-  float limb = pow(max(vNormalV.z, 0.0), 0.42);
-  vec3 c = uColor * cells * (0.5 + 0.55 * limb) * (1.0 - spots * 0.65);
+  float spotN = snoise(vLocal * 5.0 + uTime * 0.004);
+  float penumbra = smoothstep(0.8, 0.87, spotN) * (1.0 - uGiant);
+  float umbra = smoothstep(0.88, 0.93, spotN) * (1.0 - uGiant);
+  float mu = max(vNormalV.z, 0.0);
+  vec3 base = mix(uColor * vec3(1.0, 0.55, 0.28), uColor * vec3(1.3, 1.12, 0.82), pow(mu, 0.55));
+  vec3 c = base * cells * (0.45 + 0.75 * pow(mu, 0.45)) * (1.0 - penumbra * 0.35 - umbra * 0.5);
+  c += uColor * vec3(1.0, 0.85, 0.6) * 0.25 * pow(1.0 - mu, 2.5) * smoothstep(0.1, 0.5, g) * (1.0 - uGiant);
   gl_FragColor = vec4(c, 1.0);
 }
 `
