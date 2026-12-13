@@ -68,57 +68,51 @@ export const MESSAGES = {
   'intro.prev': ['이전 구간', 'Previous stop'],
   'intro.next': ['다음 구간', 'Next stop'],
   'intro.position': ['{index} / {total}', '{index} / {total}'],
+  'intro.sun.nav': ['태양', 'Sun'],
+  'intro.sun.place': [
+    '태양 Sun · 지구에서 1억 4,960만 km',
+    'The Sun 태양 · 149.6 million km from Earth',
+  ],
   'intro.earth.nav': ['지구', 'Earth'],
   'intro.earth.place': [
     '지구 Earth · 서울, 37.5665° N 126.9780° E',
     'Earth 지구 · Seoul, 37.5665° N 126.9780° E',
+  ],
+  'intro.earth.title': ['재해를 일으키다', 'Unleash cosmic hazards'],
+  'intro.earth.body': [
+    '칙술루브급 소행성, 캐링턴급 태양 폭풍, 초신성과 감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화까지. NASA JPL 궤도 요소로 움직이는 태양계에 사건을 일으키고 그 여파를 지켜봅니다.',
+    'Chicxulub-class asteroids, Carrington-class solar storms, supernovae and gamma-ray bursts, black hole flybys, meteor storms and the ageing Sun. Trigger them in a Solar System that moves on NASA JPL orbital elements and watch the aftermath.',
   ],
   'intro.moon.nav': ['달', 'Moon'],
   'intro.moon.place': [
     '달 Moon · 지구에서 38만 4,400 km',
     'The Moon 달 · 384,400 km from Earth',
   ],
-  'intro.moon.title': ['재해를 일으키다', 'Unleash cosmic hazards'],
+  'intro.moon.title': ['구조물로 막아 내다', 'Build your defence'],
   'intro.moon.body': [
-    '칙술루브급 소행성, 캐링턴급 태양 폭풍, 초신성과 감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화까지. NASA JPL 궤도 요소로 움직이는 태양계에 사건을 일으키고 그 여파를 지켜봅니다.',
-    'Chicxulub-class asteroids, Carrington-class solar storms, supernovae and gamma-ray bursts, black hole flybys, meteor storms and the ageing Sun. Trigger them in a Solar System that moves on NASA JPL orbital elements and watch the aftermath.',
-  ],
-  'intro.saturn.nav': ['토성', 'Saturn'],
-  'intro.saturn.place': [
-    '토성 Saturn · 고리 지름 28만 km',
-    'Saturn 토성 · rings 280,000 km across',
-  ],
-  'intro.saturn.title': ['구조물로 막아 내다', 'Build your defence'],
-  'intro.saturn.body': [
     '행성 방위 요격망과 우주 기상 경보 위성부터 다이슨 스웜, 링월드, 궤도 이동까지. 예산 안에서 거대 구조물을 짓고 다가오는 재해를 비껴 가게 합니다.',
     'From planetary defence interceptors and space-weather satellites to Dyson swarms, ringworlds and orbit shifts. Raise megastructures within your budget and turn disasters aside.',
   ],
-  'intro.neptune.nav': ['해왕성', 'Neptune'],
-  'intro.neptune.place': [
-    '해왕성 Neptune · 태양에서 45억 km',
-    'Neptune 해왕성 · 4.5 billion km from the Sun',
+  'intro.solar.nav': ['태양계', 'Solar System'],
+  'intro.solar.place': [
+    '태양계 Solar System · 해왕성 궤도까지 지름 60 AU',
+    'The Solar System 태양계 · 60 AU across to Neptune’s orbit',
   ],
-  'intro.neptune.title': ['신화가 깨어나다', 'Myths awaken'],
-  'intro.neptune.body': [
+  'intro.solar.title': ['신화가 깨어나다', 'Myths awaken'],
+  'intro.solar.body': [
     '아우터 갓과 엘더 갓, 신수 40종과 영수 12종, 천사·악마, 거대 로봇까지 우주적 존재 94종이 빛나는 3D 몸으로 나타나 격돌하고, 우주적 재해 15종이 태양계를 흔듭니다.',
     'Outer Gods and Elder Gods, forty divine beasts and twelve spirit beasts, angels, demons and giant robots: 94 cosmic beings appear in glowing 3D, clash, and shake the Solar System with 15 cosmic calamities.',
   ],
-  'intro.galaxy.nav': ['은하', 'Galaxy'],
+  'intro.galaxy.nav': ['우리 은하', 'Milky Way'],
   'intro.galaxy.place': [
     '우리 은하 Milky Way · 지름 10만 광년',
     'The Milky Way 우리 은하 · 100,000 light-years across',
   ],
   'intro.galaxy.title': ['다섯 규모를 오가다', 'Cross five scales'],
+  // 마지막 구간: 규모 소개에 마무리(링크로 저장·공유)를 이어 붙이고 시작 버튼을 둠
   'intro.galaxy.body': [
-    '태양계에서 이웃 별, 우리 은하, 국부 은하군, 우주 거대 구조까지. 10⁰ AU에서 10¹⁰ 광년까지 한 화면에서 오갑니다.',
-    'From the Solar System to neighbouring stars, the Milky Way, the Local Group and the cosmic web: from 10⁰ AU to 10¹⁰ light-years on one screen.',
-  ],
-  'intro.reentry.nav': ['재진입', 'Re-entry'],
-  'intro.reentry.place': ['재진입 · 다시 지구로', 'Re-entry · back to Earth'],
-  'intro.reentry.title': ['이제, 당신의 우주', 'Now, your universe'],
-  'intro.reentry.body': [
-    '시간을 흘려 보내고, 사건을 일으키고, 구조물을 세워 보세요. 만든 장면은 링크로 저장하고 공유할 수 있습니다.',
-    'Let time flow, trigger events and raise structures. Save and share any scene as a link.',
+    '태양계에서 이웃 별, 우리 은하, 국부 은하군, 우주 거대 구조까지. 10⁰ AU에서 10¹⁰ 광년까지 한 화면에서 오갑니다. 시간을 흘려 보내고, 사건을 일으키고, 구조물을 세운 장면은 링크로 저장하고 공유할 수 있습니다.',
+    'From the Solar System to neighbouring stars, the Milky Way, the Local Group and the cosmic web: from 10⁰ AU to 10¹⁰ light-years on one screen. Let time flow, trigger events and raise structures, then save and share any scene as a link.',
   ],
   // 규모 사다리와 규모별 안내
   'scale.legend': ['보는 규모', 'Scale'],

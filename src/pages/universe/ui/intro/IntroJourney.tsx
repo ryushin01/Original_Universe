@@ -25,6 +25,10 @@ import styles from './IntroJourney.module.css'
 /** 빠르게 스크롤해 지나가는 구간으로는 카메라를 보내지 않음 (밀리초) */
 const SETTLE_MS = 160
 
+// 첫 구간(로고가 제목인 첫 화면)과 마지막 구간. 구간 순서를 바꿔도 처음·마지막 구간에 시작 버튼이 남게 id가 아닌 순서로 정함
+const FIRST = JOURNEY[0]!
+const LAST = JOURNEY[JOURNEY.length - 1]!
+
 // 1 → '01'처럼 두 자리로 맞춤
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -35,7 +39,7 @@ function flyTo(stop: JourneyStop) {
 }
 
 /**
- * 소개 둘러보기: 스크롤하면 지구 → 달 → 토성 → 해왕성 → 우리 은하 → 다시 지구로 카메라가 옮겨 가고,
+ * 소개 둘러보기: 스크롤하면 태양 → 지구 → 달 → 태양계 → 우리 은하로 카메라가 옮겨 가고,
  * 구간마다 천체 좌표 표지와 기능 소개가 나옵니다. 오른쪽 아래에서 구간을 오갈 수 있음
  */
 export function IntroJourney(props: { onStart: () => void }) {
@@ -46,7 +50,7 @@ export function IntroJourney(props: { onStart: () => void }) {
   // 스크립트가 붙었는지. 붙은 뒤에만 나타나는 효과를 켭니다 (스크립트 없이도 글은 보이게)
   const [enhanced, setEnhanced] = createSignal(false)
   // 한 번이라도 화면에 들어온 구간 (나타나는 효과를 한 번만 주려고)
-  const [seen, setSeen] = createSignal(new Set<StopId>(['earth']))
+  const [seen, setSeen] = createSignal(new Set<StopId>([FIRST.id]))
   // 지금 구간의 순서
   const index = () => JOURNEY.findIndex((stop) => stop.id === activeStop())
 
@@ -115,7 +119,7 @@ export function IntroJourney(props: { onStart: () => void }) {
               aria-labelledby={headingId}
               class={cn(
                 styles.stop,
-                stop.id === 'earth' && styles.hero,
+                stop === FIRST && styles.hero,
                 seen().has(stop.id) && styles.seen,
               )}
             >
@@ -140,14 +144,17 @@ export function IntroJourney(props: { onStart: () => void }) {
                 </Show>
                 <p class={styles.body}>{t(stop.body)}</p>
                 {/* 처음과 마지막 구간에만 시작 버튼 */}
-                <Show when={stop.id === 'earth' || stop.id === 'reentry'}>
+                <Show when={stop === FIRST || stop === LAST}>
                   <div class={styles.actions}>
                     <Button variant="primary" chevron onClick={props.onStart}>
                       {t('page.start')}
                     </Button>
                     {/* 첫 구간에는 둘러보기로 내려가는 링크도 */}
-                    <Show when={stop.id === 'earth'}>
-                      <a href={`#${stopElementId('moon')}`} class={styles.tour}>
+                    <Show when={stop === FIRST}>
+                      <a
+                        href={`#${stopElementId(JOURNEY[1]!.id)}`}
+                        class={styles.tour}
+                      >
                         {t('intro.tour')}
                         <svg viewBox="0 0 12 12" aria-hidden="true">
                           <path d="M6 2v8M2.5 6.5 6 10l3.5-3.5" />

@@ -308,9 +308,9 @@ export class Engine {
     const scene = this.current
     const view = state.options
     const introOn = state.intro
-    // 소개 화면은 지구에서 시작해 둘러보기 구간이 고른 천체로 옮겨 감
-    const focusId =
-      introOn && scaleId === 'solar' ? (state.focus ?? 'earth') : state.focus
+    // 소개 화면도 둘러보기 구간이 고른 천체를 따라감. 대상이 없으면(태양계 구간) 규모 전체 모습으로 물러남
+    // (1.19.0까지는 소개 화면이 지구에서 시작해 대상이 없으면 지구를 따라갔음)
+    const focusId = state.focus
     // 소개 화면에서는 선택 표시와 이름표를 감춤
     const selectedId = introOn ? null : state.selection[scaleId]
     // 장면에 넘길 정보
@@ -318,8 +318,10 @@ export class Engine {
       world: state.world,
       selected: selectedId,
       focus: focusId,
-      // 소개 화면은 동심원 장식만 보이도록 궤도선을 감춤
-      options: introOn ? { ...view, orbits: false } : view,
+      // 소개 화면은 동심원 장식만 보이도록 궤도선과 유성우 먼지 띠를 감춤 (태양계 전체를 보는 구간에서 띠가 튀어 보임)
+      options: introOn
+        ? { ...view, orbits: false, meteorStreams: false }
+        : view,
       cosmicAge: state.cosmicAge,
       camera: this.camera,
       elapsed: this.elapsed,
