@@ -541,22 +541,22 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
         mesh.geometry.dispose()
         mesh.geometry = real
       })
-    // 사용자가 넣은 3D 모델(scripts/bodies → pnpm bodies)이 있으면 모양과 텍스처를 바꿔 끼움. 효과는 그대로
+    // 사용자가 넣은 3D 모델(models/bodies/<천체>.glb|.gltf, docs/3d-models.md)이 있으면 모양과 텍스처를 바꿔 끼움. 효과는 그대로
     void loadBodyModel(id)
       .then((model) => {
         if (!model) return
         mesh.geometry.dispose()
         mesh.geometry = model.geometry
         mesh.userData.model = true
-        if (model.texture)
-          void loadTexture(model.texture).then((texture) => {
-            material.userData.model = true
-            material.uniforms.uMap.value = texture
-            material.uniforms.uHasMap.value = 1
-            material.uniforms.uModelMap.value = 1
-            // 높이 지도가 없으면 굴곡을 사진 밝기로 어림하는데, 모델 텍스처는 경위도 지도가 아니라 끔
-            if (!surfaceUniforms(id).height) material.uniforms.uBump.value = 0
-          })
+        // 모델 재질의 텍스처는 모델 UV로 읽음 (모델 UV는 aModelUv)
+        if (model.texture) {
+          material.userData.model = true
+          material.uniforms.uMap.value = model.texture
+          material.uniforms.uHasMap.value = 1
+          material.uniforms.uModelMap.value = 1
+          // 높이 지도가 없으면 굴곡을 사진 밝기로 어림하는데, 모델 텍스처는 경위도 지도가 아니라 끔
+          if (!surfaceUniforms(id).height) material.uniforms.uBump.value = 0
+        }
       })
       .catch(() => {})
     // 반지름 1짜리 공을 화면 반지름만큼 키움

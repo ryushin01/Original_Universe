@@ -7,22 +7,10 @@ import {
   BufferGeometry,
   Group,
   Mesh,
+  RingGeometry,
   SphereGeometry,
 } from 'three'
 import { directionUv, prepareBodyGeometry } from './bodyModel'
-import { BODY_MODELS } from './bodyModels'
-
-/** 저장소 파일 읽기 (tsconfig에 node 타입을 넣지 않으므로 런타임 내장 모듈을 씀) */
-const fs = (
-  globalThis as unknown as {
-    process: {
-      getBuiltinModule(id: 'node:fs'): {
-        existsSync(path: string): boolean
-        readFileSync(path: string, encoding: 'utf8'): string
-      }
-    }
-  }
-).process.getBuiltinModule('node:fs')
 
 const radii = (geometry: BufferGeometry) => {
   const p = geometry.getAttribute('position')
@@ -37,7 +25,11 @@ describe('천체 3D 모델 맞추기', () => {
     const mesh = new Mesh(new SphereGeometry(30, 16, 8))
     mesh.position.set(100, -20, 5)
     scene.add(mesh)
-    const geometry = prepareBodyGeometry(scene, { turn: 0, tilt: 0 })
+    const geometry = prepareBodyGeometry(scene, {
+      turn: 0,
+      tilt: 0,
+      keepRings: false,
+    })
     const r = radii(geometry)
     expect(Math.max(...r)).toBeCloseTo(1, 5)
     expect(Math.min(...r)).toBeGreaterThan(0.9)
@@ -55,7 +47,11 @@ describe('천체 3D 모델 맞추기', () => {
     const mesh = new Mesh(quantized)
     mesh.scale.setScalar(5)
     mesh.position.set(40, 0, 0)
-    const geometry = prepareBodyGeometry(mesh, { turn: 0, tilt: 0 })
+    const geometry = prepareBodyGeometry(mesh, {
+      turn: 0,
+      tilt: 0,
+      keepRings: false,
+    })
     const r = radii(geometry)
     expect(Math.max(...r)).toBeCloseTo(1, 3)
     expect(Math.min(...r)).toBeGreaterThan(0.9)
@@ -64,10 +60,7 @@ describe('천체 3D 모델 맞추기', () => {
   it('모델 UV는 aModelUv로 옮기고, 효과 지도용 경위도 UV와 법선을 만든다', () => {
     const geometry = prepareBodyGeometry(
       new Mesh(new SphereGeometry(2, 16, 8)),
-      {
-        turn: 0,
-        tilt: 0,
-      },
+      { turn: 0, tilt: 0, keepRings: false },
     )
     expect(geometry.getAttribute('aModelUv').count).toBe(
       geometry.getAttribute('position').count,
@@ -114,25 +107,23 @@ describe('천체 3D 모델 맞추기', () => {
     expect(Math.max(...us) - Math.min(...us)).toBeLessThan(0.05)
   })
 
-  it('넣은 모델마다 결과 파일과 출처(제목·작가·라이선스·주소)가 있다', () => {
-    const { bodies } = JSON.parse(
-      fs.readFileSync('scripts/bodies/sources.json', 'utf8'),
-    ) as {
-      bodies: {
-        id: string
-        title?: string
-        author?: string
-        license?: string
-        url?: string
-      }[]
-    }
-    for (const [id, spec] of Object.entries(BODY_MODELS)) {
-      expect(fs.existsSync(`public/models/bodies/${id}.glb`), id).toBe(true)
-      if (spec.texture)
-        expect(fs.existsSync(`public/models/bodies/${id}.webp`), id).toBe(true)
-      const source = bodies.find((b) => b.id === id)
-      for (const field of ['title', 'author', 'license', 'url'] as const)
-        expect(source?.[field], `${id} ${field}`).toBeTruthy()
-    }
+  it('고리처럼 납작한 덩어리는 빼고(keepRings면 남기고) 공만 반지름 1로 맞춘다', () => {
+    const scene = new Group()
+    scene.add(new Mesh(new SphereGeometry(1, 16, 8)))
+    // 행성 반지름의 2배까지 뻗은 납작한 고리
+    scene.add(new Mesh(new RingGeometry(1.3, 2, 32).rotateX(-Math.PI / 2)))
+    const planet = prepareBodyGeometry(scene, {
+      turn: 0,
+      tilt: 0,
+      keepRings: false,
+    })
+    expect(Math.min(...radii(planet))).toBeGreaterThan(0.95)
+    const withRing = prepareBodyGeometry(scene, {
+      turn: 0,
+      tilt: 0,
+      keepRings: true,
+    })
+    // 고리를 남기면 가장 먼 고리 끝이 반지름 1이 되어 공은 절반 크기
+    expect(Math.min(...radii(withRing))).toBeLessThan(0.6)
   })
 })

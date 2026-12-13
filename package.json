@@ -38,7 +38,7 @@
     "textures": "node scripts/build-textures.mjs",
     "shapes": "node scripts/build-shapes.mjs",
     "heights": "node scripts/build-heights.mjs",
-    "bodies": "node scripts/build-bodies.mjs",
+    "bodies": "node scripts/optimize-bodies.mjs",
     "textures:hd": "node scripts/build-hd-textures.mjs",
     "logotype": "node scripts/build-logotype.mjs",
     "prepare": "husky || true"

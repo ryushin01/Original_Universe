@@ -11,3 +11,5 @@ lhci-report
 public/sw.js
 dist
 src/app/styles/fonts/
+# 사용자가 넣은 천체 3D 모델 (.gltf는 JSON이지만 받은 그대로 둠)
+models/bodies/*.gltf

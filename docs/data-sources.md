@@ -30,7 +30,7 @@ Solar System Scope 텍스처는 NASA 고도·영상 자료를 바탕으로 만�
 
 ### 사용자 천체 3D 모델 (1.21.0)
 
-`scripts/bodies/`에 넣은 천체 모델의 출처는 `scripts/bodies/sources.json`에 적고(빠지면 `pnpm bodies`와 테스트가 실패), README [출처](../README.md#출처) 표에도 한 줄 더합니다. 지금 넣은 모델은 없습니다.
+`models/bodies/`에 넣은 천체 모델의 출처(제목·작가·라이선스·주소)는 같은 폴더 `models/bodies/sources.json`에 적고(빠지면 테스트 `bodyFiles.test.ts`가 실패, 넣는 법은 [3d-models.md](3d-models.md)), README [출처](../README.md#출처) 표에도 한 줄 더합니다. 지금 넣은 모델은 없습니다.
 
 출처 표기(CC BY 4.0 포함)는 README의 [출처](../README.md#출처) 표에 있고, 화면에는 그곳으로 가는 링크만 둡니다.
 

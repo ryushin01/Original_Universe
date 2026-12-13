@@ -158,11 +158,8 @@ type Loader = {
 let loader: Promise<Loader> | undefined
 const templates = new Map<ModelId, Promise<ModelTemplate>>()
 
-/**
- * GLTFLoader와 meshopt 해독기는 존재가 처음 나타날 때 받음 (첫 화면 묶음을 가볍게).
- * 천체 3D 모델(solar/bodyModel.ts)도 같은 도구를 씀
- */
-export function getLoader(): Promise<Loader> {
+/** GLTFLoader와 meshopt 해독기는 존재가 처음 나타날 때 받음 (첫 화면 묶음을 가볍게) */
+function getLoader(): Promise<Loader> {
   loader ??= Promise.all([
     import('three/examples/jsm/loaders/GLTFLoader.js'),
     import('three/examples/jsm/libs/meshopt_decoder.module.js'),
