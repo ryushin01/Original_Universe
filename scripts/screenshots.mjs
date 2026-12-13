@@ -57,7 +57,7 @@ async function open({
   await page.waitForTimeout(1000)
   if (start) {
     await page
-      .locator('#intro-sun')
+      .locator('#intro-earth')
       .getByRole('button', { name: '탐사 시작' })
       .click()
     await page.getByRole('heading', { name: '우주 관리' }).waitFor()

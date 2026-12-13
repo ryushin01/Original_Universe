@@ -56,7 +56,7 @@ export async function start(page: Page, path = '/') {
   const skip = page.getByRole('button', { name: '소개 건너뛰고 탐사 시작' })
   if (await skip.isVisible())
     await skip.click({ timeout: 5_000 }).catch(() => {})
-  const hero = page.locator('#intro-sun')
+  const hero = page.locator('#intro-earth')
   if (await hero.count())
     await hero.getByRole('button', { name: '탐사 시작' }).click()
   await expect(page.getByRole('heading', { name: '우주 관리' })).toBeVisible()

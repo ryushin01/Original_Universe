@@ -78,8 +78,8 @@ export const MESSAGES = {
     '지구 Earth · 서울, 37.5665° N 126.9780° E',
     'Earth 지구 · Seoul, 37.5665° N 126.9780° E',
   ],
-  'intro.earth.title': ['재해를 일으키다', 'Unleash cosmic hazards'],
-  'intro.earth.body': [
+  'intro.moon.title': ['재해를 일으키다', 'Unleash cosmic hazards'],
+  'intro.moon.body': [
     '칙술루브급 소행성, 캐링턴급 태양 폭풍, 초신성과 감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화까지. NASA JPL 궤도 요소로 움직이는 태양계에 사건을 일으키고 그 여파를 지켜봅니다.',
     'Chicxulub-class asteroids, Carrington-class solar storms, supernovae and gamma-ray bursts, black hole flybys, meteor storms and the ageing Sun. Trigger them in a Solar System that moves on NASA JPL orbital elements and watch the aftermath.',
   ],
@@ -88,8 +88,8 @@ export const MESSAGES = {
     '달 Moon · 지구에서 38만 4,400 km',
     'The Moon 달 · 384,400 km from Earth',
   ],
-  'intro.moon.title': ['구조물로 막아 내다', 'Build your defence'],
-  'intro.moon.body': [
+  'intro.sun.title': ['구조물로 막아 내다', 'Build your defence'],
+  'intro.sun.body': [
     '행성 방위 요격망과 우주 기상 경보 위성부터 다이슨 스웜, 링월드, 궤도 이동까지. 예산 안에서 거대 구조물을 짓고 다가오는 재해를 비껴 가게 합니다.',
     'From planetary defence interceptors and space-weather satellites to Dyson swarms, ringworlds and orbit shifts. Raise megastructures within your budget and turn disasters aside.',
   ],

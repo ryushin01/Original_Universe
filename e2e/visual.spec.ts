@@ -74,7 +74,7 @@ for (const viewport of VIEWPORTS) {
         timeout: 60_000,
       })
       await expect(
-        page.locator('#intro-sun').getByRole('button', { name: '탐사 시작' }),
+        page.locator('#intro-earth').getByRole('button', { name: '탐사 시작' }),
       ).toBeVisible()
       await snap(page, `${viewport.name}-intro`)
     })
