@@ -14,6 +14,8 @@ export default defineConfig({
   css: { transformer: 'lightningcss' },
   test: {
     environment: 'jsdom',
+    // 파일마다 jsdom을 새로 만들던 시간(전체의 절반)을 줄이려고 워커마다 한 번만 만듦 (파일 사이 격리는 그대로)
+    pool: 'vmThreads',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
