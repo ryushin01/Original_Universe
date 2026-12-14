@@ -33,6 +33,19 @@ describe('TimeControls', () => {
     expect(slider).toHaveAccessibleDescription(/행성 위치를 멈추고/)
   })
 
+  it('날짜는 통째로 읽히고, 보이는 숫자는 한 글자씩 같은 폭 칸에 놓인다', () => {
+    const { container } = render(() => <TimeControls />)
+    // 읽어 주는 글자: 날짜가 한 덩어리
+    const spoken = screen.getByText(/^\d{4}\.\d{2}\.\d{2}/)
+    expect(spoken).toBeInTheDocument()
+    // 보이는 글자: 읽기에서는 빼고(같은 내용 두 번 읽지 않게), 숫자마다 각자 칸에
+    const shown = container.querySelector('[aria-hidden="true"]:not(svg)')
+    expect(shown).toHaveTextContent(spoken.textContent ?? '')
+    expect(
+      [...(shown?.children ?? [])].filter((cell) => cell.className !== ''),
+    ).toHaveLength((spoken.textContent ?? '').replace(/\D/g, '').length)
+  })
+
   it('먼 미래의 날짜는 몇 년 후로 보여 준다', () => {
     __setWorldForTest(initialWorld(2026 + 1.2e9))
     render(() => <TimeControls />)

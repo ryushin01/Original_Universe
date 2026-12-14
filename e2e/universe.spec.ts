@@ -300,6 +300,9 @@ test.describe('시뮬레이션 흐름', () => {
   })
 
   test('유성우 극대 전날로 이동한다', async ({ page }) => {
+    // 시뮬레이션은 오늘 날짜에서 시작하므로 날짜를 고정함. 극대 전날~당일(12월 13~14일)에 돌리면
+    // 건너뛰지 않고 '하루도 남지 않았습니다' 안내가 나와 이 테스트가 깨졌음
+    await page.clock.setFixedTime(new Date('2026-06-01T00:00:00Z'))
     await start(page)
     await page.getByRole('tab', { name: '유성우' }).click()
     await page

@@ -1,7 +1,7 @@
 /**
  * 시간 조작: 재생·멈춤 버튼, 지금 날짜, 시간 속도 슬라이더, 처음으로 버튼.
  */
-import { Show } from 'solid-js'
+import { Index, Show } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import { Button, RangeField } from '@/shared/ui'
 import { cn, formatYears } from '@/shared/lib'
@@ -24,6 +24,8 @@ export function TimeControls() {
       : isOrbitFrozen(speed())
         ? t('time.frozen')
         : t('time.moving')
+  // 느린 속도에서는 시각까지
+  const date = () => formatSimDate(world().year, locale(), speed() <= 1)
   return (
     <section aria-labelledby="time-title" class={styles.block}>
       <h3 id="time-title" class={styles.heading}>
@@ -61,7 +63,18 @@ export function TimeControls() {
           <span class="label-caps">{t('time.date')}</span>
           {/* 느린 속도에서는 시각까지 보여 줌 */}
           <span class={styles.dateValue}>
-            {formatSimDate(world().year, locale(), speed() <= 1)}
+            {/* 읽어 주는 글자는 통째로 두고, 보이는 글자만 한 글자씩 나눔(숫자를 하나씩 끊어 읽지 않게) */}
+            <span class="sr-only">{date()}</span>
+            <span aria-hidden="true">
+              {/* 0.2초마다 바뀌므로 자리(Index)로 그려 글자만 갈아 끼움 */}
+              <Index each={[...date()]}>
+                {(char) => (
+                  <span classList={{ [styles.digit]: /\d/.test(char()) }}>
+                    {char()}
+                  </span>
+                )}
+              </Index>
+            </span>
           </span>
           <span class={styles.small}>
             {t('time.sunAge', {

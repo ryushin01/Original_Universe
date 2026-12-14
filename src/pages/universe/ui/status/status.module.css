@@ -87,6 +87,14 @@
   line-height: 1.15;
 }
 
+/* 날짜 숫자 한 글자: 날짜 글꼴(Audiowide)에는 고정폭 숫자가 없어 tabular-nums가 듣지 않으므로
+   가장 넓은 숫자 0의 폭(1ch) 칸에 넣어, 숫자에 따라 줄 수가 바뀌지 않게 함 */
+.digit {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+
 .small {
   font-size: 0.8125rem;
   color: var(--muted);

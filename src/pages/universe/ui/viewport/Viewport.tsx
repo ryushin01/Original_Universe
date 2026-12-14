@@ -281,7 +281,9 @@ export function Viewport(props: { hintId: string; controls: boolean }) {
         sceneLoadActions.update({ context: true })
       },
       onProgress: (loaded, total) => sceneLoadActions.update({ loaded, total }),
-      onLabels: (positions) => placeLabels(labels, positions),
+      // 이름표가 겹치면 고른 천체의 이름표를 먼저 보여 줌
+      onLabels: (positions) =>
+        placeLabels(labels, positions, selection()[scale()]),
       onCollision: setCollisionInfo,
       onReady: () => setStatus('ready'),
       // 워커에서 WebGL을 못 열면(오래된 브라우저 등) 메인 스레드로 다시 시도하고, 그래도 안 되면 오류로

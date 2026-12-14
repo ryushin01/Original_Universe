@@ -141,7 +141,7 @@ if (want('storm')) {
   const simTime = () =>
     page.evaluate(() => {
       const m = document.body.innerText.match(
-        /시뮬레이션 날짜 \(UTC\)\s*(\d{4})\.(\d\d)\.(\d\d) (\d\d):(\d\d)/,
+        /시뮬레이션 날짜 \(UTC\)\s*(\d{4})\.(\d\d)\.(\d\d)\s+(\d\d):(\d\d)/,
       )
       return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : 0
     })
@@ -154,7 +154,7 @@ if (want('storm')) {
   await page.waitForFunction(
     (from) => {
       const m = document.body.innerText.match(
-        /시뮬레이션 날짜 \(UTC\)\s*(\d{4})\.(\d\d)\.(\d\d) (\d\d):(\d\d)/,
+        /시뮬레이션 날짜 \(UTC\)\s*(\d{4})\.(\d\d)\.(\d\d)\s+(\d\d):(\d\d)/,
       )
       return (
         m &&
@@ -270,7 +270,6 @@ if (want('galaxy', 'cosmic')) {
   await context.close()
 }
 
-// 모바일
 // 우주 대전(악시스 대 더 얼라이언스)과 은하 사이를 질러가는 레이저
 if (want('war', 'lasers')) {
   const { page, context } = await open()
@@ -316,12 +315,23 @@ if (want('civ', 'civ3')) {
   await context.close()
 }
 
+// 모바일
 if (want('mobile')) {
   const { page, context } = await open({
     viewport: { width: 390, height: 844 },
     scale: 2,
   })
-  await shot(page, 'mobile')
+  // README 설명대로 태양계 전체가 보이게, 시작 때 지구에 붙어 있던 카메라가 물러나
+  // 행성 이름표가 여럿 보일 때까지 기다림(고정 대기는 기계가 바쁘면 지구 근접에서 찍힘)
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('[aria-hidden="true"] > span')].filter(
+        (label) => label.style.visibility === 'visible',
+      ).length >= 3,
+    null,
+    { timeout: 120_000 },
+  )
+  await shot(page, 'mobile', 4000)
   await context.close()
 }
 
