@@ -1,7 +1,7 @@
 /**
  * 시간 조작: 재생·멈춤 버튼, 지금 날짜, 시간 속도 슬라이더, 처음으로 버튼.
  */
-import { Show } from 'solid-js'
+import { Index, Show } from 'solid-js'
 import { locale } from '@/shared/i18n'
 import { Button, RangeField } from '@/shared/ui'
 import { cn, formatYears } from '@/shared/lib'
@@ -24,13 +24,8 @@ export function TimeControls() {
       : isOrbitFrozen(speed())
         ? t('time.frozen')
         : t('time.moving')
-  const date = () => formatSimDate(world().year, locale())
-  // 시각까지 붙인 글자에서 날짜 뒤('HH:MM')만 떼어 냄. 먼 미래('N년 후')는 시각이 없어 빈 글자
-  const time = () => {
-    if (speed() > 1) return ''
-    const full = formatSimDate(world().year, locale(), true)
-    return full === date() ? '' : full.slice(date().length).trim()
-  }
+  // 느린 속도에서는 시각까지
+  const date = () => formatSimDate(world().year, locale(), speed() <= 1)
   return (
     <section aria-labelledby="time-title" class={styles.block}>
       <h3 id="time-title" class={styles.heading}>
@@ -66,12 +61,21 @@ export function TimeControls() {
         </button>
         <p class={styles.date}>
           <span class="label-caps">{t('time.date')}</span>
-          <span class={styles.dateValue}>{date()}</span>
-          {/* 느린 속도에서는 시각까지 보여 줌. 날짜 글꼴(Audiowide)은 숫자 폭이 제각각이라
-              한 줄에 이어 쓰면 숫자에 따라 줄바꿈이 생겼다 없어졌다 하므로 늘 다음 줄에 둠 */}
-          <Show when={time()}>
-            <span class={cn(styles.dateValue, styles.dateTime)}>{time()}</span>
-          </Show>
+          {/* 느린 속도에서는 시각까지 보여 줌 */}
+          <span class={styles.dateValue}>
+            {/* 읽어 주는 글자는 통째로 두고, 보이는 글자만 한 글자씩 나눔(숫자를 하나씩 끊어 읽지 않게) */}
+            <span class="sr-only">{date()}</span>
+            <span aria-hidden="true">
+              {/* 0.2초마다 바뀌므로 자리(Index)로 그려 글자만 갈아 끼움 */}
+              <Index each={[...date()]}>
+                {(char) => (
+                  <span classList={{ [styles.digit]: /\d/.test(char()) }}>
+                    {char()}
+                  </span>
+                )}
+              </Index>
+            </span>
+          </span>
           <span class={styles.small}>
             {t('time.sunAge', {
               age: formatYears(
