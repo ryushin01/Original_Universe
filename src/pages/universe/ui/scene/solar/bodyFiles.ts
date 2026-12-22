@@ -5,7 +5,9 @@
  * 폴더를 바로 읽어 파일 주소를 넘겨 줍니다(목록 등록이나 명령 없이). 빌드하면 assets/에 해시 이름으로 들어가
  * 서비스 워커가 미리 받으므로 오프라인에서도 보입니다. 출처는 같은 폴더의 sources.json에 적습니다.
  */
-import type { BodyId } from '../../../model/solar/bodies'
+
+/** 천체는 아니지만 같은 폴더에서 이름으로 찾는 효과 모델 (blackhole: 블랙홀 그림 대신 모델 그대로 그림) */
+export const EXTRA_MODEL_IDS = ['blackhole'] as const
 
 /** 폴더의 모델·자원 파일 → 주소 (`?url`: 파일 내용이 아니라 받을 주소만) */
 export const BODY_FILES: Record<string, string> = import.meta.glob(
@@ -38,17 +40,17 @@ export const BODY_SOURCES: BodySource[] =
 const MODEL = /\/([^/]+)\.(glb|gltf)$/
 
 /**
- * 폴더 파일에서 천체별 모델을 고름: 이름이 천체 id인 .glb·.gltf(같은 이름이면 .glb), 그 밖의 이름은 건너뜀.
+ * 폴더 파일에서 이름별 모델을 고름: 이름이 ids(천체 id·효과 모델 이름)에 있는 .glb·.gltf(같은 이름이면 .glb), 그 밖의 이름은 건너뜀.
  * resources는 .gltf가 부르는 .bin·이미지를 파일 이름으로 찾는 표 (빌드 뒤에는 해시 이름이라 상대 경로로는 못 찾음)
  */
-export function findBodyModels(
+export function findBodyModels<Id extends string>(
   files: Record<string, string>,
-  ids: readonly BodyId[],
+  ids: readonly Id[],
 ) {
   const known = new Set<string>(ids)
-  // 천체 id인지 확인하며 타입도 좁힘 (as 단언 대신)
-  const isBodyId = (name: string): name is BodyId => known.has(name)
-  const models: Partial<Record<BodyId, string>> = {}
+  // 아는 이름인지 확인하며 타입도 좁힘 (as 단언 대신)
+  const isBodyId = (name: string): name is Id => known.has(name)
+  const models: Partial<Record<Id, string>> = {}
   const ignored: string[] = []
   const resources: Record<string, string> = {}
   for (const [path, url] of Object.entries(files).sort()) {

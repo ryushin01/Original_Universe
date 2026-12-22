@@ -1,7 +1,7 @@
 # ORIGINAL UNIVERSE - 우주 환경·재해 대응 시뮬레이터
 
 [![CI](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.22.0-7c9cff)
+![version](https://img.shields.io/badge/version-1.23.0-7c9cff)
 
 태양계에서 우주 거대 구조까지 오가며 소행성 충돌, 태양 폭풍, 초신성·감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화, 신화 속 우주적 존재의 격돌을 일으키고 다이슨 스웜·링월드·궤도 이동 같은 우주 구조물로 대응해 보는 3D 우주 시뮬레이터입니다. [TerraNova](https://github.com/ryushin01/TerraNova)의 우주판입니다.
 
@@ -137,6 +137,7 @@ pnpm dev    # http://localhost:3100
 
 - 가운데를 맞추고 가장 먼 점을 천체 반지름에 맞춥니다. 북극이 위(+Y)인 모델이 기준이고, 고리처럼 납작한 부분은 기본으로 뺍니다(`keepRings`).
 - 파일이 없거나 깨졌으면(Draco·KTX2 압축 포함) 지금 기본 모습을 그대로 씁니다. 되돌리려면 파일을 지웁니다.
+- 블랙홀은 `models/bodies/blackhole.glb`로 넣으면 블랙홀이 나오는 세 곳(태양을 블랙홀로, 곁을 지나가는 블랙홀, 은하 중심)에서 모델 그대로(재질·애니메이션 포함) 보여 줍니다.
 
 ## 프로젝트 구조
 
@@ -197,6 +198,7 @@ src/
 | 아포피스 모양 모델 (레이더, 꼭짓점 2000·면 3996)                                                                                                                                    | Lawrence·Benner, NASA JPL (Brozović 외 2018)                                                     | 출처 표기 (DOI 10.26033/ydyq-5756)                            | [NASA PDS SBN](https://sbn.psi.edu/pds/resource/apophis_shape.html)                                             |
 | 핼리 혜성 핵 모양 모델 (Giotto·Vega)                                                                                                                                                | Philip Stooke, Alain Abergel                                                                     | 출처 표기 (DOI 10.26033/yt84-5y91)                            | [NASA PDS SBN](https://sbn.psi.edu/pds/resource/stkshape.html)                                                  |
 | 달 3D 모델 (🌑 NASA CGI Moon Kit, 정점을 줄이고 텍스처를 4096 WebP로 바꿈)                                                                                                          | Thomas Flynn                                                                                     | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)     | [Sketchfab](https://sketchfab.com/3d-models/nasa-cgi-moon-kit-1c496b3b57304526b5b9d1cf9c1087fc)                 |
+| 블랙홀 3D 모델 (Theia Prime F - The Black Hole, 텍스처를 WebP로 바꾸고 meshopt로 압축)                                                                                              | ADITYA 3D                                                                                        | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)     | [Sketchfab](https://sketchfab.com/3d-models/theia-prime-f-the-black-hole-ebe9353f4766419e8b52ff0243e749a2)      |
 | 소천체 궤도 요소 (세레스·아포피스·핼리 혜성·유성우 모천체)                                                                                                                          | NASA JPL Solar System Dynamics                                                                   | 공개 과학 자료                                                | [Small-Body Database API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html)                                           |
 | 별·신성·초신성 잔해·이웃 은하의 위치·시차·분광형 (폴룩스·레굴루스, 신성 5곳, 초신성 잔해 5곳, 이웃 은하 5곳)                                                                        | CDS SIMBAD (Sesame 이름 해석), Hipparcos 신판(van Leeuwen 2007), Gaia DR3                        | 공개 과학 자료                                                | [SIMBAD](https://simbad.cds.unistra.fr/)                                                                        |
 | three.js (3D)                                                                                                                                                                       | three.js authors                                                                                 | MIT                                                           | [three.js](https://github.com/mrdoob/three.js)                                                                  |

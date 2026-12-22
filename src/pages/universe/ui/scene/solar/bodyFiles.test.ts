@@ -3,7 +3,12 @@
  */
 import { describe, expect, it } from 'vitest'
 import { BODY_IDS } from '../../../model/solar/bodies'
-import { BODY_FILES, BODY_SOURCES, findBodyModels } from './bodyFiles'
+import {
+  BODY_FILES,
+  BODY_SOURCES,
+  EXTRA_MODEL_IDS,
+  findBodyModels,
+} from './bodyFiles'
 
 describe('천체 3D 모델 폴더', () => {
   it('천체 id 이름의 .glb·.gltf를 고르고, 같은 이름이면 .glb를 쓰며, 천체가 아닌 이름은 건너뛴다', () => {
@@ -28,8 +33,23 @@ describe('천체 3D 모델 폴더', () => {
     expect(found.resources['earth_day.jpg']).toBe('/assets/earth_day-3.jpg')
   })
 
+  it('천체가 아닌 효과 모델(블랙홀)도 이름으로 고른다', () => {
+    const found = findBodyModels(
+      {
+        '/models/bodies/blackhole.glb': '/assets/blackhole-1.glb',
+        '/models/bodies/moon.glb': '/assets/moon-2.glb',
+      },
+      [...BODY_IDS, ...EXTRA_MODEL_IDS],
+    )
+    expect(found.models.blackhole).toBe('/assets/blackhole-1.glb')
+    expect(found.ignored).toEqual([])
+  })
+
   it('폴더에 넣은 모델마다 sources.json에 제목·작가·라이선스·주소가 있다', () => {
-    const { models } = findBodyModels(BODY_FILES, BODY_IDS)
+    const { models } = findBodyModels(BODY_FILES, [
+      ...BODY_IDS,
+      ...EXTRA_MODEL_IDS,
+    ])
     for (const id of Object.keys(models)) {
       const source = BODY_SOURCES.find((s) => s.id === id)
       for (const field of ['title', 'author', 'license', 'url'] as const)

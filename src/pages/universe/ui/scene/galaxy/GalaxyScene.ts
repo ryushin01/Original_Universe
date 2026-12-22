@@ -38,6 +38,7 @@ import {
   starPointsFragment,
 } from '../../../lib/shaders'
 import {
+  blackHoleSlot,
   disposeObject,
   faceCamera,
   makeGlow,
@@ -159,6 +160,8 @@ export function createGalaxyScene(): ScaleScene {
   hole.scale.setScalar(3)
   hole.renderOrder = 6
   disk.add(hole)
+  // 블랙홀 3D 모델이 있으면 그림 대신 보여 줌 (없으면 그림 그대로)
+  const holeModel = blackHoleSlot(disk, hole)
 
   // 페르미 거품: 은하 중심 위아래로 2만 5천 광년
   for (const sign of [1, -1]) {
@@ -327,6 +330,7 @@ export function createGalaxyScene(): ScaleScene {
       faceCamera(bulgeGlow, ctx.camera)
       faceCamera(hole, ctx.camera)
       ;(hole.material as ShaderMaterial).uniforms.uTime.value = ctx.elapsed
+      holeModel(true, 3, ctx.elapsed)
       // 표지 빛은 카메라를 보게, 입자 구름은 화면 배율을 맞춤
       for (const group of markers.values()) {
         const glow = group.userData.glow as Mesh

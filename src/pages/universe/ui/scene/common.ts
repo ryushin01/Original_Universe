@@ -37,6 +37,7 @@ import {
   sphericalToCartesian,
 } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
+import { loadBlackHoleModel } from './blackHoleModel'
 import {
   glowFragment,
   glowVertex,
@@ -223,6 +224,34 @@ export const impactKey = (im: {
 
 // 계산에 다시 쓰는 임시 사원수 (매 프레임 새로 만들지 않으려고 밖에 둠)
 const parentQuaternion = new Quaternion()
+
+/**
+ * 블랙홀 자리 하나: 블랙홀이 처음 보일 때 3D 모델(models/bodies/blackhole, blackHoleModel.ts)을 받아
+ * 부모에 넣고, 받은 뒤에는 셰이더 그림(picture) 대신 모델을 보여 줍니다. 모델이 없거나 받지 못하면 그림 그대로.
+ * 돌려주는 함수를 매 프레임 부릅니다: shown(블랙홀이 보이는지), size(그림 판의 한 변), elapsed(초)
+ */
+export function blackHoleSlot(parent: Object3D, picture: Object3D) {
+  let model: { object: Object3D; update: (elapsed: number) => void } | undefined
+  let asked = false
+  return (shown: boolean, size: number, elapsed: number) => {
+    if (shown && !asked) {
+      asked = true
+      void loadBlackHoleModel()
+        .then((found) => {
+          if (!found) return
+          model = found
+          parent.add(found.object)
+        })
+        .catch(() => {})
+    }
+    if (!model) return
+    picture.visible = false
+    model.object.visible = shown
+    // 그림 판은 한 변이 size이고 원반이 그 안에 꽉 차므로, 반지름 1인 모델은 절반 크기로
+    model.object.scale.setScalar(size / 2)
+    if (shown) model.update(elapsed)
+  }
+}
 
 /**
  * 판(빛 번짐·블랙홀 그림)이 카메라를 바라보게 함.
