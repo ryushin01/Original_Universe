@@ -30,6 +30,7 @@
 - **하위 경로에서 자산이 깨짐**: `BASE_PATH=/Original_Universe/`로 빌드했는지, `public` 파일을 `import.meta.env.BASE_URL`로 불렀는지 확인합니다
 - **시각 회귀 실패**: 기준 그림은 Linux Docker에서만 만들고 비교합니다. 의도한 변경이면 `pnpm check:visual --update-snapshots`(`docs/DEVELOPMENT.md`의 시각 회귀)
 - **번들 예산 초과**: `pnpm size`. 숫자를 올리는 것은 이유와 함께 사용자 결정이 필요합니다(`.size-limit.cjs`, `docs/performance.md`)
+- **콘솔에 `Content Security Policy` 위반이 뜨거나 3D·글꼴이 안 불러짐**: 운영 HTML의 meta CSP(`scripts/prerender.mjs`, `SECURITY.md`)가 막은 것입니다. 새 외부 출처를 쓰지 않는 것이 원칙이고, 같은 출처의 새 자원 종류(예: 새 인라인 스크립트)면 사전 렌더링이 해시를 다시 계산하므로 다시 빌드하면 됩니다. E2E가 CSP 위반을 잡습니다
 - **화면 글자가 깨짐**: 화면 글자를 바꾼 뒤 `pnpm fonts`를 빠뜨린 경우입니다
 
 ## 사후 분석
