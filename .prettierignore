@@ -13,3 +13,6 @@ dist
 src/app/styles/fonts/
 # 사용자가 넣은 천체 3D 모델 (.gltf는 JSON이지만 받은 그대로 둠)
 models/bodies/*.gltf
+
+# 로컬 도구(impeccable) 캐시: 저장소에 커밋하지 않는 파일이라 서식 검사에서 뺌
+.impeccable/
