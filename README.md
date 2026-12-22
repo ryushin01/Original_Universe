@@ -1,7 +1,7 @@
 # ORIGINAL UNIVERSE - 우주 환경·재해 대응 시뮬레이터
 
 [![CI](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Original_Universe/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.21.2-7c9cff)
+![version](https://img.shields.io/badge/version-1.22.0-7c9cff)
 
 태양계에서 우주 거대 구조까지 오가며 소행성 충돌, 태양 폭풍, 초신성·감마선 폭발, 블랙홀 근접 통과, 유성우, 태양의 노화, 신화 속 우주적 존재의 격돌을 일으키고 다이슨 스웜·링월드·궤도 이동 같은 우주 구조물로 대응해 보는 3D 우주 시뮬레이터입니다. [TerraNova](https://github.com/ryushin01/TerraNova)의 우주판입니다.
 
@@ -104,27 +104,27 @@ pnpm dev    # http://localhost:3100
 
 `.env`나 비밀값 없이 바로 돌고, 글꼴·3D 모델·텍스처를 모두 저장소에서 내려주어 인터넷이 끊겨도 모든 화면이 뜹니다(모든 E2E가 외부 요청을 막고 돌며, `e2e/offline.spec.ts`가 처음 방문과 설치 뒤 서버까지 끊긴 다시 방문을 확인).
 
-| 명령                                   | 설명                                                                                       |
-| -------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm build` / `pnpm preview`          | 정적 사이트 빌드와 첫 화면 사전 렌더링(`dist/client`) / 빌드 결과 실행                     |
-| `pnpm build:all`                       | 사이트와 Storybook을 함께 빌드 (하위 경로는 `BASE_PATH=/Original_Universe/`)               |
-| `pnpm lint` / `lint:fsd` / `typecheck` | ESLint / FSD 구조 검사 / 타입 검사                                                         |
-| `pnpm check`                           | CI와 같은 검사를 한 번에 (`check:static`·`check:e2e`·`check:visual`·`check:lighthouse`)    |
-| `pnpm test`                            | 천체 역학·재해·엔진 단위 테스트와 컴포넌트 테스트                                          |
-| `pnpm test:coverage`                   | 커버리지(로직 계층 80%, 전체 기준선)                                                       |
-| `pnpm size`                            | 묶음 크기 예산 검사 (먼저 `build` 필요)                                                    |
-| `pnpm check:visual`                    | 시각 회귀: Playwright 공식 Docker 이미지에서 화면·스토리 비교 (Docker 필요)                |
-| `pnpm test:e2e`                        | 프로덕션 빌드 E2E·접근성 검사 (먼저 `build` 필요)                                          |
-| `pnpm lighthouse`                      | Lighthouse CI 점수 검사 (먼저 `build` 필요)                                                |
-| `pnpm storybook`                       | Storybook 개발 서버 (`http://localhost:6106`)                                              |
-| `pnpm fonts`                           | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤)                                             |
-| `pnpm logotype`                        | 소개 화면의 필기체 로고 윤곽 다시 만들기                                                   |
-| `pnpm models`                          | 우주적 존재 3D 모델 받아 가공하기 (`scripts/models/sources.json`)                          |
-| `pnpm textures`                        | 위성·왜행성·태양 텍스처 받아 가공하기 (libwebp의 `cwebp`·`dwebp` 필요)                     |
-| `pnpm textures:hd`                     | 고해상도·구름 지도 받아 만들기 (다가갈 때만 받는 `public/textures-hd/`)                    |
-| `pnpm heights`                         | 실제 고도로 높이 지도 만들기 (달·화성·지구·수성·세레스, `HEIGHTS_DIR`로 받아 둔 원본 사용) |
-| `pnpm bodies`                          | `models/bodies/`에 넣은 천체 3D 모델 줄이기(선택, meshopt·WebP, 아래 천체 3D 모델 바꾸기)  |
-| `pnpm screenshots`                     | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                   |
+| 명령                                   | 설명                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm build` / `pnpm preview`          | 정적 사이트 빌드와 첫 화면 사전 렌더링(`dist/client`) / 빌드 결과 실행                                |
+| `pnpm build:all`                       | 사이트와 Storybook을 함께 빌드 (하위 경로는 `BASE_PATH=/Original_Universe/`)                          |
+| `pnpm lint` / `lint:fsd` / `typecheck` | ESLint / FSD 구조 검사 / 타입 검사                                                                    |
+| `pnpm check`                           | CI와 같은 검사를 한 번에 (`check:static`·`check:e2e`·`check:visual`·`check:lighthouse`)               |
+| `pnpm test`                            | 천체 역학·재해·엔진 단위 테스트와 컴포넌트 테스트                                                     |
+| `pnpm test:coverage`                   | 커버리지(로직 계층 80%, 전체 기준선)                                                                  |
+| `pnpm size`                            | 묶음 크기 예산 검사 (먼저 `build` 필요)                                                               |
+| `pnpm check:visual`                    | 시각 회귀: Playwright 공식 Docker 이미지에서 화면·스토리 비교 (Docker 필요)                           |
+| `pnpm test:e2e`                        | 프로덕션 빌드 E2E·접근성 검사 (먼저 `build` 필요)                                                     |
+| `pnpm lighthouse`                      | Lighthouse CI 점수 검사 (먼저 `build` 필요)                                                           |
+| `pnpm storybook`                       | Storybook 개발 서버 (`http://localhost:6106`)                                                         |
+| `pnpm fonts`                           | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤)                                                        |
+| `pnpm logotype`                        | 소개 화면의 필기체 로고 윤곽 다시 만들기                                                              |
+| `pnpm models`                          | 우주적 존재 3D 모델 받아 가공하기 (`scripts/models/sources.json`)                                     |
+| `pnpm textures`                        | 위성·왜행성·태양 텍스처 받아 가공하기 (libwebp의 `cwebp`·`dwebp` 필요)                                |
+| `pnpm textures:hd`                     | 고해상도·구름 지도 받아 만들기 (다가갈 때만 받는 `public/textures-hd/`)                               |
+| `pnpm heights`                         | 실제 고도로 높이 지도 만들기 (달·화성·지구·수성·세레스, `HEIGHTS_DIR`로 받아 둔 원본 사용)            |
+| `pnpm bodies`                          | `models/bodies/`에 넣은 천체 3D 모델 줄이기(선택, 정점 줄이기·meshopt·WebP, 아래 천체 3D 모델 바꾸기) |
+| `pnpm screenshots`                     | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                              |
 
 ### 천체 3D 모델 바꾸기
 
@@ -196,6 +196,7 @@ src/
 | 행성 근사 궤도 요소                                                                                                                                                                 | E. M. Standish, NASA JPL                                                                         | 공개 과학 자료                                                | [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html)                        |
 | 아포피스 모양 모델 (레이더, 꼭짓점 2000·면 3996)                                                                                                                                    | Lawrence·Benner, NASA JPL (Brozović 외 2018)                                                     | 출처 표기 (DOI 10.26033/ydyq-5756)                            | [NASA PDS SBN](https://sbn.psi.edu/pds/resource/apophis_shape.html)                                             |
 | 핼리 혜성 핵 모양 모델 (Giotto·Vega)                                                                                                                                                | Philip Stooke, Alain Abergel                                                                     | 출처 표기 (DOI 10.26033/yt84-5y91)                            | [NASA PDS SBN](https://sbn.psi.edu/pds/resource/stkshape.html)                                                  |
+| 달 3D 모델 (🌑 NASA CGI Moon Kit, 정점을 줄이고 텍스처를 4096 WebP로 바꿈)                                                                                                          | Thomas Flynn                                                                                     | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)     | [Sketchfab](https://sketchfab.com/3d-models/nasa-cgi-moon-kit-1c496b3b57304526b5b9d1cf9c1087fc)                 |
 | 소천체 궤도 요소 (세레스·아포피스·핼리 혜성·유성우 모천체)                                                                                                                          | NASA JPL Solar System Dynamics                                                                   | 공개 과학 자료                                                | [Small-Body Database API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html)                                           |
 | 별·신성·초신성 잔해·이웃 은하의 위치·시차·분광형 (폴룩스·레굴루스, 신성 5곳, 초신성 잔해 5곳, 이웃 은하 5곳)                                                                        | CDS SIMBAD (Sesame 이름 해석), Hipparcos 신판(van Leeuwen 2007), Gaia DR3                        | 공개 과학 자료                                                | [SIMBAD](https://simbad.cds.unistra.fr/)                                                                        |
 | three.js (3D)                                                                                                                                                                       | three.js authors                                                                                 | MIT                                                           | [three.js](https://github.com/mrdoob/three.js)                                                                  |

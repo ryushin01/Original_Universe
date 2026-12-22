@@ -1,3 +1,12 @@
 {
-  "bodies": []
+  "bodies": [
+    {
+      "id": "moon",
+      "title": "🌑 NASA CGI Moon Kit",
+      "author": "Thomas Flynn",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/nasa-cgi-moon-kit-1c496b3b57304526b5b9d1cf9c1087fc",
+      "textureSize": 4096
+    }
+  ]
 }
