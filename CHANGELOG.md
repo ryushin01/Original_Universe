@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 1.23.2 - 2026-12-23
+
+운영 페이지에 콘텐츠 보안 정책(CSP)을 넣었습니다. GitHub Pages는 응답 헤더를 붙일 수 없어 보안 헤더가 하나도 없었습니다. 화면과 동작은 그대로입니다.
+
+- **보안:** 사전 렌더링(`scripts/prerender.mjs`)이 `index.html`에 meta CSP를 넣음. 스크립트는 같은 출처와 인라인 스크립트 해시만(`'unsafe-inline'` 없음), 연결·그림·글꼴·워커는 같은 출처만, `object-src 'none'`·`base-uri 'self'`·`form-action 'self'`. 자세한 것은 `SECURITY.md`
+- **시험:** 모든 E2E가 콘솔의 CSP 위반을 찾으면 실패하고(`e2e/helpers.ts`), 첫 화면 E2E가 meta CSP가 있는지 확인
+
 ## 1.23.1 - 2026-12-22
 
 Dependabot PR 두 개(#72, #73)의 의존성 갱신을 한 번에 넣었습니다. 화면과 동작은 그대로입니다.
