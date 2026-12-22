@@ -128,6 +128,7 @@ import {
   axesQuaternion,
   disposeObject,
   blastKey,
+  blackHoleSlot,
   faceCamera,
   impactKey,
   loadTexture,
@@ -499,6 +500,8 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
   )
   sunPick.userData.id = 'sun'
   sunGroup.add(sunMesh, prominence, corona, sunHole, sunPick)
+  // 블랙홀 3D 모델이 있으면 그림 대신 보여 줌 (없으면 그림 그대로)
+  const sunHoleModel = blackHoleSlot(sunGroup, sunHole)
   scene.add(sunGroup)
   // 행성상 성운 (태양이 늙어 겉껍질을 날릴 때)
   const nebula = new Mesh(
@@ -814,6 +817,7 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
     }),
   )
   intruder.add(intruderStar, intruderGlow, intruderHole)
+  const intruderHoleModel = blackHoleSlot(intruder, intruderHole)
   intruder.visible = false
   const intruderPath = new Line(
     new BufferGeometry(),
@@ -1592,6 +1596,7 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
         faceCamera(intruderHole, ctx.camera)
         ;(intruderHole.material as ShaderMaterial).uniforms.uTime.value =
           ctx.elapsed
+        intruderHoleModel(spec.blackHole, size * 2.4, ctx.elapsed)
         intruderPick.scale.setScalar(Math.max(size * 1.5, 0.6))
         // 경로선: 가장 가까운 때 앞뒤로 80구간
         const { bVec, vHat } = flybyGeometry(
@@ -1934,6 +1939,7 @@ export function createSolarScene(env: SceneEnv): ScaleScene {
       sunHole.scale.setScalar(2.4)
       faceCamera(sunHole, ctx.camera)
       ;(sunHole.material as ShaderMaterial).uniforms.uTime.value = ctx.elapsed
+      sunHoleModel(sun.blackHole, 2.4, ctx.elapsed)
       sunPick.scale.setScalar(Math.max(sunRadius, 0.8))
       // 행성상 성운: 3백만 년에 걸쳐 퍼지며 옅어짐
       nebula.visible =

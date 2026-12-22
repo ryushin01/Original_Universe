@@ -16,6 +16,7 @@ import {
   Vector3,
 } from 'three'
 import type {
+  AnimationClip,
   InterleavedBufferAttribute,
   Mesh,
   MeshStandardMaterial,
@@ -28,7 +29,12 @@ import {
 } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { BODY_IDS } from '../../../model/solar/bodies'
 import type { BodyId } from '../../../model/solar/bodies'
-import { BODY_FILES, BODY_SOURCES, findBodyModels } from './bodyFiles'
+import {
+  BODY_FILES,
+  BODY_SOURCES,
+  EXTRA_MODEL_IDS,
+  findBodyModels,
+} from './bodyFiles'
 
 /** 맞추기 설정: 돌려 놓기(도)와 고리 남기기 */
 export interface BodyFit {
@@ -172,8 +178,8 @@ export function prepareBodyGeometry(
   return geometry
 }
 
-// 폴더에서 찾은 천체별 모델 주소와 .gltf가 부르는 자원 (모듈을 처음 읽을 때 한 번)
-const FOUND = findBodyModels(BODY_FILES, BODY_IDS)
+// 폴더에서 찾은 천체·효과 모델 주소와 .gltf가 부르는 자원 (모듈을 처음 읽을 때 한 번)
+const FOUND = findBodyModels(BODY_FILES, [...BODY_IDS, ...EXTRA_MODEL_IDS])
 if (FOUND.ignored.length)
   console.warn(
     `models/bodies: 이름이 천체 id와 다른 파일은 쓰지 않습니다 (${FOUND.ignored.join(', ')})`,
@@ -183,8 +189,11 @@ if (FOUND.ignored.length)
 export const hasBodyModel = (id: BodyId) => Boolean(FOUND.models[id])
 
 // GLTFLoader 묶음은 모델이 있을 때만 받음. .gltf가 부르는 .bin·이미지는 파일 이름으로 해시 붙은 주소를 찾아 줌
-let loader:
-  Promise<{ loadAsync(url: string): Promise<{ scene: Object3D }> }> | undefined
+interface Gltf {
+  scene: Object3D
+  animations: AnimationClip[]
+}
+let loader: Promise<{ loadAsync(url: string): Promise<Gltf> }> | undefined
 function getLoader() {
   loader ??= Promise.all([
     import('three/examples/jsm/loaders/GLTFLoader.js'),
@@ -198,6 +207,14 @@ function getLoader() {
     return new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
   })
   return loader
+}
+
+/** 폴더에 이 이름의 모델이 있으면 받은 glTF 그대로 (없으면 null). 효과 모델(blackHoleModel.ts)이 씀 */
+export async function loadModelFile(
+  id: BodyId | (typeof EXTRA_MODEL_IDS)[number],
+): Promise<Gltf | null> {
+  const url = FOUND.models[id]
+  return url ? (await getLoader()).loadAsync(url) : null
 }
 
 /** 모델 재질의 기본 색 지도 (있으면 처음 것) */
@@ -217,10 +234,9 @@ function modelTexture(scene: Object3D): Texture | null {
 export async function loadBodyModel(
   id: BodyId,
 ): Promise<{ geometry: BufferGeometry; texture: Texture | null } | null> {
-  const url = FOUND.models[id]
-  if (!url) return null
+  const gltf = await loadModelFile(id)
+  if (!gltf) return null
   const source = BODY_SOURCES.find((s) => s.id === id)
-  const gltf = await (await getLoader()).loadAsync(url)
   return {
     geometry: prepareBodyGeometry(gltf.scene, {
       turn: source?.turn ?? 0,

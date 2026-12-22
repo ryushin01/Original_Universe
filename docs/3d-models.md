@@ -46,6 +46,15 @@
 - 모델을 넣으면 고해상도 낮 지도(`textures-hd/`)와 핼리·아포피스의 실제 모양 모델은 쓰지 않습니다(밤 불빛·구름 고해상도는 그대로).
 - 애니메이션·뼈대는 쓰지 않습니다.
 
+### 블랙홀 모델 (`blackhole`)
+
+천체는 아니지만 같은 폴더에 `models/bodies/blackhole.glb`(또는 `.gltf`)로 넣으면, 블랙홀이 나오는 세 곳(태양을 블랙홀로 바꿨을 때, 곁을 지나가는 블랙홀, 우리 은하 중심)에서 셰이더로 그린 블랙홀 그림 대신 이 모델을 보여 줍니다.
+
+- 천체 모델과 달리 **모양·재질·애니메이션을 모델 그대로** 씁니다. 가운데를 맞추고 가장 긴 쪽이 블랙홀 그림 크기에 맞도록 크기만 조절합니다. 원반은 모델의 XZ 평면(위가 +Y)에 놓여 있어야 황도면·은하면과 나란합니다.
+- 장면에 조명이 없으므로 **스스로 빛나는 재질(emissive 색·지도)**로 모습이 정해진 모델이어야 합니다. 빛을 받아야 보이는 재질, 뒤 배경을 휘게 하는 굴절 재질, 빛 번짐(bloom) 같은 뷰어 효과에 기대는 모델은 다르게 보입니다.
+- 애니메이션(원반 회전 등)은 그대로 재생합니다. `pnpm bodies`로 줄일 때 `sources.json`에 `"keepAnimations": true`를 적어야 남습니다.
+- 모델이 없거나 받지 못하면 지금의 블랙홀 그림을 그대로 씁니다.
+
 ## 4. 출처·라이선스 기록
 
 `models/bodies/sources.json`에 모델마다 한 항목을 적습니다. 폴더에 있는 모델의 `title`·`author`·`license`·`url` 중 하나라도 빠지면 테스트(`bodyFiles.test.ts`)가 실패해 CI를 통과하지 못합니다.
@@ -69,7 +78,7 @@
 ```
 
 - 필수: `id`, `title`, `author`, `license`, `url`
-- 선택: `turn`·`tilt`(도, 기본 0), `keepRings`(기본 `false`), `textureSize`(`pnpm bodies`가 줄일 텍스처 가로 크기, 기본 2048), `vertices`(`pnpm bodies`가 줄일 정점 수, 기본 30000)
+- 선택: `turn`·`tilt`(도, 기본 0), `keepRings`(기본 `false`), `textureSize`(`pnpm bodies`가 줄일 텍스처 가로 크기, 기본 2048), `vertices`(`pnpm bodies`가 줄일 정점 수, 기본 30000), `keepAnimations`(`pnpm bodies`가 애니메이션을 남길지, 기본 `false`. 블랙홀 모델용)
 - README [출처](../README.md#출처) 표에도 같은 내용을 한 줄 더합니다. 자세한 출처 원칙은 [data-sources.md](data-sources.md).
 - 라이선스는 상업 이용 제한이 없는 것(CC0, CC BY 등)을 권합니다. CC BY는 작가 표기를 지켜야 하고, 비상업(NC)·변경 금지(ND)·출처 불명 모델은 넣지 않습니다.
 
@@ -84,6 +93,7 @@
   - 법선·접선, 애니메이션·뼈대 지우기(법선은 장면이 모양에서 다시 계산)
   - 옛 재질 형식(`KHR_materials_pbrSpecularGlossiness`)은 색과 색 지도만 기본 재질로 옮기기
   - 결과는 `models/bodies/<id>.glb` 한 파일이고, 원본(`.gltf`의 `.bin`·이미지 포함)은 `.cache/bodies-originals/<id>-<시각>/`로 옮겨 둡니다(커밋 안 됨).
+- 예: 블랙홀(Theia Prime F)은 원본 약 16 MB(정점 36만 개) → 정점을 줄이지 않고(`vertices: 400000`) 약 2.9 MB.
 - 예: 달(NASA CGI Moon Kit)은 원본 약 93 MB(정점 206만 개, 텍스처 8192×4096) → 정점 약 5만 개, `textureSize: 4096`으로 약 1.6 MB.
 - 이 모델들은 묶음 크기 예산(`.size-limit.cjs`) 밖이라 예산 검사가 막지 않습니다. 대신 PR 본문에 파일 크기를 적습니다.
 
@@ -106,6 +116,7 @@
 - 고리·대기·구름을 모델로 바꾸기 — 장면이 따로 그립니다.
 - 노멀·거칠기·발광 지도 등 모델 재질 그대로 쓰기, 애니메이션
 - Draco·KTX2(Basis) 압축 모델
+- 블랙홀 말고 다른 효과(성운·초신성 등)를 모델로 바꾸기
 - 소개 화면의 은하·태양계 전경, 우주적 존재의 몸(`public/models/`, `pnpm models`)은 이 방식 밖입니다.
 
 ## 9. 코드 위치
@@ -113,5 +124,6 @@
 - 파일 찾기: `src/pages/universe/ui/scene/solar/bodyFiles.ts`(`import.meta.glob`)
 - 맞추기·불러오기: `src/pages/universe/ui/scene/solar/bodyModel.ts`
 - 장면에 넣기: `src/pages/universe/ui/scene/solar/SolarScene.ts`(`loadBodyModel`), 셰이더 `lib/shaders.ts`의 `uModelMap`
+- 블랙홀 모델: `src/pages/universe/ui/scene/blackHoleModel.ts`(다듬기·복제·애니메이션), `common.ts`의 `blackHoleSlot`(그림 대신 모델 보여 주기)
 - 줄이기: `scripts/optimize-bodies.mjs`(`pnpm bodies`)
 - 서비스 워커 목록: `scripts/finalize-sw.mjs`(하위 폴더까지)

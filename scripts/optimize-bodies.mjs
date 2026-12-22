@@ -6,7 +6,7 @@
  * - 모양: 정점이 많으면 `vertices`(sources.json, 기본 3만 개)까지 줄이고, 같은 정점 합치기(weld) + meshopt 압축(장면은 MeshoptDecoder로 풂)
  * - 텍스처: 가로 2048(sources.json의 `textureSize`로 바꿈)보다 크면 그 크기로 줄여 WebP(EXT_texture_webp)로
  * - 재질: 옛 형식(KHR_materials_pbrSpecularGlossiness)은 three.js가 읽지 못하므로 색·색 지도만 기본 재질로 옮김
- * - 애니메이션·뼈대는 지움 (천체는 장면이 돌림)
+ * - 애니메이션·뼈대는 지움 (천체는 장면이 돌림). `keepAnimations: true`면 애니메이션을 남김 (블랙홀처럼 모델 그대로 그리는 것)
  * 결과는 `models/bodies/<id>.glb` 한 파일이고, 원본(.gltf·.bin·이미지 포함)은 `.cache/bodies-originals/`로 옮겨 둡니다(커밋 안 됨).
  * 필요: libwebp의 `cwebp` (macOS: `brew install webp`).
  */
@@ -90,7 +90,8 @@ try {
       if (existsSync(path.join(DIR, uri)))
         before += (await stat(path.join(DIR, uri))).size
 
-    for (const animation of docRoot.listAnimations()) animation.dispose()
+    if (!source.keepAnimations)
+      for (const animation of docRoot.listAnimations()) animation.dispose()
     for (const skin of docRoot.listSkins()) skin.dispose()
     // 법선·접선은 장면이 모양에서 다시 계산함(bodyModel.ts). 면마다 다른 법선이 남아 있으면
     // 같은 자리 정점이 합쳐지지 않아(weld) 줄이기(simplify)가 거의 듣지 않으므로 먼저 지움

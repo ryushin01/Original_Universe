@@ -7,6 +7,15 @@
       "license": "CC BY 4.0",
       "url": "https://sketchfab.com/3d-models/nasa-cgi-moon-kit-1c496b3b57304526b5b9d1cf9c1087fc",
       "textureSize": 4096
+    },
+    {
+      "id": "blackhole",
+      "title": "Theia Prime F - The Black Hole",
+      "author": "ADITYA 3D",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/theia-prime-f-the-black-hole-ebe9353f4766419e8b52ff0243e749a2",
+      "keepAnimations": true,
+      "vertices": 400000
     }
   ]
 }
