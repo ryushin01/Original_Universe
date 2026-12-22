@@ -142,7 +142,7 @@ jobs:
     runs-on: ubuntu-latest
     # 기준 그림을 만든 이미지와 같은 곳에서 비교(글꼴·렌더링이 같음). scripts/visual.sh
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7

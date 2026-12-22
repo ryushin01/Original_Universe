@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 1.23.1 - 2026-12-22
+
+Dependabot PR 두 개(#72, #73)의 의존성 갱신을 한 번에 넣었습니다. 화면과 동작은 그대로입니다.
+
+- **글꼴:** `@fontsource/audiowide` 5.3.0 → 5.3.1
+- **개발 의존성:** `vite` 8.4.1, `vitest`·`@vitest/coverage-v8` 5.1.2, `storybook`·`@storybook/addon-a11y` 10.6.10, `@playwright/test` 1.65.2, `@axe-core/playwright` 4.14.1, `eslint` 10.16.0, `typescript-eslint` 8.74.0, `globals` 17.15.0, `prettier` 3.10.2, `lint-staged` 17.7.0, `subset-font` 2.10.0, `@types/node` 24.19.4
+- **CI:** 시각 회귀 작업의 Playwright Docker 이미지를 v1.65.2로(`@playwright/test`와 같은 버전)
+
 ## 1.23.0 - 2026-12-22
 
 블랙홀을 직접 구한 3D 모델로 보여 줍니다.
