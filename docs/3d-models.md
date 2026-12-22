@@ -69,7 +69,7 @@
 ```
 
 - 필수: `id`, `title`, `author`, `license`, `url`
-- 선택: `turn`·`tilt`(도, 기본 0), `keepRings`(기본 `false`), `textureSize`(`pnpm bodies`가 줄일 텍스처 가로 크기, 기본 2048), `vertices`(`pnpm bodies`가 줄일 정점 수, 기본 150000)
+- 선택: `turn`·`tilt`(도, 기본 0), `keepRings`(기본 `false`), `textureSize`(`pnpm bodies`가 줄일 텍스처 가로 크기, 기본 2048), `vertices`(`pnpm bodies`가 줄일 정점 수, 기본 30000)
 - README [출처](../README.md#출처) 표에도 같은 내용을 한 줄 더합니다. 자세한 출처 원칙은 [data-sources.md](data-sources.md).
 - 라이선스는 상업 이용 제한이 없는 것(CC0, CC BY 등)을 권합니다. CC BY는 작가 표기를 지켜야 하고, 비상업(NC)·변경 금지(ND)·출처 불명 모델은 넣지 않습니다.
 
@@ -77,14 +77,14 @@
 
 모델은 빌드 결과 `assets/`에 들어가고 서비스 워커가 설치 때 모두 미리 받으므로(오프라인용), 모델 크기만큼 첫 방문과 설치가 무거워집니다.
 
-- 권장: 한 천체에 **5 MB 이하**, 삼각형 수십만 개 이하, 텍스처 가로 2048~4096.
+- 권장: 한 천체에 **5 MB 이하**, 정점 수만 개 이하, 텍스처 가로 2048~4096. 장면이 정점을 삼각형마다 풀어 쓰므로(약 6배) 정점이 십만 개를 넘으면 GPU 없는 환경(CI의 SwiftShader E2E)과 느린 기기에서 장면이 버거워집니다(달 17만 개로 CI E2E가 시간 초과한 적이 있음).
 - 큰 모델은 `pnpm bodies`(일부만: `pnpm bodies earth moon`)로 줄입니다. `cwebp`가 필요합니다(macOS: `brew install webp`).
   - 정점이 `vertices`보다 많으면 그 수까지 줄이기(오차는 반지름의 0.1%까지) + 같은 정점 합치기 + meshopt 압축
   - 텍스처는 `textureSize`보다 크면 그 크기로 줄여 WebP로(작은 텍스처를 키우지는 않음)
   - 법선·접선, 애니메이션·뼈대 지우기(법선은 장면이 모양에서 다시 계산)
   - 옛 재질 형식(`KHR_materials_pbrSpecularGlossiness`)은 색과 색 지도만 기본 재질로 옮기기
   - 결과는 `models/bodies/<id>.glb` 한 파일이고, 원본(`.gltf`의 `.bin`·이미지 포함)은 `.cache/bodies-originals/<id>-<시각>/`로 옮겨 둡니다(커밋 안 됨).
-- 예: 달(NASA CGI Moon Kit)은 원본 약 93 MB(정점 206만 개, 텍스처 8192×4096) → `textureSize: 4096`으로 약 2.6 MB.
+- 예: 달(NASA CGI Moon Kit)은 원본 약 93 MB(정점 206만 개, 텍스처 8192×4096) → 정점 약 5만 개, `textureSize: 4096`으로 약 1.6 MB.
 - 이 모델들은 묶음 크기 예산(`.size-limit.cjs`) 밖이라 예산 검사가 막지 않습니다. 대신 PR 본문에 파일 크기를 적습니다.
 
 ## 6. 없거나 깨졌을 때

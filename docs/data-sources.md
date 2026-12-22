@@ -32,7 +32,7 @@ Solar System Scope 텍스처는 NASA 고도·영상 자료를 바탕으로 만�
 
 `models/bodies/`에 넣은 천체 모델의 출처(제목·작가·라이선스·주소)는 같은 폴더 `models/bodies/sources.json`에 적고(빠지면 테스트 `bodyFiles.test.ts`가 실패, 넣는 법은 [3d-models.md](3d-models.md)), README [출처](../README.md#출처) 표에도 한 줄 더합니다. 지금 넣은 모델:
 
-- **달:** "🌑 NASA CGI Moon Kit", Thomas Flynn, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Sketchfab](https://sketchfab.com/3d-models/nasa-cgi-moon-kit-1c496b3b57304526b5b9d1cf9c1087fc). NASA SVS CGI Moon Kit(LRO 사진·LOLA 고도)으로 만든 모델입니다. `pnpm bodies`로 정점을 줄이고(206만 → 약 17만 개) 텍스처를 4096 WebP로 바꿨습니다(1.22.0).
+- **달:** "🌑 NASA CGI Moon Kit", Thomas Flynn, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Sketchfab](https://sketchfab.com/3d-models/nasa-cgi-moon-kit-1c496b3b57304526b5b9d1cf9c1087fc). NASA SVS CGI Moon Kit(LRO 사진·LOLA 고도)으로 만든 모델입니다. `pnpm bodies`로 정점을 줄이고(206만 → 약 5만 개) 텍스처를 4096 WebP로 바꿨습니다(1.22.0).
 
 출처 표기(CC BY 4.0 포함)는 README의 [출처](../README.md#출처) 표에 있고, 화면에는 그곳으로 가는 링크만 둡니다.
 

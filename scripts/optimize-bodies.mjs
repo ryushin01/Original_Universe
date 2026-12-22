@@ -3,7 +3,7 @@
  *
  * 모델은 `models/bodies/<천체 id>.glb|.gltf`에 넣기만 하면 장면에 바로 쓰입니다(docs/3d-models.md).
  * 받은 모델이 커서 첫 방문·오프라인 설치가 무거울 때만 이 명령으로 줄입니다:
- * - 모양: 정점이 많으면 `vertices`(sources.json, 기본 15만 개)까지 줄이고, 같은 정점 합치기(weld) + meshopt 압축(장면은 MeshoptDecoder로 풂)
+ * - 모양: 정점이 많으면 `vertices`(sources.json, 기본 3만 개)까지 줄이고, 같은 정점 합치기(weld) + meshopt 압축(장면은 MeshoptDecoder로 풂)
  * - 텍스처: 가로 2048(sources.json의 `textureSize`로 바꿈)보다 크면 그 크기로 줄여 WebP(EXT_texture_webp)로
  * - 재질: 옛 형식(KHR_materials_pbrSpecularGlossiness)은 three.js가 읽지 못하므로 색·색 지도만 기본 재질로 옮김
  * - 애니메이션·뼈대는 지움 (천체는 장면이 돌림)
@@ -155,7 +155,8 @@ try {
         (sum, prim) => sum + (prim.getAttribute('POSITION')?.getCount() ?? 0),
         0,
       )
-    const target = source.vertices ?? 150_000
+    // 기본 3만 개: 장면이 정점을 삼각형마다 풀어 쓰므로(약 6배) 이보다 많으면 GPU 없는 환경(CI의 SwiftShader)과 느린 기기에서 장면이 버거움
+    const target = source.vertices ?? 30_000
     if (count > target)
       await doc.transform(
         simplify({
