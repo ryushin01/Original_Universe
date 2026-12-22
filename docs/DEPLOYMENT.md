@@ -13,7 +13,7 @@
 
 1. `vite build`: 브라우저용 묶음 (`dist/client`)
 2. `vite build --ssr src/app/entry-server.tsx --outDir dist/server`: 첫 화면을 그릴 서버 묶음
-3. `node scripts/prerender.mjs`: 서버 묶음으로 그린 HTML과 hydration 스크립트를 `dist/client/index.html`에 넣고 `dist/server`를 지움
+3. `node scripts/prerender.mjs`: 서버 묶음으로 그린 HTML과 hydration 스크립트를 `dist/client/index.html`에 넣고, 인라인 스크립트 해시로 meta CSP를 만들어 넣은 뒤(`SECURITY.md`) `dist/server`를 지움
 4. `node scripts/finalize-sw.mjs`: `dist/client/sw.js`에 지금 묶음의 해시 파일 목록, 텍스처·3D 모델·아이콘 내용 해시, 설치 때 미리 받을 파일 목록을 넣음(아래 서비스 워커 캐시)
 
 ## 하위 경로

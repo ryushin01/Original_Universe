@@ -25,7 +25,7 @@ export const LOCAL = ['localhost', '127.0.0.1']
  * 모든 E2E는 localhost 밖 주소를 찾지 못하게 막은 브라우저(playwright.config.ts의
  * --host-resolver-rules)에서 돌고, 페이지·워커·서비스 워커가 밖으로 요청을 하나라도 보내면 실패합니다.
  */
-export const test = base.extend<{ external: string[] }>({
+export const test = base.extend<{ external: string[]; csp: string[] }>({
   external: [
     async ({ context }, use) => {
       const external: string[] = []
@@ -40,6 +40,20 @@ export const test = base.extend<{ external: string[] }>({
       })
       await use(external)
       expect(external, '외부로 나간 요청').toEqual([])
+    },
+    { auto: true },
+  ],
+  // 사전 렌더링 HTML의 meta CSP(scripts/prerender.mjs)가 막은 것이 있으면 실패합니다.
+  // Chromium은 CSP 위반을 콘솔에 'Content Security Policy'가 들어간 오류로 남깁니다.
+  csp: [
+    async ({ context }, use) => {
+      const violations: string[] = []
+      context.on('console', (message) => {
+        if (message.text().includes('Content Security Policy'))
+          violations.push(message.text())
+      })
+      await use(violations)
+      expect(violations, 'CSP 위반').toEqual([])
     },
     { auto: true },
   ],

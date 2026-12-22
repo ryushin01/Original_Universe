@@ -20,6 +20,10 @@
 
 실행 중 외부 요청이 없습니다. 글꼴·모델·텍스처를 저장소에 두고 서비스 워커가 설치 때 모두 받아 둡니다. 모든 E2E가 localhost 밖 요청을 막고 있으면 실패합니다(`e2e/helpers.ts`).
 
+## 콘텐츠 보안 정책(CSP)
+
+GitHub Pages는 응답 헤더를 붙일 수 없어, 빌드의 사전 렌더링 단계(`scripts/prerender.mjs`)가 `dist/client/index.html`의 `<meta charset>` 바로 뒤에 `<meta http-equiv="Content-Security-Policy">`를 넣습니다(1.23.2). 스크립트는 같은 출처와 인라인 스크립트(Solid의 hydrate 준비 코드)의 내용 해시(`sha256-…`)만, 연결·그림·글꼴·워커는 같은 출처(three.js가 쓰는 `blob:`·`data:` 포함)만 허용하고 `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`를 둡니다. meshopt 해독기(WebAssembly) 때문에 `'wasm-unsafe-eval'`이 있습니다. `frame-ancestors`·`X-Frame-Options` 같은 헤더 전용 항목은 meta로 줄 수 없습니다. 모든 E2E가 콘솔의 CSP 위반을 찾으면 실패합니다(`e2e/helpers.ts`). 개발 서버(`pnpm dev`)와 Storybook에는 넣지 않습니다.
+
 ## 서비스 워커
 
 `public/sw.js`는 같은 출처의 GET 응답만 저장하고, 새 서비스 워커가 켜질 때 옛 `assets/` 파일을 지웁니다. 텍스처·모델·아이콘은 내용 해시가 붙은 캐시 이름을 씁니다(`docs/DEPLOYMENT.md`).

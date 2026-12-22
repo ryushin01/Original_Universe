@@ -16,6 +16,10 @@ test.describe('첫 화면', () => {
     await page.goto('/')
     await expect(page).toHaveTitle(/ORIGINAL UNIVERSE/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
+    // GitHub Pages는 응답 헤더를 못 붙이므로 사전 렌더링 HTML의 meta CSP로 스크립트·연결 출처를 묶음
+    await expect(
+      page.locator('meta[http-equiv="Content-Security-Policy"]'),
+    ).toHaveAttribute('content', /script-src 'self'/)
     // 불러오기 화면: 로고 제목, 진행 막대, 건너뛰기
     await expect(
       page
