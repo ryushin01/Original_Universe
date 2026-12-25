@@ -49,4 +49,8 @@ BASE_PATH=/Original_Universe/ pnpm build:all
 
 ## 직접 실행
 
-Actions 탭에서 **Pages** 워크플로를 고르고 **Run workflow**를 누르면 `main`을 다시 배포합니다.
+Actions 탭에서 **Pages** 워크플로를 고르고 **Run workflow**를 누르면 `main`을 다시 배포합니다. 다른 브랜치를 골라 실행하면 배포 작업을 건너뜁니다(`main`에서만 배포).
+
+## 배포 뒤 자동 확인
+
+배포 작업의 마지막 단계가 운영 주소를 확인합니다. 운영의 `sw.js`가 방금 만든 것과 같은지(새 배포 반영), 첫 페이지 제목과 `storybook/`이 열리는지를 10초 간격으로 2분까지 보고, 안 되면 작업이 실패합니다. 실패하면 [`RUNBOOK.md`](RUNBOOK.md)대로 대응합니다.

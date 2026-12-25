@@ -17,6 +17,8 @@ concurrency:
 jobs:
   deploy:
     name: GitHub Pages 배포
+    # 수동 실행으로 다른 브랜치를 골라도 운영에 올라가지 않게 main에서만 배포
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -40,3 +42,20 @@ jobs:
           path: dist/client
       - id: deployment
         uses: actions/deploy-pages@v5
+      # 배포 뒤 확인: 운영 주소가 방금 만든 결과를 내주는지 본다 (CDN 반영이 늦을 수 있어 2분까지 다시 시도)
+      - name: 배포 뒤 운영 확인
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for i in $(seq 1 12); do
+            # 서비스 워커는 빌드마다 캐시 이름(내용 해시)이 달라 새 배포가 반영됐는지 알 수 있다
+            if curl -fsS "${PAGE_URL}sw.js" -o /tmp/sw.js && cmp -s /tmp/sw.js dist/client/sw.js \
+              && curl -fsS "${PAGE_URL}" | grep -q '<title>ORIGINAL UNIVERSE' \
+              && curl -fsS -o /dev/null "${PAGE_URL}storybook/"; then
+              echo "운영 확인 통과: ${PAGE_URL}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::배포한 결과가 운영 주소(${PAGE_URL})에서 확인되지 않습니다"
+          exit 1
