@@ -54,3 +54,29 @@ Actions 탭에서 **Pages** 워크플로를 고르고 **Run workflow**를 누르
 ## 배포 뒤 자동 확인
 
 배포 작업의 마지막 단계가 운영 주소를 확인합니다. 운영의 `sw.js`가 방금 만든 것과 같은지(새 배포 반영), 첫 페이지 제목과 `storybook/`이 열리는지를 10초 간격으로 2분까지 보고, 안 되면 작업이 실패합니다. 실패하면 [`RUNBOOK.md`](RUNBOOK.md)대로 대응합니다.
+
+## 되돌리는 방법
+
+GitHub Pages에는 이전 배포로 돌리는 단추가 없습니다. 문제 커밋을 되돌리는 PR을 병합해 다시 배포합니다(`main`에 직접 푸시하지 않음). 배포 직후 문제가 생기면 원인을 고치기 전에 먼저 되돌립니다.
+
+1. 문제 배포의 커밋을 찾습니다: `gh run list -w pages.yml -L 10`
+2. 되돌리는 PR을 만들어 병합합니다.
+
+   ```bash
+   git fetch origin && git switch -c fix/revert-<PR 번호> origin/main
+   git revert --no-commit <커밋>      # 여러 개면 최신 것부터
+   git commit -m "fix: <무엇>을 되돌림"
+   git push -u origin fix/revert-<PR 번호>
+   gh pr create --fill && gh pr checks --watch
+   gh pr merge --squash
+   ```
+
+3. `main`에 올라가면 `Pages`가 다시 배포합니다.
+
+옛 `Pages` 실행을 다시 돌리는 방법(`gh run rerun`)은 기대지 않습니다. 같은 실행에 산출물이 둘이 되어 배포가 실패할 수 있고, 되더라도 다음 병합 때 문제 코드가 다시 올라갑니다.
+
+### 되돌린 뒤 확인
+
+- `gh run list -w pages.yml -L 3`: 되돌린 커밋의 `Pages`가 성공했는지. 마지막 단계 "배포 뒤 운영 확인"이 운영 `sw.js`가 새 결과와 같은지, 첫 페이지와 Storybook이 열리는지 봅니다
+- 시뮬레이터 https://ryushin01.github.io/Original_Universe/ 를 열어 3D와 문제였던 화면이 정상인지
+- 버전: 화면에 버전 표시가 없습니다. `Pages` 실행의 커밋(`gh run view <실행 번호> --json headSha`)과 그 커밋의 `package.json`으로 확인합니다
