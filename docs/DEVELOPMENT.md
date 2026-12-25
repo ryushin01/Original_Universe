@@ -137,7 +137,12 @@
   - 일식·월식: 모행성·위성이 서로 그림자를 드리웁니다. 방향은 화면 배치를, 크기는 실제 반지름·거리·태양 겉보기 크기를 따릅니다(`eclipseShadow`). 장면이 위성을 부풀려 두어 그대로 계산하면 그림자가 행성 절반을 덮기 때문입니다.
   - 가스 행성: 위도별로 띠를 흘리고 목성 대적점을 돌립니다. 40초 주기로 위상 둘을 번갈아 섞는 흐름 지도 기법이라 지도가 일그러지지 않고, '동작 줄이기'면 멈춥니다.
   - 토성 고리는 셰이더로 그려 행성 그림자를 받고, 행성 표면도 고리 그림자를 받습니다(천체 지역 좌표의 태양 방향 `uSunLocal`을 프레임마다 넘김).
-- **사용자 천체 3D 모델(1.21.0):** `models/bodies/<천체>.glb|.gltf`를 `bodyFiles.ts`의 `import.meta.glob`이 dev·build 모두에서 찾습니다(등록 없음, `.gltf`의 `.bin`·이미지는 GLTFLoader `setURLModifier`로 파일 이름 → 해시 주소). 출처는 같은 폴더 `sources.json`, 줄이기는 선택 `pnpm bodies`(`scripts/optimize-bodies.mjs`, meshopt·WebP). 받지 못하면 `loadBodyModel`이 실패하고 장면은 기본 모습을 둡니다. 장면(`bodyModel.ts`)은 메시를 합쳐 반지름 1로 맞추고, 고리처럼 납작한 부분은 빼고(`keepRings`), 압축된 16비트 좌표는 실수로 풀어서 다룹니다. 효과 지도용 경위도 UV(`uv`, 이음매를 걸친 삼각형은 u를 이어 붙임)를 새로 만들고, 모델 UV는 `aModelUv`로 옮겨 모델 텍스처(`uModelMap`)에만 씁니다. 텍스처는 가로로 되풀이(`RepeatWrapping`)합니다. 사용자 모델이 있으면 기본 지도·고해상도 낮 지도·실제 모양 모델이 늦게 와도 덮어쓰지 않습니다. 블랙홀 모델(1.23.0, `models/bodies/blackhole`)은 모양·재질·애니메이션을 그대로 쓰는 효과 모델이라 `ui/scene/blackHoleModel.ts`가 따로 다듬고(스스로 내는 빛을 색으로 쓰는 `MeshBasicMaterial`, 가운데·크기 맞추기, 자리마다 복제와 `AnimationMixer`), `common.ts`의 `blackHoleSlot`이 블랙홀이 처음 보일 때 받아 셰이더 그림 대신 보여 줍니다.
+- **사용자 천체 3D 모델(1.21.0):** 넣는 법·규칙·코드 위치는 [3d-models.md](3d-models.md)에 있고, 여기에는 구현에서 주의할 점만 적습니다.
+  - 찾기: `models/bodies/<천체>.glb|.gltf`를 `bodyFiles.ts`의 `import.meta.glob`이 dev·build 모두에서 찾습니다(`.gltf`의 `.bin`·이미지는 GLTFLoader `setURLModifier`로 파일 이름 → 해시 주소). 받지 못하면 `loadBodyModel`이 실패하고 장면은 기본 모습을 둡니다.
+  - 맞추기(`bodyModel.ts`): 메시를 합쳐 반지름 1로 맞추고, 납작한 부분은 빼고(`keepRings`), 압축된 16비트 좌표는 실수로 풉니다.
+  - UV: 효과 지도용 경위도 UV(`uv`, 이음매를 걸친 삼각형은 u를 이어 붙임)를 새로 만들고, 모델 UV는 `aModelUv`로 옮겨 모델 텍스처(`uModelMap`, 가로 `RepeatWrapping`)에만 씁니다.
+  - 사용자 모델이 있으면 기본 지도·고해상도 낮 지도·실제 모양 모델이 늦게 와도 덮어쓰지 않습니다.
+  - 블랙홀 모델(1.23.0, `models/bodies/blackhole`): 모양·재질·애니메이션을 그대로 쓰는 효과 모델이라 `ui/scene/blackHoleModel.ts`가 따로 다듬고(`MeshBasicMaterial`로 스스로 내는 빛을 색으로, 가운데·크기 맞추기, 자리마다 복제와 `AnimationMixer`), `common.ts`의 `blackHoleSlot`이 블랙홀이 처음 보일 때 받아 셰이더 그림 대신 보여 줍니다.
 - **고해상도 지도:** 카메라가 반지름의 8배 안으로 다가가면 `public/textures-hd/`(지구 4K 낮·밤·구름, 수성·달·화성·목성 2K, `pnpm textures:hd`)로 바꿔 끼웁니다. 서비스 워커가 미리 받지 않으므로, 오프라인이면 캐시에 있는 파일만 요청합니다(`hdReachable`). 오프라인 E2E는 실패한 요청이 하나도 없어야 통과합니다. 작은 텍스처 기기는 바꾸지 않습니다.
 - 태양은 잡음 쌀알 무늬와 흑체 색, 빛 번짐. 1.20.0부터는 주연 감광이 색까지 바꾸고(가운데 따뜻한 흰빛 → 가장자리 주황), 흑점은 본그림자·반그림자, 가장자리 백반이 있습니다. 블랙홀은 그림자·광자 고리·강착 원반을 그리는 빌보드입니다.
 - 소행성대·카이퍼 벨트는 정점마다 궤도 요소를 넣고 정점 셰이더에서 케플러 방정식을 풉니다.
@@ -209,13 +214,22 @@ colima stop
 
 ### 성능 E2E
 
-`e2e/performance.spec.ts`(프로젝트 `performance`, 다른 테스트가 끝난 뒤 혼자 돎)가 첫 화면 LCP ≤ 2.5초·CLS ≤ 0.1과, 3D 워커가 시간을 흘리며 그리는 동안 탭·규모 버튼을 눌렀을 때 입력을 처리하는 데 든 메인 스레드 시간(Event Timing의 `processingStart`\~`processingEnd`)과 가장 긴 메인 스레드 작업이 200ms 이하인지 봅니다. 다음 그림이 나오기까지를 더한 INP 전체 시간과 메인 스레드 프레임은 GPU 없는 CI(SwiftShader)가 워커의 3D를 CPU로 그리느라 합성이 늦어져 크게 흔들리므로(1.13.3에서 0.7\~1.9초, 7fps) CI 기록에만 남깁니다(그때 긴 작업은 0~52ms로, 메인 스레드는 막히지 않았습니다).
+`e2e/performance.spec.ts`(프로젝트 `performance`, 다른 테스트가 끝난 뒤 혼자 돎)가 다음을 봅니다.
+
+- 첫 화면 LCP ≤ 2.5초, CLS ≤ 0.1
+- 3D 워커가 그리는 동안 탭·규모 버튼을 눌렀을 때 입력 처리에 든 메인 스레드 시간(Event Timing의 `processingStart`\~`processingEnd`)과 가장 긴 메인 스레드 작업이 200ms 이하
+- INP 전체 시간과 메인 스레드 프레임은 CI 기록에만 남깁니다. GPU 없는 CI(SwiftShader)가 워커의 3D를 CPU로 그려 합성이 늦어져 크게 흔들리기 때문입니다(1.13.3에서 0.7\~1.9초·7fps, 그때 긴 작업은 0~52ms로 메인 스레드는 막히지 않음).
 
 E2E는 GPU 없는 환경에서도 돌도록 Chromium을 SwiftShader(소프트웨어 WebGL)로 띄웁니다.
 
 ### 오프라인·로컬 실행
 
-서버·API·비밀값이 없고 글꼴·3D 모델·텍스처·아이콘을 모두 저장소에서 내려주므로, `.env` 없이 `pnpm install` → `pnpm dev`(또는 `pnpm build` → `pnpm preview`)만으로 인터넷 없이도 모든 화면이 뜹니다. 외부 주소는 자료를 받는 스크립트(`pnpm models`·`pnpm textures` 등, 개발할 때만)에만 있습니다. 모든 E2E는 localhost 밖 주소를 찾지 못하게 막은 브라우저(`playwright.config.ts`의 `--host-resolver-rules`)에서 돌고, `e2e/helpers.ts`의 `test`가 페이지·워커·서비스 워커의 외부 요청을 모아 하나라도 있으면 실패합니다. 흐름 테스트(`chromium` 프로젝트)는 서비스 워커를 켜지 않고, 서비스 워커는 `offline` 프로젝트가 확인합니다. `e2e/offline.spec.ts`는 여기에 더해 다음을 봅니다.
+서버·API·비밀값이 없고 자료를 모두 저장소에서 내려주므로, `.env` 없이 `pnpm install` → `pnpm dev`(또는 `pnpm build` → `pnpm preview`)만으로 인터넷 없이 모든 화면이 뜹니다. 외부 주소는 자료를 받는 스크립트(`pnpm models`·`pnpm textures` 등, 개발할 때만)에만 있습니다.
+
+- 모든 E2E는 localhost 밖 주소를 찾지 못하게 막은 브라우저(`playwright.config.ts`의 `--host-resolver-rules`)에서 돌고, `e2e/helpers.ts`의 `test`가 페이지·워커·서비스 워커의 외부 요청이 하나라도 있으면 실패시킵니다.
+- 흐름 테스트(`chromium` 프로젝트)는 서비스 워커를 켜지 않고, 서비스 워커는 `offline` 프로젝트가 확인합니다.
+
+`e2e/offline.spec.ts`는 여기에 더해 다음을 봅니다.
 
 - 처음 방문: 3D 불러오기 → 태양 폭풍, 다섯 규모, 신화 모드 격돌(존재 3D 모델), 미션 결과 대화상자, 저장·불러오기와 각 화면의 axe, 받지 못한 파일(`requestfailed`)과 페이지 오류가 없는지
 - 설치 뒤 다시 방문: 서비스 워커가 켜진 뒤 `context.setOffline(true)`로 localhost까지 끊고 다시 열어 같은 흐름과 공유 링크 열기·영어 전환·axe를 확인(서비스 워커가 설치 때 미리 받은 파일만으로 뜸)

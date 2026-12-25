@@ -26,6 +26,7 @@
 
 - **3D가 안 뜸**: 브라우저가 WebGL이나 OffscreenCanvas·모듈 워커를 지원하지 않거나 하드웨어 가속이 꺼진 경우입니다. 앱은 같은 엔진을 메인 스레드에서 대신 돌립니다(워커가 20초 안에 WebGL을 열지 못해도 마찬가지, `docs/DEVELOPMENT.md`의 렌더링)
 - **배포 뒤에도 옛 화면**: 서비스 워커 캐시입니다. 페이지는 네트워크 먼저이므로 새로 고치면 새 판이 열리고, 새 서비스 워커가 켜질 때 옛 `assets/`를 지웁니다. 계속되면 서비스 워커 등록 해제 뒤 새로 고칩니다
+- **`Pages`의 "배포 뒤 운영 확인" 단계 실패**: 배포는 끝났는데 2분 안에 운영 `sw.js`·첫 페이지·Storybook이 새 결과로 확인되지 않은 것입니다. 두 주소를 직접 열어 보고, 정상이면(CDN 반영 지연) `Pages`를 다시 실행하고, 아니면 위 대응 절차대로 되돌립니다(`docs/DEPLOYMENT.md`의 배포 뒤 자동 확인)
 - **없는 주소가 404**: 사전 렌더링한 `index.html`을 `404.html`로도 복사하는지(`docs/DEPLOYMENT.md`의 하위 경로) 확인합니다
 - **하위 경로에서 자산이 깨짐**: `BASE_PATH=/Original_Universe/`로 빌드했는지, `public` 파일을 `import.meta.env.BASE_URL`로 불렀는지 확인합니다
 - **시각 회귀 실패**: 기준 그림은 Linux Docker에서만 만들고 비교합니다. 의도한 변경이면 `pnpm check:visual --update-snapshots`(`docs/DEVELOPMENT.md`의 시각 회귀)
