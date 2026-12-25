@@ -79,7 +79,7 @@ pnpm check:lighthouse    # LHCI: 접근성 ≥ 95, 권장사항·SEO ≥ 90, CLS
 
 ## 7. 배포·릴리스
 
-- `main`에 올라가면 `.github/workflows/pages.yml`이 `BASE_PATH=/Original_Universe/ pnpm build:all`로 만들어 GitHub Pages에 배포합니다(`404.html`은 `index.html` 복사). Actions의 **Pages** 워크플로를 직접 실행해도 다시 배포합니다.
+- `main`에 올라가면 `.github/workflows/pages.yml`이 `BASE_PATH=/Original_Universe/ pnpm build:all`로 만들어 GitHub Pages에 배포합니다(`404.html`은 `index.html` 복사). Actions의 **Pages** 워크플로를 직접 실행해도 다시 배포합니다. `main`에서만 배포하고, 배포 뒤 운영 주소(`sw.js` 일치·첫 페이지·Storybook)를 자동 확인합니다.
 - 릴리스: 병합 뒤 `v1.13.0` 형식 태그로 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
 - 진행 기록: Obsidian 보관함 `Universe_Simulator v1.0.0 고도화 계획.md`(옛 이름). 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
 - 공유 그림 `public/og-image.jpg`는 화면이 바뀌면 `ONLY=og BASE_URL=http://localhost:4183 pnpm screenshots`로 다시 찍습니다.
