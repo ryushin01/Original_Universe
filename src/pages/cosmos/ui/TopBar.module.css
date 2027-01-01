@@ -30,6 +30,7 @@
 }
 
 .round {
+  flex: none;
   gap: 7px;
   width: 48px;
   border: 1px solid rgb(255 255 255 / 12%);
@@ -194,6 +195,10 @@
   background: #7cc4ff;
 }
 
+.copy {
+  display: none;
+}
+
 .foot {
   margin: 12px 12px 0;
   font-size: 12px;
@@ -249,9 +254,19 @@
     overflow-y: auto;
   }
 
-  [data-kind='share'] .popup {
-    right: auto;
-    left: 120px;
+  /* 좁은 화면은 원본처럼 단추 셋만. 공유는 둘러보기 창 아래에 둠 */
+  .menu[data-kind='share'] {
+    display: none;
+  }
+
+  .copy {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 12px;
+    border: 1px solid rgb(150 190 255 / 14%);
+    border-radius: 12px;
+    font-size: 14px;
   }
 
   .columns {

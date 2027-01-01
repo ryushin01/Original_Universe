@@ -3,6 +3,7 @@ import {
   For,
   Show,
   createEffect,
+  createMemo,
   createSignal,
   onCleanup,
   onMount,
@@ -47,10 +48,10 @@ export function Film(props: Props) {
   const [muted, setMuted] = createSignal(false)
   const [size, setSize] = createSignal({ width: 1440, height: 900 })
   const sound = new FilmSound()
-  const chapters = () => chaptersOf(props.city)
+  const chapters = createMemo(() => chaptersOf(props.city))
   const chapter = () => chapterAt(chapters(), time())
   const ended = () => time() >= FILM_SECONDS
-  const words = () => chapters()[chapter()]
+  const words = createMemo(() => chapters()[chapter()])
   const away = () => splitDistance(props.film.awayAt(time()), locale())
 
   const seek = (seconds: number) => {

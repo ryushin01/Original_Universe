@@ -44,6 +44,26 @@ const comoving = (z) => {
 let seed = 20270101
 const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647
 
+// 은하단 안의 은하는 저마다 빠르게 움직여, 적색이동으로 잰 거리가 시선 방향으로 길게 늘어짐("신의 손가락").
+// 이름난 은하단에서는 그 늘어짐을 은하단의 실제 크기로 되돌림
+const clusters = rows(STRUCTURES)
+  .filter((r) => r[3] === 'cluster')
+  .map((r) => ({
+    way: toward(+r[4], +r[5], 1),
+    d: +r[6] * MLY,
+    r: +r[7] * MLY,
+  }))
+const settle = (ra, dec, d) => {
+  const way = toward(ra, dec, 1)
+  for (const c of clusters) {
+    const cos = way[0] * c.way[0] + way[1] * c.way[1] + way[2] * c.way[2]
+    const off = c.d * Math.acos(Math.min(1, cos))
+    if (off < c.r * 1.1 && Math.abs(d - c.d) < 2.6e7)
+      return c.d + ((d - c.d) / 2.6e7) * c.r * 1.3
+  }
+  return d
+}
+
 /** 따옴표가 있는 CSV 한 줄 */
 const splitCsv = (line) =>
   [...line.matchAll(/("([^"]*)"|[^,]*)(,|$)/g)]
@@ -205,7 +225,7 @@ const splitCsv = (line) =>
     const c = line.trim().split(/\s+/)
     const cz = +c[24]
     if (!(cz > 250)) continue
-    const d = comoving(cz / 299792.458)
+    const d = settle(+c[1], +c[2], comoving(cz / 299792.458))
     const M = +c[8] - 5 * Math.log10(d / 10)
     // 2MRS의 K 밝기를 눈에 보이는 밝기로 어림(은하는 K에서 약 3등급 밝음)
     const Mv = M + 3
@@ -216,14 +236,18 @@ const splitCsv = (line) =>
       d,
     })
     const id = c.at(-1)
-    if (/^(NGC|IC|UGC|ESO|MESSIER)_/.test(id) && !taken.has(id)) {
+    if (
+      /^(NGC|IC|UGC|ESO|MESSIER)_/.test(id) &&
+      !taken.has(id) &&
+      !/NED|\d_[A-Z]/.test(id.replace(/^ESO_\d+-_?I?G_?/, ''))
+    ) {
       taken.add(id)
       names.push({
         n: id
           .replace('MESSIER_', 'Messier ')
           .replace('_', ' ')
           .replace(/ 0+/, ' ')
-          .replace(/^(ESO) 0*(\d+)[-_G ]+0*(\d+).*$/, '$1 $2-$3'),
+          .replace(/^(ESO) 0*(\d+)[-_IG ]+0*(\d+).*$/, '$1 $2-$3'),
         p: toward(+c[1], +c[2], d).map((v) => sig(v, 5)),
         M: sig(Mv, 4),
         r: sig(Math.tan((10 ** +c[18] / 3600) * (Math.PI / 180)) * d || 1e4, 3),

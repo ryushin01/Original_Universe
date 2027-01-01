@@ -47,7 +47,7 @@ void main() {
   float light = pow(10.0, 0.4 * (data.x * 10.2 - 6.0));
   float f = sqrt(light) * uReach / range;
   vAlpha = uAlpha * clamp(0.34 + f * 0.5, 0.0, 1.0);
-  gl_PointSize = clamp(1.9 + f * 1.3, 1.9, 9.0) * uPixel;
+  gl_PointSize = clamp(1.9 + f * 1.3, 1.9, 22.0) * uPixel;
   vec3 warm = mix(vec3(1.0, 0.93, 0.8), vec3(1.0, 0.72, 0.46), smoothstep(0.55, 1.0, data.y));
   vTint = mix(vec3(0.5, 0.68, 1.0), warm, smoothstep(0.2, 0.6, data.y));
   gl_Position = projectionMatrix * view;

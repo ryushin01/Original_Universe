@@ -68,12 +68,15 @@ export function formatDistance(parsec: number, locale: Locale): string {
   if (au < 1000) return `${short(au)} AU`
   if (ly < 1) return `${number(au)} AU`
   if (ly < 1000) return `${short(ly)} ${ko ? '광년' : 'light years'}`
-  const three = (value: number) => Number(value.toPrecision(3))
+  const three = (value: number) =>
+    Number(value.toPrecision(3)).toLocaleString('ko-KR', {
+      maximumFractionDigits: 2,
+    })
   if (ko) {
     // 한국어는 만·억 단위로 끊어 읽음
-    if (ly < 1e4) return `${number(three(ly))}광년`
-    if (ly < 1e8) return `${number(three(ly / 1e4))}만 광년`
-    return `${number(three(ly / 1e8))}억 광년`
+    if (ly < 1e4) return `${three(ly)}광년`
+    if (ly < 1e8) return `${three(ly / 1e4)}만 광년`
+    return `${three(ly / 1e8)}억 광년`
   }
   if (ly < 1e6) return `${(ly / 1e3).toPrecision(3)} thousand light years`
   if (ly < 1e9) return `${(ly / 1e6).toPrecision(3)} million light years`

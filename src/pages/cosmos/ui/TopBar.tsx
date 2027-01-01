@@ -184,6 +184,13 @@ export function TopBar(props: Props) {
                 </ul>
               </section>
             </div>
+            <button
+              type="button"
+              class={styles.copy}
+              onClick={() => void copy(close)}
+            >
+              {t('share.copy')}
+            </button>
             <p class={styles.foot}>{t('explore.foot')}</p>
           </>
         )}

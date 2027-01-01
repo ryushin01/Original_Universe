@@ -563,7 +563,14 @@ export class CosmosEngine {
             : thing.kind === 'structure'
               ? 2.6 * thing.r
               : Math.max(thing.r * 6, 30)
-    return { nearest: MIN_DISTANCE, distance }
+    // 사진이 있는 은하는 사진을 찍은 쪽(태양 쪽)에서 조금 비켜서
+    const seen =
+      thing.kind === 'galaxy' && thing.file ? headingToward(at) : undefined
+    return {
+      nearest: MIN_DISTANCE,
+      distance,
+      view: seen && { az: seen.az + 0.25, el: seen.el + 0.1 },
+    }
   }
 
   private fly(

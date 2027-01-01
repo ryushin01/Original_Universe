@@ -105,7 +105,7 @@ describe('거리 표기와 방향', () => {
     expect(formatDistance(6, 'en')).toBe('19.6 light years')
     expect(formatDistance(400, 'en')).toBe('1.30 thousand light years')
     expect(formatDistance(4.2e10, 'en')).toBe('137 billion light years')
-    expect(formatDistance(7e4, 'ko')).toBe('23만 광년')
+    expect(formatDistance(7e4, 'ko')).toBe('22.8만 광년')
     expect(formatDistance(3e9 * LY, 'ko')).toBe('30억 광년')
     expect(formatDistance(40000 * KM, 'ko')).toBe('40,000 km')
   })
