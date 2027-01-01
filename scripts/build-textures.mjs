@@ -23,6 +23,8 @@ const NASA =
 const SSS = 'https://www.solarsystemscope.com/textures/download/'
 
 /** @type {Record<string, { url: string, fill?: 'dark' | 'blank', colors?: Array<[number, string]>, roll?: number }>} */
+const pia = (id) => `https://images-assets.nasa.gov/image/${id}/${id}~orig.jpg`
+
 const SOURCES = {
   io: {
     url: `${NASA}Jupiter%20-%20Io%20(A)/Jupiter%20-%20Io%20(A).jpg`,
@@ -85,6 +87,38 @@ const SOURCES = {
       [130, '807b74'],
       [190, 'bdb8b0'],
       [255, 'fffcf6'],
+    ],
+  },
+  // 카시니의 십 년 치 사진을 이은 색 지도(JPL·SSI·LPI, PIA18435). 강조된 색을 눈에 보이는 흰 얼음으로 되돌림
+  enceladus: {
+    url: pia('PIA18435'),
+    colors: [
+      [0, '59626b'],
+      [90, 'b3bcc4'],
+      [140, 'e3e9ed'],
+      [255, 'ffffff'],
+    ],
+  },
+  // 보이저 2호가 본 쪽(JPL·LPI, PIA18668). 북쪽은 찍은 적이 없어 고른 빛깔로만 채움
+  triton: {
+    url: pia('PIA18668'),
+    fill: 'flat',
+    colors: [
+      [0, '4b403d'],
+      [80, '8f7c75'],
+      [170, 'd9c6bd'],
+      [255, 'fdf3ee'],
+    ],
+  },
+  // 뉴허라이즌스가 본 쪽(APL·SwRI, PIA19866). 남쪽은 밤이라 찍지 못해 고른 빛깔로만 채움
+  charon: {
+    url: pia('PIA19866'),
+    fill: 'flat',
+    colors: [
+      [0, '2a2422'],
+      [90, '6f6762'],
+      [170, 'aaa39d'],
+      [255, 'e6e1dc'],
     ],
   },
   sun: { url: `${SSS}2k_sun.jpg` },
@@ -219,6 +253,45 @@ function blankMask({ w, h, px }, kind) {
     h,
     6,
   )
+}
+
+/**
+ * 위·아래 끝에서 이어진 검은 빈 곳(찍지 못한 곳)을 그림의 평균 빛깔로 채움.
+ * 없는 지형을 지어내지 않고, 경계만 부드럽게 이음
+ */
+function fillFlat({ w, h, px }) {
+  const out = px.slice()
+  const dark = (x, y) => luma(px, y * w + x) < 9
+  const edges = Array.from({ length: w }, (_, x) => {
+    let top = 0
+    let bottom = h
+    while (top < h / 2 && dark(x, top)) top++
+    while (bottom > h / 2 && dark(x, bottom - 1)) bottom--
+    return [top, bottom]
+  })
+  const sum = [0, 0, 0]
+  let n = 0
+  edges.forEach(([top, bottom], x) => {
+    for (let y = top; y < bottom; y++, n++)
+      for (let c = 0; c < 3; c++) sum[c] += px[(y * w + x) * 3 + c]
+  })
+  const mean = sum.map((v) => v / n)
+  const soft = 26
+  edges.forEach(([top, bottom], x) => {
+    for (let y = 0; y < h; y++) {
+      // 빈 곳이 없는 쪽(끝까지 찍힌 쪽)은 그대로 둠
+      const inside = Math.min(
+        top > 2 ? y - top : soft,
+        bottom < h - 2 ? bottom - 1 - y : soft,
+      )
+      const keep = Math.max(0, Math.min(1, inside / soft))
+      for (let c = 0; c < 3; c++) {
+        const i = (y * w + x) * 3 + c
+        out[i] = px[i] * keep + mean[c] * (1 - keep)
+      }
+    }
+  })
+  return { w, h, px: out }
 }
 
 /**
@@ -359,7 +432,11 @@ try {
     ])
     let image = await readPpm(path.join(work, `${name}.ppm`))
     if (source.roll) image = roll(image, source.roll)
-    if (source.fill) image = fillBlanks(image, source.fill)
+    if (source.fill)
+      image =
+        source.fill === 'flat'
+          ? fillFlat(image)
+          : fillBlanks(image, source.fill)
     if (source.colors) image = colorize(image, source.colors)
     await writePpm(path.join(work, `${name}-out.ppm`), image)
     const out = path.join('public', 'textures', `${name}.webp`)

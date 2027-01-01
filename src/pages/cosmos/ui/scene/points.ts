@@ -16,6 +16,7 @@ import { STAR_NAMES } from '../../model/starNames'
 import type { Thing } from '../../model/things'
 import { apparentMagnitude } from '../../model/units'
 import {
+  DWARF_VERTEX,
   GALAXY_VERTEX,
   QUASAR_VERTEX,
   SOFT_FRAGMENT,
@@ -102,6 +103,9 @@ export class StarField {
   private total = 0
   private names = new Map<number, Thing>()
   readonly named: Thing[] = []
+  /** 목록 밖의 별. 지도를 연 뒤에 더해짐 */
+  readonly hosts: Thing[] = []
+  private extra?: Points
   private readonly skip = new Vector3(1e9, 0, 0)
   private readonly material: ShaderMaterial
 
@@ -189,6 +193,28 @@ export class StarField {
     }
   }
 
+  /** 히파르코스 목록에 없는, 행성을 거느린 별(트라피스트-1 등)을 더함 */
+  add(hosts: Thing[]) {
+    const n = hosts.length
+    const position = new Float32Array(hosts.flatMap((star) => star.at()))
+    const tint = new Float32Array(n * 3)
+    hosts.forEach((star, i) => tint.set(starColor(star.ci ?? 1), i * 3))
+    this.extra = addPoints(
+      this.group,
+      this.material,
+      {
+        position: new BufferAttribute(position, 3),
+        mag: new BufferAttribute(
+          new Float32Array(hosts.map((star) => star.M ?? 9)),
+          1,
+        ),
+        tint: new BufferAttribute(tint, 3),
+      },
+      10,
+    )
+    this.hosts.push(...hosts)
+  }
+
   /** 번호로 별을 얻음. 따로 적힌 이름이 없으면 히파르코스 번호로 */
   get(i: number): Thing {
     const known = this.names.get(i)
@@ -217,6 +243,10 @@ export class StarField {
       -frame.camera[1],
       -frame.camera[2],
     )
+    if (this.extra) {
+      this.extra.visible = this.points.visible
+      this.extra.position.copy(this.points.position)
+    }
     this.material.uniforms.uLimit.value = frame.limit
     this.material.uniforms.uPixel.value = frame.pixel
     // 가까이 올수록 더 희미한 별 묶음까지 차례로 켬
@@ -225,16 +255,17 @@ export class StarField {
       this.show(this.tiles + 1)
   }
 
-  /** 누른 자리에서 가장 가까운(밝은 쪽 우선) 별의 번호 */
+  /** 누른 자리에서 가장 가까운(밝은 쪽 우선) 별 */
   pick(
     toScreen: (x: number, y: number, z: number) => [number, number] | null,
     at: [number, number],
     camera: Vec3,
     limit: number,
     reach = 12,
-  ): number {
+  ): Thing | undefined {
     let best = -1
     let score = Infinity
+    let host: Thing | undefined
     for (let i = 0; i < this.count - 1; i++) {
       const x = this.position[i * 3] - camera[0]
       const y = this.position[i * 3 + 1] - camera[1]
@@ -248,18 +279,36 @@ export class StarField {
       score = gap + 20 * seen
       best = i
     }
-    return best
+    for (const star of this.hosts) {
+      const p = star.at()
+      const [x, y, z] = [p[0] - camera[0], p[1] - camera[1], p[2] - camera[2]]
+      const seen = apparentMagnitude(star.M ?? 9, Math.hypot(x, y, z))
+      if (seen > limit) continue
+      const s = toScreen(x, y, z)
+      if (!s) continue
+      const gap = (s[0] - at[0]) ** 2 + (s[1] - at[1]) ** 2
+      if (gap > reach * reach || gap + 20 * seen >= score) continue
+      score = gap + 20 * seen
+      host = star
+    }
+    return host ?? (best < 0 ? undefined : this.get(best))
   }
 }
 
 /** 은하 21만 개와 퀘이사 6만 개. 휴대폰은 먼 것을 절반만 */
 export class DeepField {
   private near?: Points
+  private dwarfs?: Points
   private far?: Points
   private quasars?: Points
   private started = new Set<string>()
   private readonly nearMaterial = this.galaxies(2.6e7)
   private readonly farMaterial = this.galaxies(1.6e8)
+  private readonly dwarfMaterial = glow(DWARF_VERTEX, SOFT_FRAGMENT, {
+    uPixel: { value: 1 },
+    uAlpha: { value: 0 },
+    uScale: { value: 1 },
+  })
   private readonly quasarMaterial = glow(QUASAR_VERTEX, SOFT_FRAGMENT, {
     uPixel: { value: 1 },
     uAlpha: { value: 0 },
@@ -310,6 +359,25 @@ export class DeepField {
     )
   }
 
+  /** 가까운 왜소은하를 옅은 빛 뭉치로 더함 */
+  add(dwarfs: Thing[]) {
+    this.dwarfs = addPoints(
+      this.group,
+      this.dwarfMaterial,
+      {
+        position: new BufferAttribute(
+          new Float32Array(dwarfs.flatMap((dwarf) => dwarf.at())),
+          3,
+        ),
+        size: new BufferAttribute(
+          new Float32Array(dwarfs.map((dwarf) => dwarf.r)),
+          1,
+        ),
+      },
+      2,
+    )
+  }
+
   private async loadQuasars() {
     const data = await buffer('quasars.bin')
     const n = Math.floor((data.byteLength / 8) * (this.small ? 0.5 : 1))
@@ -350,6 +418,7 @@ export class DeepField {
     const quiet = 1 - 0.75 * fade(1.5e9, 8e9, d)
     const shown: [Points | undefined, ShaderMaterial, number][] = [
       [this.near, this.nearMaterial, fade(1.5e5, 2e6, d) * quiet],
+      [this.dwarfs, this.dwarfMaterial, fade(1.2e4, 5e4, d) * quiet],
       [this.far, this.farMaterial, fade(3e7, 3e8, d) * quiet],
       [
         this.quasars,
@@ -359,6 +428,7 @@ export class DeepField {
           (1 - 0.5 * fade(1.5e10, 5e10, d)),
       ],
     ]
+    this.dwarfMaterial.uniforms.uScale.value = frame.scale
     for (const [points, material, alpha] of shown) {
       if (!points) continue
       points.visible = alpha > 0.004

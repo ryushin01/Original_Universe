@@ -1,19 +1,26 @@
 /** 고른 천체·우주선·별자리의 정보 창. 넓은 화면은 오른쪽, 휴대폰은 아래에서 올라오는 창 */
 import { For, Match, Show, Switch, createSignal } from 'solid-js'
 import type { JSX } from 'solid-js'
-import { length, distance as gapOf } from '@/shared/lib'
 import { BASE } from '@/shared/config'
 import { locale } from '@/shared/i18n'
-import { planetById } from '../model/planets'
+import { planetById, planetClass } from '../model/planets'
 import { SIGNS } from '../model/signs'
-import { starFacts } from '../model/stars'
-import { KIND_NAMES, TYPE_NAMES, distanceOf } from '../model/things'
+import {
+  KIND_NAMES,
+  PLANET_NAMES,
+  TYPE_NAMES,
+  agencyName,
+  distanceOf,
+} from '../model/things'
 import type { Thing } from '../model/things'
-import { AU, KM, LY, formatDistance } from '../model/units'
+import { LY, formatDistance } from '../model/units'
 import { pick, t } from './i18n'
 import type { MessageKey } from './i18n'
 import { CloseIcon } from './icons'
-import { Journey } from './Journey'
+import { CraftBody } from './CraftBody'
+import { PlanetBody } from './PlanetBody'
+import { Row, Sources } from './parts'
+import { StarBody } from './StarBody'
 import styles from './Card.module.css'
 
 interface ShellProps {
@@ -82,18 +89,6 @@ function Shell(props: ShellProps) {
   )
 }
 
-const Row = (props: { label: string; value: string }) => (
-  <div class={styles.row}>
-    <dt>{props.label}</dt>
-    <dd>{props.value}</dd>
-  </div>
-)
-
-const short = (value: number) =>
-  value >= 1000
-    ? Math.round(value).toLocaleString('en-US')
-    : Number(value.toPrecision(value >= 10 ? 3 : 2)).toString()
-
 /** 빛이 오는 데 걸린 시간 = 광년 수 그대로 */
 const lightTime = (parsec: number) => {
   const years = parsec / LY
@@ -111,252 +106,6 @@ const lightTime = (parsec: number) => {
       : `${Number((years / 1e9).toPrecision(3))} billion years`
 }
 
-function Sources(props: { lines: string[]; note?: string }) {
-  return (
-    <section class={styles.sources}>
-      <p class={styles.kicker}>{t('card.sources')}</p>
-      <ul>
-        <For each={props.lines}>{(line) => <li>{line}</li>}</For>
-      </ul>
-      <Show when={props.note}>
-        <p>{props.note}</p>
-      </Show>
-    </section>
-  )
-}
-
-function StarBody(props: { star: Thing }) {
-  const facts = () =>
-    starFacts(props.star.M ?? 4.8, props.star.ci ?? 0.65, props.star.spectrum)
-  const mag = () => props.star.mag ?? 9
-  const brightness = () =>
-    t(
-      mag() <= 6
-        ? 'card.nakedEye'
-        : mag() <= 9.5
-          ? 'card.binoculars'
-          : 'card.telescope',
-      { m: mag().toFixed(2) },
-    )
-  return (
-    <>
-      <section>
-        <p class={styles.kicker}>{t('card.catalogue')}</p>
-        <dl>
-          <Show when={props.star.spectrum}>
-            {(spectrum) => (
-              <Row label={t('card.spectrum')} value={spectrum()} />
-            )}
-          </Show>
-          <Row label={t('card.brightness')} value={brightness()} />
-          <Show when={props.star.planets}>
-            {(n) => (
-              <Row
-                label={t('card.planets')}
-                value={t('card.planetCount', { n: n() })}
-              />
-            )}
-          </Show>
-        </dl>
-      </section>
-      <section>
-        <p class={styles.kicker}>{t('card.modelled')}</p>
-        <dl>
-          <Row
-            label={t('card.temperature')}
-            value={`${Math.round(facts().temperature).toLocaleString('en-US')} K`}
-          />
-          <Row
-            label={t('card.luminosity')}
-            value={t('card.timesSun', { n: short(facts().luminosity) })}
-          />
-          <Row
-            label={t('card.radius')}
-            value={t('card.timesSun', { n: short(facts().radius) })}
-          />
-          <Show when={facts().mass}>
-            {(mass) => (
-              <Row
-                label={t('card.mass')}
-                value={t('card.timesSun', { n: short(mass()) })}
-              />
-            )}
-          </Show>
-          <Show when={facts().life}>
-            {(life) => (
-              <Row
-                label={t('card.life')}
-                value={t('card.lifeValue', {
-                  n: short(life() * (locale() === 'ko' ? 10 : 1)),
-                })}
-              />
-            )}
-          </Show>
-          <Row
-            label={t('card.habitable')}
-            value={`${facts().habitable.map(short).join('–')} AU`}
-          />
-        </dl>
-      </section>
-      <section>
-        <p class={styles.kicker}>{t('card.weather')}</p>
-        <p class={styles.soft}>
-          {t('card.earthHere', {
-            t: Math.round(facts().earthHere).toLocaleString('en-US'),
-          })}
-        </p>
-      </section>
-      <Sources
-        lines={[
-          'HYG Database v4.1 (Hipparcos, Yale BSC, Gliese), CC BY-SA 4.0',
-          'NASA Exoplanet Archive',
-          'Ballesteros (2012), Flower (1996)·Torres (2010), Kopparapu (2014)',
-        ]}
-        note={t('card.starNote')}
-      />
-    </>
-  )
-}
-
-function PlanetBody(props: { planet: Thing }) {
-  const facts = () => planetById(props.planet.id)
-  const host = () => planetById(facts()?.around?.host ?? '')
-  const days = () => {
-    const planet = facts()
-    return (
-      planet?.around?.days ??
-      (planet?.orbit ? planet.orbit[0] ** 1.5 * 365.25 : 0)
-    )
-  }
-  const long = (value: number) =>
-    value > 1000
-      ? t('card.years', { n: short(value / 365.25) })
-      : t('card.days', { n: short(value) })
-  return (
-    <>
-      <p>{props.planet.about && pick(props.planet.about)}</p>
-      <dl>
-        <Show when={facts()?.orbit}>
-          {(orbit) => (
-            <Row
-              label={t('card.average')}
-              value={`${orbit()[0].toPrecision(3)} AU`}
-            />
-          )}
-        </Show>
-        <Show when={host()}>
-          {(planet) => (
-            <Row
-              label={t('card.fromHost', { p: pick(planet().name) })}
-              value={`${(facts()?.around?.km ?? 0).toLocaleString('en-US')} km`}
-            />
-          )}
-        </Show>
-        <Row
-          label={t('card.width')}
-          value={`${Math.round((facts()?.radiusKm ?? 0) * 2).toLocaleString('en-US')} km`}
-        />
-        <Show when={facts()?.pole}>
-          {(pole) => {
-            const spin = () => Math.abs(pole()[2])
-            return (
-              <Row
-                label={t('card.day')}
-                value={
-                  spin() < 2
-                    ? t('card.hours', { n: short(spin() * 24) })
-                    : t('card.days', { n: short(spin()) })
-                }
-              />
-            )
-          }}
-        </Show>
-        <Row label={t('card.year')} value={long(days())} />
-      </dl>
-      <p class={styles.soft}>{t('card.planetNote')}</p>
-      <Sources
-        lines={[
-          'NASA/JPL · USGS · Solar System Scope (CC BY 4.0)',
-          'E. M. Standish, JPL: Approximate Positions of the Planets',
-        ]}
-      />
-    </>
-  )
-}
-
-function CraftBody(props: {
-  craft: Thing
-  earth?: Thing
-  onNext: () => void
-  onAll: () => void
-}) {
-  const info = () => props.craft.craft
-  const on = () => info()?.on
-  const from = () => gapOf(props.craft.at(), props.earth?.at() ?? [0, 0, 0])
-  const where = () => {
-    const at = on()
-    const planet = at && planetById(at.body)
-    if (at && planet)
-      return t(at.km ? 'card.orbiting' : 'card.landed', {
-        p: pick(planet.name),
-      })
-    return t(length(props.craft.at()) > 50 * AU ? 'card.out' : 'card.inSpace')
-  }
-  const signal = () => {
-    const seconds = from() / KM / 299792.458
-    const ko = locale() === 'ko'
-    if (seconds < 60)
-      return ko ? `${seconds.toFixed(1)}초` : `${seconds.toFixed(1)} seconds`
-    const minutes = Math.round(seconds / 60)
-    const h = Math.floor(minutes / 60)
-    return ko
-      ? `${h ? `${h}시간 ` : ''}${minutes % 60}분`
-      : `${h ? `${h} h ` : ''}${minutes % 60} min`
-  }
-  return (
-    <>
-      <section>
-        <p class={styles.lead}>{where()}</p>
-        <p class={styles.soft}>
-          {t('card.fromSun', {
-            d: formatDistance(distanceOf(props.craft), locale()),
-          })}
-        </p>
-      </section>
-      <div class={styles.actions}>
-        <button type="button" onClick={() => props.onNext()}>
-          {t('card.nextCraft')}
-        </button>
-        <button type="button" onClick={() => props.onAll()}>
-          {t('card.allCraft')}
-        </button>
-      </div>
-      <Show when={info()?.path}>
-        {(path) => <Journey name={pick(props.craft.name)} path={path()} />}
-      </Show>
-      <p>{props.craft.about && pick(props.craft.about)}</p>
-      <dl>
-        <Row
-          label={t('card.fromEarth')}
-          value={formatDistance(from(), locale())}
-        />
-        <Row label={t('card.signal')} value={signal()} />
-        <Row label={t('card.launched')} value={`${info()?.year ?? ''}`} />
-        <Row label={t('card.agency')} value={info()?.agency ?? ''} />
-      </dl>
-      <p class={styles.soft}>{t('card.craftNote')}</p>
-      <Sources
-        lines={[
-          on() ? 'NASA · ESA · JAXA · CNSA · ISRO' : t('card.craftSource'),
-        ]}
-        note={
-          info()?.end ? t('card.lastSeen', { d: info()?.end ?? '' }) : undefined
-        }
-      />
-    </>
-  )
-}
-
 interface CardProps {
   thing: Thing
   earth?: Thing
@@ -366,6 +115,8 @@ interface CardProps {
   onPick: (thing: Thing) => void
   onNext: () => void
   onAll: () => void
+  /** 지구의 날씨 지구본으로 */
+  onWeather: () => void
 }
 
 /** 지어낸 행성에서 내려갈 수 있는 시뮬레이터의 패널 */
@@ -387,7 +138,10 @@ export function Card(props: CardProps) {
     const type = thing().type
     const kind = pick(KIND_NAMES[thing().kind])
     if (thing().kind === 'craft')
-      return `${kind} · ${thing().craft?.agency ?? ''}`
+      return `${kind} · ${pick(agencyName(thing().craft?.agency ?? ''))}`
+    const planet = planetById(thing().id)
+    if (thing().kind === 'planet' && planet)
+      return pick(PLANET_NAMES[planetClass(planet)])
     if (thing().kind === 'nebula' && type)
       return `${kind} · ${pick(TYPE_NAMES[type])}`
     return type ? pick(TYPE_NAMES[type]) : kind
@@ -398,7 +152,10 @@ export function Card(props: CardProps) {
   const note = () =>
     thing().kind === 'structure'
       ? t('card.structureNote')
-      : thing().z || (thing().kind === 'galaxy' && !thing().famous)
+      : thing().z ||
+          (thing().kind === 'galaxy' &&
+            !thing().famous &&
+            thing().type !== 'dwarf')
         ? t('card.galaxyNote')
         : undefined
   return (
@@ -417,16 +174,19 @@ export function Card(props: CardProps) {
         </section>
       </Show>
       <Switch>
-        <Match when={thing().kind === 'craft'}>
-          <CraftBody
-            craft={thing()}
-            earth={props.earth}
-            onNext={props.onNext}
-            onAll={props.onAll}
-          />
+        <Match when={thing().craft}>
+          {(info) => (
+            <CraftBody
+              craft={thing()}
+              info={info()}
+              earth={props.earth}
+              onNext={props.onNext}
+              onAll={props.onAll}
+            />
+          )}
         </Match>
         <Match when={thing().kind === 'planet'}>
-          <PlanetBody planet={thing()} />
+          <PlanetBody planet={thing()} onWeather={props.onWeather} />
         </Match>
         <Match when={thing().kind === 'star' || thing().kind === 'sun'}>
           <Show when={about()}>{(text) => <p>{pick(text())}</p>}</Show>
@@ -451,6 +211,9 @@ export function Card(props: CardProps) {
           </Show>
           <section>
             <Show when={about()}>{(text) => <p>{pick(text())}</p>}</Show>
+            <Show when={thing().host}>
+              {(host) => <p>{t('card.host', { p: pick(host()) })}</p>}
+            </Show>
             <Show
               when={
                 ['nebula', 'galaxy', 'model'].includes(thing().kind) &&
@@ -477,6 +240,11 @@ export function Card(props: CardProps) {
           <Show when={thing().kind === 'structure' || thing().z !== undefined}>
             <dl>
               <Show when={thing().kind === 'structure'}>
+                <Show when={thing().count}>
+                  {(count) => (
+                    <Row label={t('card.galaxies')} value={pick(count())} />
+                  )}
+                </Show>
                 <Row
                   label={t('card.size')}
                   value={formatDistance(thing().r * 2, locale())}
@@ -525,7 +293,11 @@ export function Card(props: CardProps) {
                       t('card.picture', { c: thing().credit ?? '' }),
                       'NED · SIMBAD · HEASARC',
                     ]
-                  : ['2MASS Redshift Survey · SDSS DR18 · Harris (2010) · NED']
+                  : thing().type === 'dwarf'
+                    ? ['Local Volume Database v1.1.3 (A. Pace, 2025)']
+                    : [
+                        '2MASS Redshift Survey · SDSS DR18 · Harris (2010) · NED',
+                      ]
               }
               note={note()}
             />
@@ -606,7 +378,7 @@ const GROUPS = [
   'giants',
 ] as const
 
-/** 우주선 88대의 목록 */
+/** 우주선 100대의 목록 */
 export function CraftList(props: {
   list: Thing[]
   now?: Thing
@@ -637,7 +409,9 @@ export function CraftList(props: {
                       onClick={() => props.onPick(thing)}
                     >
                       <span>{pick(thing.name)}</span>
-                      <small>{thing.craft?.agency}</small>
+                      <small>
+                        {pick(agencyName(thing.craft?.agency ?? ''))}
+                      </small>
                     </button>
                   </li>
                 )}

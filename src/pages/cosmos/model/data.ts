@@ -9,6 +9,7 @@ import { PLANETS, julianDay, planetById, planetPosition } from './planets'
 import { GALAXY_CENTER, GALAXY_UP, GALAXY_X, GALAXY_Y, KM } from './units'
 import { SUN } from './things'
 import type { CraftInfo, Thing } from './things'
+import type { SystemRow } from './worlds'
 
 const BASE = `${import.meta.env.BASE_URL}cosmos/`
 export const pictureUrl = (name: string) => `${BASE}pictures/${name}.webp`
@@ -57,6 +58,7 @@ interface Places {
     d: number
     r: number
     about: Pair
+    count?: Pair
   }[]
   far: {
     id: string
@@ -148,7 +150,11 @@ export async function loadCatalog(now: () => number): Promise<Catalog> {
       name: text(name),
       about: text(about),
       r: 4e-15,
-      craft: info,
+      craft: {
+        ...info,
+        // 태양을 도는 것만 빠르기가 뜻이 있음. AU/일을 파섹에서 되돌려 km/s로
+        speed: v && Math.hypot(...v) / KM / 86400,
+      },
       at: () => {
         if (info.on) return landedAt(info.on, now())
         if (!p || !v || jd === undefined) return [0, 0, 0]
@@ -221,6 +227,7 @@ export async function loadCatalog(now: () => number): Promise<Catalog> {
     at: () => row.p,
     r: row.r,
     about: text(row.about),
+    count: row.count && text(row.count),
   }))
   // 배경 복사의 차가운 얼룩(은경 209°, 은위 −57°)
   const cold = ((l: number, b: number): Vec3 => {
@@ -325,4 +332,85 @@ export async function loadCatalog(now: () => number): Promise<Catalog> {
 /** 이름이 있는 별: [묶음 안 번호, 이름, 분광형, 겉보기 등급, 행성 수] */
 export type StarNameRow = [number, string, string, number, number?]
 export const loadStarNames = () => json<StarNameRow[]>('star-names.json')
+
+/** 행성을 거느렸지만 히파르코스 목록에는 없는 별(트라피스트-1 등)의 줄 */
+type HostRow = [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  string,
+  number,
+  number,
+]
+interface DwarfFile {
+  hosts: Record<string, Pair>
+  list: [string, number, number, number, number, number, string][]
+}
+/** 이름이 꼭 적히는 별의 우리말 이름 */
+const HOST_NAMES: Record<string, string> = {
+  'TRAPPIST-1': '트라피스트-1',
+  "Teegarden's Star": '티가든 별',
+}
+
+/** 지도를 연 뒤에 받는 것: 목록 밖의 별과 가까운 왜소은하 */
+export async function loadMore(): Promise<{ hosts: Thing[]; dwarfs: Thing[] }> {
+  const [rows, dwarfs] = await Promise.all([
+    json<HostRow[]>('hosts.json'),
+    json<DwarfFile>('dwarfs.json'),
+  ])
+  return {
+    hosts: rows.map(([name, x, y, z, M, ci, spectrum, mag, planets], i) => ({
+      key: `star:${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      id: `h${i}`,
+      kind: 'star',
+      name: both(HOST_NAMES[name] ?? name, name),
+      at: () => [x, y, z],
+      r: 2.2545e-8,
+      M,
+      ci,
+      spectrum: spectrum || undefined,
+      mag: mag || undefined,
+      planets,
+    })),
+    dwarfs: dwarfs.list.map(([name, x, y, z, r, M, host]) => ({
+      key: `galaxy:${name}`,
+      id: name,
+      kind: 'galaxy',
+      type: 'dwarf',
+      name: same(name),
+      at: () => [x, y, z],
+      r,
+      M,
+      host: host in dwarfs.hosts ? text(dwarfs.hosts[host]) : undefined,
+    })),
+  }
+}
+
+/** 파일 하나를 한 번만 받음. 실패하면 다음에 다시 받음 */
+function once<T>(name: string) {
+  let asked: Promise<T> | undefined
+  return () =>
+    (asked ??= json<T>(name).catch((error: unknown) => {
+      asked = undefined
+      throw error
+    }))
+}
+const systems = once<Record<string, SystemRow>>('worlds.json')
+/** 별 하나의 행성 목록 */
+export const loadSystem = async (id: string) => (await systems())[id]
+
+export interface Trip {
+  from: 'sun' | 'earth'
+  /** jpl 실제 기록, sketch 떠난 날과 닿은 날로 셈한 길, orbit 지구 둘레 */
+  kind: 'jpl' | 'sketch' | 'orbit'
+  /** 지구와 함께 태양을 도는 것: 태양을 늘 왼쪽에 둠 */
+  beside?: boolean
+  /** [율리우스일, x, y, z(AU)] */
+  path: number[][]
+}
+export const loadTrip = (id: string) => json<Trip>(`paths/${id}.json`)
+
 export const today = () => julianDay(Date.now())

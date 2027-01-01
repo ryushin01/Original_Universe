@@ -52,6 +52,20 @@ void main() {
   vTint = mix(vec3(0.5, 0.68, 1.0), warm, smoothstep(0.2, 0.6, data.y));
   gl_Position = projectionMatrix * view;
 }`
+/** 가까운 왜소은하: 다가가면 실제 크기만큼 커지고, 커질수록 빛이 퍼져 옅어지는 빛 뭉치. size는 반지름(파섹) */
+export const DWARF_VERTEX = /* glsl */ `
+attribute float size;
+uniform float uPixel, uAlpha, uScale;
+varying vec3 vTint;
+varying float vAlpha;
+void main() {
+  vec4 view = modelViewMatrix * vec4(position, 1.0);
+  float px = 3.2 * size / max(length(view.xyz), 1.0) * uScale;
+  vAlpha = uAlpha * mix(0.62, 0.3, smoothstep(4.0, 160.0, px));
+  gl_PointSize = clamp(px, 2.4, 300.0) * uPixel;
+  vTint = vec3(0.86, 0.9, 1.0);
+  gl_Position = projectionMatrix * view;
+}`
 /** 가장자리가 부드러운 둥근 점 */
 export const SOFT_FRAGMENT = /* glsl */ `
 varying vec3 vTint;

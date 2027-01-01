@@ -1,11 +1,14 @@
 // 우주 모드의 목록 자료를 만듭니다: node scripts/cosmos/build-data.mjs <내려받은 자료 폴더>
 // 좌표는 모두 태양을 가운데 둔 적도 좌표(J2000), 단위는 파섹입니다. 먼 은하는 공변 거리(H0=70, Ωm=0.3)로 놓습니다.
-// 원본 주소·라이선스는 docs/data-sources.md의 "우주 모드"에 있습니다. 먼저 pictures.py를 돌립니다.
+// 원본 주소·라이선스는 docs/data-sources.md의 "우주 모드"에 있습니다. 먼저 pictures.py와 paths.py를 돌립니다.
+// 뒤에 stars·worlds·galaxies·quasars·places·zodiac·craft를 적으면 그 자료만 다시 만듭니다.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { FACTS, STOPS } from './craft-facts.mjs'
 import { CRAFT } from './craft-list.mjs'
-import { ABOUT, FAR, NEARBY, STRUCTURES, rows } from './places-list.mjs'
+import { ABOUT, COUNTS, FAR, NEARBY, STRUCTURES, rows } from './places-list.mjs'
 
-const SRC = process.argv[2]
+const [, , SRC, ...ONLY] = process.argv
+const wants = (name) => !ONLY.length || ONLY.includes(name)
 const OUT = new URL('../../public/cosmos/', import.meta.url)
 mkdirSync(OUT, { recursive: true })
 const read = (path) => readFileSync(`${SRC}/${path}`, 'utf8')
@@ -70,8 +73,57 @@ const splitCsv = (line) =>
     .slice(0, -1)
     .map((m) => m[2] ?? m[1])
 
+// ── 외계 행성: NASA Exoplanet Archive의 pscomppars
+const WORLDS = (() => {
+  const [head, ...lines] = read('misc/pscomppars.csv').trim().split('\n')
+  const keys = splitCsv(head)
+  return lines.map((line) => {
+    const cells = splitCsv(line)
+    return Object.fromEntries(keys.map((key, i) => [key, cells[i]]))
+  })
+})()
+/** 표면 온도 → B−V 색지수. 화면이 쓰는 Ballesteros(2012) 식을 거꾸로 풂 */
+const colourOf = (T) => {
+  let [low, high] = [-0.4, 4]
+  for (let k = 0; k < 40; k++) {
+    const ci = (low + high) / 2
+    const t = 4600 * (1 / (0.92 * ci + 1.7) + 1 / (0.92 * ci + 0.62))
+    if (t > T) low = ci
+    else high = ci
+  }
+  return low
+}
+/** 별 하나의 잰 값과 행성들. 빈 값은 0 */
+const system = (list) => {
+  const n = (v, k = 3) => (v === '' || v === undefined ? 0 : sig(+v, k))
+  const w = list[0]
+  return {
+    // 온도 K, 반지름·밝기·질량은 태양의 배수
+    star: [
+      n(w.st_teff, 4),
+      n(w.st_rad),
+      w.st_lum ? sig(10 ** +w.st_lum, 3) : 0,
+      n(w.st_mass),
+    ],
+    // 이름, 거리 AU, 한 해(일), 반지름·질량(지구의 배수), 평형 온도 K, 이심률, 찾은 방법, 찾은 해
+    planets: list
+      .toSorted((a, b) => (+a.pl_orbsmax || 1e9) - (+b.pl_orbsmax || 1e9))
+      .map((p) => [
+        p.pl_name,
+        n(p.pl_orbsmax),
+        n(p.pl_orbper, 4),
+        n(p.pl_rade),
+        n(p.pl_bmasse),
+        n(p.pl_eqt),
+        n(p.pl_orbeccen, 2),
+        p.discoverymethod,
+        +p.disc_year,
+      ]),
+  }
+}
+
 // ── 별: HYG 4.1, 거리를 잰 별만. 실제로 밝은 별부터 4,096개씩 묶어 가까운 묶음부터 받음
-{
+if (wants('stars')) {
   const [head, ...lines] = read('stars/hyg.csv').trim().split('\n')
   const keys = splitCsv(head)
   const col = (name) => keys.indexOf(name)
@@ -98,14 +150,58 @@ const splitCsv = (line) =>
     .map(splitCsv)
     .filter((r) => +r[at.dist] > 0 && +r[at.dist] < 99999)
     .sort((a, b) => +a[at.absmag] - +b[at.absmag])
+  // NASA 외계 행성 목록의 별을 우리 별과 이음: 히파르코스·HD·글리제 번호, 안 되면 같은 방향·같은 거리
+  const number = (text, head) =>
+    new RegExp(`^${head} ?(\\d+)`).exec(text ?? '')?.[1]
+  const near = (name) =>
+    name.replace(/^(Gl|GJ|NN|Wo) ?/, 'GJ').replace(/ /g, '')
+  const byId = new Map()
+  stars.forEach((r, i) => {
+    if (r[at.hip]) byId.set(`HIP${+r[at.hip]}`, i)
+    if (r[at.hd]) byId.set(`HD${+r[at.hd]}`, i)
+    if (r[at.gl]) byId.set(near(r[at.gl]), i)
+  })
+  const spots = stars.map((r) => [+r[at.x], +r[at.y], +r[at.z], +r[at.dist]])
+  const close = (ra, dec, d) => {
+    const p = toward(ra, dec, d)
+    return spots.findIndex(
+      ([x, y, z, far]) =>
+        Math.abs(far / d - 1) < 0.1 &&
+        (x * p[0] + y * p[1] + z * p[2]) / (far * d) > 1 - 1e-8,
+    )
+  }
   const hosts = new Map()
-  for (const r of read('misc/exo.csv')
-    .trim()
-    .split('\n')
-    .slice(1)
-    .map(splitCsv)) {
-    const hip = Number(r[0].replace(/\D+/g, ''))
-    hosts.set(hip, [...(hosts.get(hip) ?? []), r[3]])
+  const extra = []
+  for (const [host, list] of Map.groupBy(WORLDS, (w) => w.hostname)) {
+    const w = list[0]
+    const hip = number(w.hip_name, 'HIP')
+    const hd = number(w.hd_name, 'HD')
+    const d = +w.sy_dist
+    let i = byId.get(`HIP${hip}`) ?? byId.get(`HD${hd}`) ?? byId.get(near(host))
+    if (i === undefined && d) i = close(+w.ra, +w.dec, d)
+    if (i !== undefined && i >= 0) {
+      hosts.set(i, [...(hosts.get(i) ?? []), ...list])
+      continue
+    }
+    if (!d) continue
+    const T = +w.st_teff || 5000
+    // 겉보기 밝기가 없으면 반지름과 온도로 어림
+    const M = w.sy_vmag
+      ? +w.sy_vmag - 5 * Math.log10(d / 10)
+      : 4.8 - 5 * Math.log10(+w.st_rad || 0.5) - 10 * Math.log10(T / 5772)
+    extra.push({
+      host,
+      list,
+      row: [
+        host,
+        ...toward(+w.ra, +w.dec, d),
+        sig(M, 4),
+        sig(colourOf(T), 3),
+        w.st_spectype ?? '',
+        w.sy_vmag ? sig(+w.sy_vmag, 4) : 0,
+        list.length,
+      ],
+    })
   }
   const data = new DataView(new ArrayBuffer(stars.length * 20))
   const named = []
@@ -142,7 +238,7 @@ const splitCsv = (line) =>
     data.setInt16(i * 20 + 12, Math.round(+r[at.absmag] * 100), true)
     data.setInt16(i * 20 + 14, Math.round((+r[at.ci] || 0.6) * 1000), true)
     data.setUint32(i * 20 + 16, +r[at.hip] || 0, true)
-    const planets = hosts.get(+r[at.hip])
+    const planets = hosts.get(i)
     // 이름을 따로 적는 별: 고유 이름, 맨눈에 보이는 바이어 이름, 25파섹 안, 행성을 거느린 별
     const greek = r[at.bayer] && GREEK[r[at.bayer].split('-')[0]]
     if (
@@ -169,11 +265,21 @@ const splitCsv = (line) =>
   })
   write('stars.bin', new Uint8Array(data.buffer))
   write('star-names.json', named)
+  // 목록에 없는 별(트라피스트-1 등)은 따로. 번호는 h0, h1, …
+  write(
+    'hosts.json',
+    extra.map(({ row }) => row),
+  )
+  const worlds = {}
+  for (const [i, list] of hosts) worlds[i] = system(list)
+  extra.forEach(({ list }, i) => (worlds[`h${i}`] = system(list)))
+  write('worlds.json', worlds)
+  console.log('행성을 거느린 별', hosts.size, '+', extra.length)
   console.log('별', stars.length, '이름', named.length)
 }
 
 // ── 은하: 2MRS(온 하늘, 가까운 은하) + SDSS DR18 분광 은하 표본. 16비트 좌표 셋 + 밝기 + 색
-{
+if (wants('galaxies')) {
   const pack = (list, scale, name) => {
     const data = new DataView(new ArrayBuffer(list.length * 8))
     list.forEach(({ p, a, b }, i) => {
@@ -302,7 +408,7 @@ const splitCsv = (line) =>
 }
 
 // ── 퀘이사: Milliquas v8에서 온 하늘 고르게 6만 개
-{
+if (wants('quasars')) {
   const list = []
   for (const line of read('gal/mqd/milliquas.txt').split('\n')) {
     const ra = +line.slice(0, 11)
@@ -324,7 +430,7 @@ const splitCsv = (line) =>
 }
 
 // ── 이름난 곳
-{
+if (wants('places')) {
   const pictures = JSON.parse(readFileSync(`${SRC}/pictures.json`, 'utf8'))
   const about = new Map(rows(ABOUT).map(([id, ...rest]) => [id, rest]))
   const picture = (m) => ({
@@ -393,6 +499,7 @@ const splitCsv = (line) =>
       about: [a, b],
     })),
   ]
+  const counts = new Map(rows(COUNTS).map(([id, ...rest]) => [id, rest]))
   const structures = rows(STRUCTURES).map(
     ([id, ko, en, type, ra, dec, d, r, a, b]) => ({
       id,
@@ -402,6 +509,7 @@ const splitCsv = (line) =>
       d: sig(+d * MLY),
       r: sig(+r * MLY),
       about: [a, b],
+      count: counts.get(id),
     }),
   )
   const far = rows(FAR).map(([id, ko, en, type, ra, dec, z, a, b]) => ({
@@ -425,8 +533,73 @@ const splitCsv = (line) =>
   )
 }
 
+// ── 왜소은하: Local Volume Database v1.1.3에서 은하로 확인된 것
+if (wants('dwarfs')) {
+  const [head, ...lines] = read('gal/comb_all.csv').trim().split('\n')
+  const keys = splitCsv(head)
+  const all = lines.map((line) => {
+    const cells = splitCsv(line)
+    return Object.fromEntries(keys.map((key, i) => [key, cells[i]]))
+  })
+  // 이미 다른 목록에 있는 은하는 이름의 글자와 숫자만 견주어 뺌
+  const plain = (name) =>
+    name
+      .toLowerCase()
+      .replace(/messier|^m(?= ?\d)/, 'm')
+      .replace(/dwarf|galaxy|[^a-z0-9]/g, '')
+  const taken = new Set(
+    [
+      ...rows(NEARBY).flatMap((r) => [r[0], ...r[2].split(/[()]/)]),
+      ...JSON.parse(
+        readFileSync(new URL('galaxy-names.json', OUT), 'utf8'),
+      ).map((r) => r[0]),
+      ...JSON.parse(
+        readFileSync(`${SRC}/pictures.json`, 'utf8'),
+      ).galaxies.flatMap((g) => [g.file, ...g.en.split(/[()]/)]),
+      'ESO 356-04',
+      'Sagittarius I',
+    ].map(plain),
+  )
+  const HOSTS = {
+    mw: ['우리 은하', 'the Milky Way'],
+    lmc: ['대마젤란은하', 'the Large Magellanic Cloud'],
+    m_031: ['안드로메다은하', 'the Andromeda Galaxy'],
+    m_033: ['삼각형자리은하', 'the Triangulum Galaxy'],
+    ngc_5128: ['센타우루스자리 A', 'Centaurus A'],
+    ngc_4594: ['솜브레로은하', 'the Sombrero Galaxy'],
+    ngc_5194: ['소용돌이은하', 'the Whirlpool Galaxy'],
+    sagittarius_1: ['궁수자리 왜소은하', 'the Sagittarius Dwarf'],
+  }
+  const named = (key) => {
+    const name = key.toUpperCase().replace(/^M_0*/, 'M').replace(/_0*/g, ' ')
+    return [name, name]
+  }
+  const list = all
+    .filter(
+      (g) =>
+        g.table.startsWith('dwarf') &&
+        +g.distance > 0 &&
+        g.confirmed_real !== '0' &&
+        g.confirmed_galaxy === '1' &&
+        !taken.has(plain(g.name)),
+    )
+    .map((g) => [
+      g.name,
+      ...toward(+g.ra, +g.dec, +g.distance * 1000).map((v) => sig(v, 6)),
+      sig(+g.rhalf_physical || 300, 3),
+      g.M_V ? sig(+g.M_V, 4) : -9,
+      g.host,
+    ])
+  const hosts = [...new Set(list.map((g) => g[6]).filter(Boolean))]
+  write('dwarfs.json', {
+    hosts: Object.fromEntries(hosts.map((h) => [h, HOSTS[h] ?? named(h)])),
+    list,
+  })
+  console.log('왜소은하', list.length)
+}
+
 // ── 황도 별자리 선
-{
+if (wants('zodiac')) {
   const ids = [
     'Ari',
     'Tau',
@@ -456,18 +629,83 @@ const splitCsv = (line) =>
 }
 
 // ── 우주선: JPL Horizons의 2027-01-01 위치(끝난 임무는 마지막 자료). 다른 천체 위의 것은 위도·경도
-{
+if (wants('craft')) {
   const horizons = JSON.parse(read('craft/craft.json'))
+  const paths = JSON.parse(read('craft/paths.json'))
+  const here = JSON.parse(read('craft/extra.json'))
+  const facts = new Map(rows(FACTS).map(([id, ...rest]) => [id, rest]))
+  const stops = new Map(rows(STOPS).map(([id, list]) => [id, list.split(',')]))
+  // 다른 우주선에 실려 간 것은 그 우주선의 길을 함께 씀
+  const RIDES = {
+    philae: 'rosetta',
+    huygens: 'cassini',
+    ingenuity: 'perseverance',
+    'beagle-2': 'mars-express',
+  }
+  // 지구와 함께 태양을 도는 라그랑주점의 것은 태양을 늘 왼쪽에 두고 그림
+  const BESIDE_SUN =
+    'soho ace wind dscovr aditya-l1 imap jwst gaia euclid roman herschel planck wmap'.split(
+      ' ',
+    )
+  const julian = (date) => Date.parse(date) / 86400000 + 2440587.5
+  mkdirSync(new URL('paths/', OUT), { recursive: true })
+  const thin = (path, most = 400) =>
+    path.filter(
+      (_, i) =>
+        i % Math.ceil(path.length / most) === 0 || i === path.length - 1,
+    )
   write(
     'craft.json',
     CRAFT.map(({ at, ko, en, aboutKo, aboutEn, ...c }) => {
-      const base = { ...c, name: [ko, en], about: [aboutKo, aboutEn] }
+      const fact = facts.get(c.id)
+      if (!fact) throw new Error(`${c.id}의 사실이 없습니다`)
+      const [state, launch, reached, nowKo, nowEn, nextKo, nextEn, more] = fact
+      const visits = (stops.get(c.id) ?? []).map((stop) => {
+        const [place, date] = stop.replace('!', '').split('@')
+        return [place, date, stop.endsWith('!') ? 1 : 0]
+      })
+      if (reached) visits.push([...reached.split('@'), 1])
+      visits.sort((a, b) => a[1].localeCompare(b[1]))
+
+      const own = horizons[at]?.path && paths[c.id]?.from !== 'earth'
+      const ride = RIDES[c.id]
+      const trip = own
+        ? { from: 'sun', kind: 'jpl', path: horizons[at].path }
+        : (paths[ride ?? c.id] ??
+          (ride && { from: 'sun', kind: 'jpl', path: horizons['-226'].path }))
+      if (!trip) throw new Error(`${c.id}의 길이 없습니다`)
+      // 실려 간 것은 제 도착일까지만
+      const until = ride ? julian(reached.split('@')[1]) : Infinity
+      const unit = trip.from === 'sun' ? 1000 : 1e7
+      write(`paths/${c.id}.json`, {
+        from: trip.from,
+        kind: trip.kind,
+        ...(BESIDE_SUN.includes(c.id) ? { beside: true } : {}),
+        path: thin(trip.path.filter((r) => r[0] <= until)).map((r) => [
+          Math.round(r[0] * 100) / 100,
+          ...r.slice(1, 4).map((v) => Math.round(v * unit) / unit),
+        ]),
+      })
+
+      const base = {
+        ...c,
+        name: [ko, en],
+        about: [aboutKo, aboutEn],
+        state,
+        launch,
+        stops: visits,
+        now: [nowKo, nowEn],
+        ...(nextKo ? { next: [nextKo, nextEn] } : {}),
+        more,
+      }
       if (at.includes('@')) {
         const [body, where] = at.split('@')
         const [lat, lon, km] = where.split(',').map(Number)
         return { ...base, on: { body, lat, lon, km: km ?? 0 } }
       }
-      const h = horizons[at]
+      const h = at.startsWith('=')
+        ? { pv: here[at.slice(1)].toSpliced(1, 0, '') }
+        : horizons[at]
       if (!h?.pv) throw new Error(`${base.id}의 위치가 없습니다`)
       return {
         ...base,
@@ -475,14 +713,6 @@ const splitCsv = (line) =>
         v: h.pv.slice(5, 8).map((v) => Number((v * AU).toPrecision(6))),
         jd: h.pv[0],
         ...(h.end ? { end: h.end } : {}),
-        ...(h.path
-          ? {
-              path: h.path.map((r) => [
-                Math.round(r[0]),
-                ...r.slice(1).map((v) => Math.round(v * 1000) / 1000),
-              ]),
-            }
-          : {}),
       }
     }),
   )

@@ -7,8 +7,15 @@ virgo|처녀자리 은하단|Virgo Cluster|cluster|187.7|12.4|54|7|은하 1,300�
 fornax|화로자리 은하단|Fornax Cluster|cluster|54.6|-35.5|62|3|남쪽 하늘에서 가장 가까운 은하단입니다.|The nearest cluster in the southern sky.
 coma|머리털자리 은하단|Coma Cluster|cluster|194.95|27.98|321|10|암흑 물질이 있다는 첫 단서가 나온 은하단입니다.|Where the first hint of dark matter was found.
 perseus|페르세우스자리 은하단|Perseus Cluster|cluster|49.95|41.51|240|6|엑스선으로 가장 밝게 보이는 은하단입니다.|The brightest cluster in the X-ray sky.
+centaurus|센타우루스자리 은하단|Centaurus Cluster|cluster|192.2|-41.31|145|6|뜨거운 기체에 싸인 남쪽 하늘의 은하단입니다. 라니아케아의 한가운데 가까이에 있습니다.|A southern cluster wrapped in hot gas, close to the heart of Laniakea.
+hydra|바다뱀자리 은하단|Hydra Cluster|cluster|159.18|-27.53|175|5|처녀자리 은하단 다음으로 가까운 큰 은하단 가운데 하나입니다.|One of the nearest big clusters after Virgo.
+norma|직각자자리 은하단|Norma Cluster|cluster|243.59|-60.9|220|6.5|거대 인력체의 한가운데에 있습니다. 은하수에 가려 1996년에야 얼마나 무거운지 알았습니다.|It sits at the centre of the Great Attractor. The Milky Way hid how heavy it is until 1996.
+hercules-cluster|헤르쿨레스자리 은하단|Hercules Cluster|cluster|241.31|17.75|508|8|나선은하가 많고 서로 부딪히는 은하가 흔한 젊은 은하단입니다.|A young cluster, full of spirals and of galaxies running into each other.
+abell-2199|아벨 2199|Abell 2199|cluster|247.16|39.55|419|6.5|한가운데의 거대한 은하 NGC 6166이 이웃을 삼키며 자라고 있습니다.|The giant at its middle, NGC 6166, has grown by swallowing its neighbours.
 great-attractor|거대 인력체|Great Attractor|attractor|243.6|-60.9|220|30|우리 은하까지 초속 600킬로미터로 끌어당기는 무거운 자리입니다. 은하수 먼지에 가려 잘 보이지 않습니다.|Something heavy, half hidden behind the Milky Way, that is pulling us along at 600 kilometres a second.
 laniakea|라니아케아 초은하단|Laniakea Supercluster|supercluster|158|-46|200|250|우리가 사는 초은하단입니다. 은하 10만 개가 거대 인력체 쪽으로 흐릅니다.|Our home supercluster: 100,000 galaxies, all flowing towards the Great Attractor.
+virgo-supercluster|처녀자리 초은하단|Virgo Supercluster|supercluster|187.7|12.4|54|55|국부 은하군과 처녀자리 은하단을 함께 품은 모임입니다. 2014년에 라니아케아의 한 부분으로 밝혀졌습니다.|It holds both our Local Group and the Virgo Cluster. In 2014 it turned out to be one part of Laniakea.
+coma-supercluster|머리털자리 초은하단|Coma Supercluster|supercluster|190|27|320|160|머리털자리 은하단과 사자자리 은하단을 잇는 모임으로, CfA2 장벽의 한가운데입니다.|It joins the Coma and Leo clusters, at the middle of the CfA2 Great Wall.
 hydra-centaurus|바다뱀–센타우루스자리 초은하단|Hydra–Centaurus Supercluster|supercluster|192|-41|165|50|라니아케아의 한가운데를 이루는 은하단의 모임입니다.|The clusters at the heart of Laniakea.
 pavo-indus|공작–인디언자리 초은하단|Pavo–Indus Supercluster|supercluster|303|-58|215|60|라니아케아의 남쪽 갈래입니다.|The southern arm of Laniakea.
 perseus-pisces|페르세우스–물고기자리 초은하단|Perseus–Pisces Supercluster|supercluster|28|36|250|120|3억 광년 가까이 이어진 은하의 줄입니다.|A chain of galaxies nearly 300 million light years long.
@@ -21,6 +28,33 @@ south-pole-wall|남극 장벽|South Pole Wall|wall|40|-78|520|350|은하수 먼�
 bootes-void|목동자리 공동|Boötes Void|void|218|46|700|165|은하가 거의 없는 3억 3천만 광년의 빈 곳입니다.|A space 330 million light years wide with hardly a galaxy in it.
 local-void|국부 공동|Local Void|void|283|18|75|65|우리 은하군 바로 옆에서 시작되는 빈 곳입니다.|The emptiness that starts right next door to us.
 `
+// 거대 구조 안의 은하 수: 식별자|한국어|영어
+export const COUNTS = `
+local-group|80개쯤|about 80
+virgo|1,300~2,000개|1,300 to 2,000
+fornax|큰 것만 60개쯤|about 60 big ones
+centaurus|수백 개|hundreds
+hydra|160개쯤|about 160
+norma|수백 개|hundreds
+perseus|1,000개쯤|about 1,000
+coma|1,000개 넘게|over 1,000
+hercules-cluster|200개쯤|about 200
+abell-2199|수백 개|hundreds
+virgo-supercluster|은하군과 은하단 100개쯤에 수천 개|thousands, in about 100 groups and clusters
+laniakea|10만 개쯤|about 100,000
+perseus-pisces|수천 개|thousands
+hydra-centaurus|수천 개|thousands
+pavo-indus|수백 개|hundreds
+coma-supercluster|수천 개|thousands
+hercules|수천 개|thousands
+shapley|한가운데에만 8,000개 넘게|over 8,000 in the core alone
+horologium|수천 개|thousands
+cfa2-wall|수천 개|thousands
+sloan-wall|수천 개|thousands
+south-pole-wall|수천 개|thousands
+bootes-void|60개쯤|about 60
+local-void|거의 없음|hardly any
+`
 // 아주 먼 천체: 식별자|한국어|영어|종류|적경°|적위°|적색이동|한국어 설명|영어 설명
 export const FAR = `
 3c273|3C 273|3C 273 (quasar)|quasar|187.278|2.052|0.158|처음으로 정체가 밝혀진 퀘이사입니다. 작은 망원경으로도 보입니다.|The first quasar ever understood. A small telescope will show it.
@@ -28,6 +62,18 @@ export const FAR = `
 ton618|톤 618|TON 618|quasar|187.104|31.477|2.219|태양 660억 개만큼 무거운 블랙홀이 빛나고 있습니다.|Lit by a black hole as heavy as tens of billions of Suns.
 apm08279|APM 08279+5255|APM 08279+5255|quasar|127.924|52.755|3.911|지구 바닷물의 140조 배나 되는 물이 둘러싼 퀘이사입니다.|Wrapped in 140 trillion times the water of Earth's oceans.
 pks2000|PKS 2000-330|PKS 2000-330|quasar|300.855|-32.863|3.773|1982년에 가장 먼 천체로 기록된 퀘이사입니다.|The most distant thing known in 1982.
+3c279|3C 279|3C 279|quasar|194.0465|-5.7893|0.536|블랙홀이 뿜는 제트가 거의 우리를 똑바로 향한 블레이자입니다.|A blazar: its black hole fires a jet almost straight at us.
+3c454|3C 454.3|3C 454.3|quasar|343.4906|16.1482|0.859|한때 감마선 하늘에서 가장 밝게 타오른 블레이자입니다.|A blazar that once flared up to be the brightest thing in the gamma-ray sky.
+twin|쌍둥이 퀘이사|Twin Quasar|quasar|150.3365|55.8971|1.413|앞에 있는 은하가 빛을 휘어 하나가 둘로 보입니다. 1979년에 처음 찾은 중력 렌즈입니다.|One quasar seen twice, because a galaxy in front bends its light. In 1979 it was the first such lens ever found.
+einstein-cross|아인슈타인 십자가|Einstein Cross|quasar|340.1259|3.3585|1.695|가까운 은하의 중력 때문에 퀘이사 하나가 십자 모양의 네 개로 보입니다.|One quasar seen as four, in a cross, around a nearer galaxy.
+cloverleaf|클로버잎 퀘이사|Cloverleaf Quasar|quasar|213.9427|11.4954|2.558|빛이 네 갈래로 휘어 네 잎 클로버처럼 보입니다.|Its light is bent into four, like a lucky clover.
+s5-0014|S5 0014+81|S5 0014+81|quasar|4.2853|81.5856|3.366|알려진 퀘이사 가운데 손꼽히게 밝습니다.|One of the most brilliant quasars known.
+j2157|J2157-3602|J2157–3602|quasar|329.3675|-36.0375|4.692|날마다 태양 하나만큼을 삼키며 아주 빠르게 자라는 블랙홀입니다.|A black hole growing at great speed, eating about one Sun a day.
+j0100|J0100+2802|J0100+2802|quasar|15.0543|28.0405|6.327|우주가 9억 살이 되기 전에 이미 태양 백억 개만큼 무거운 블랙홀이 있었습니다.|A black hole of around ten billion Suns, when the universe was under 900 million years old.
+j1120|J1120+0641|J1120+0641|quasar|170.0062|6.6901|7.085|우주가 처음 8억 년을 지나기 전의 빛으로 찾은 첫 퀘이사입니다.|The first quasar found from the universe's first 800 million years.
+j1342|J1342+0928|J1342+0928|quasar|205.5338|9.4774|7.54|빅뱅에서 6억 9천만 년 뒤에 이미 태양 8억 개만큼 무거웠습니다.|As heavy as 800 million Suns, just 690 million years after the Big Bang.
+el-gordo|엘 고르도|El Gordo|cluster|15.7188|-49.2494|0.870|스페인말로 뚱뚱이라는 뜻입니다. 그만큼 먼 은하단 가운데 가장 무겁습니다.|Spanish for the fat one: the heaviest cluster known at its distance.
+phoenix|봉황자리 은하단|Phoenix Cluster|cluster|356.1831|-42.7201|0.597|한가운데 은하에서 해마다 별이 수백 개씩 태어납니다.|Hundreds of new stars are born in its central galaxy every year.
 j0313|J0313–1806|J0313–1806|quasar|48.391|-18.101|7.642|우주가 6억 7천만 살일 때 이미 무거운 블랙홀이 있었습니다.|A giant black hole when the universe was only 670 million years old.
 gnz11|GN-z11|GN-z11|galaxy|189.106|62.242|10.60|우주가 4억 3천만 살일 때의 작은 은하입니다.|A small galaxy from when the universe was 430 million years old.
 jades-z14|JADES-GS-z14-0|JADES-GS-z14-0|galaxy|53.083|-27.856|14.18|지금까지 본 가장 먼 은하 가운데 하나입니다. 우주가 2억 9천만 살일 때의 빛입니다.|One of the most distant galaxies ever seen: light from when the universe was 290 million years old.
