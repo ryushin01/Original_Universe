@@ -13,7 +13,7 @@ import {
 } from 'solid-js'
 import { locale, syncLocale } from '@/shared/i18n'
 import { clamp, distance as gapOf } from '@/shared/lib'
-import { CITIES, makeFilm } from '../model/film'
+import { CITIES, daytimeFor, makeFilm } from '../model/film'
 import type { City } from '../model/film'
 import { julianDay } from '../model/planets'
 import { makeIndex, search } from '../model/search'
@@ -142,12 +142,13 @@ export function CosmosPage() {
     setCities(false)
     setZodiac(false)
     filmTime = 0
-    const film = makeFilm(city, julianDay(Date.now()), {
+    const day = daytimeFor(city, julianDay(Date.now()))
+    const film = makeFilm(city, day, {
       m31: m31.at(),
       orion: orion.at(),
     })
     setTrip({ city, film })
-    engine?.setFilm(() => film.poseAt(filmTime))
+    engine?.setFilm(() => film.poseAt(filmTime), day)
   }
   const stopFilm = () => {
     setTrip(undefined)

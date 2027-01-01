@@ -66,6 +66,7 @@ function pictureMaterial(near: number) {
     uNear: { value: near },
     uGamma: { value: 1 },
     uDeep: { value: 0 },
+    uEdge: { value: 0 },
   })
   material.side = DoubleSide
   return material
@@ -402,7 +403,9 @@ export class Pictures {
         geometry.setIndex([0, 1, 2, 1, 3, 2])
         right = long
         up = inward
-        material.uniforms.uGamma.value = 0.85
+        material.uniforms.uGamma.value = 0.95
+        // 편 원반의 둥근 가장자리에서 옅어지게 (사진의 네모 테두리를 숨김)
+        material.uniforms.uEdge.value = Math.min(thing.half, thing.r * 1.45)
       } else {
         geometry = sheet(west, north, thing.half)
         // 가까운 마젤란은하는 별이 촘촘해 하얗게 뭉치므로 어둡게 눌러 그림

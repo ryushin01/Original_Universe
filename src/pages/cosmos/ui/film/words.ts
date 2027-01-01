@@ -25,7 +25,7 @@ export function splitDistance(
     }
   if (ly < 1) {
     if (ko)
-      return km < 1e4
+      return km < 1e5
         ? say(km, '킬로미터', '')
         : km < 1e8
           ? say(km / 1e4, '만 킬로미터', '')
@@ -41,7 +41,7 @@ export function splitDistance(
           : say(km / 1e12, '', 'trillion kilometres')
   }
   if (ko)
-    return ly < 1e4
+    return ly < 1e5
       ? say(ly, '광년', '')
       : ly < 1e8
         ? say(ly / 1e4, '만 광년', '')

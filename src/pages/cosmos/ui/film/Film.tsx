@@ -91,7 +91,7 @@ export function Film(props: Props) {
   createEffect(() => sound.mute(muted()))
   createEffect(() => sound.pause(!playing() && !ended()))
 
-  /** 땅 그림 한 장의 모양: 높이에 맞춰 줄이고, 화면보다 작아지면 사라짐 */
+  /** 땅 그림 한 장의 모양: 높이에 맞춰 줄이고, 화면의 절반쯤까지 작아지면 사라짐 */
   const ground = (width: number, i: number): JSX.CSSProperties => {
     const height = heightAt(time())
     const view = 2 * height * Math.tan((27.5 * Math.PI) / 180)
@@ -100,7 +100,7 @@ export function Film(props: Props) {
     const last = i === WIDTHS.length - 1
     const opacity = last
       ? 1 - smoothstep(GROUND_TOP * 0.42, GROUND_TOP, height)
-      : smoothstep(cover * 0.9, cover * 1.5, px)
+      : smoothstep(cover * 0.5, cover * 0.85, px)
     return {
       transform: `translate(-50%, -50%) scale(${px / 1024})`,
       opacity,

@@ -1,4 +1,4 @@
-"""우주 여행 영상의 출발지 그림을 만듭니다: 건물 높이를 살린 지도 한 장과 위성 사진 네 장(4·20·110·700km 너비).
+"""우주 여행 영상의 출발지 그림을 만듭니다: 건물 높이를 살린 지도 한 장과 위성 사진 다섯 장(4·20·110·700·3,500km 너비).
 
 쓰는 법: python3 -I scripts/cosmos/cities.py <자료를 둘 폴더> public/cosmos/cities
 건물·길: OpenStreetMap(ODbL, Overpass API로 도시마다 한 번만 받음), 위성 사진: Sentinel-2 cloudless 2016 by EOX(CC BY 4.0).
@@ -175,7 +175,14 @@ def relief(name, lat, lon, language):
 
 
 for name, (lat, lon, language) in CITIES.items():
-    webp(relief(name, lat, lon, language), f"{name}-0", 72)
-    for i, width in enumerate((4000, 20000, 110000, 700000), 1):
-        webp(satellite(lat, lon, width), f"{name}-{i}", 70)
-    print(name, sum(os.path.getsize(f"{OUT}/{name}-{i}.webp") for i in range(5)) // 1024, "KB", flush=True)
+    # 이미 만든 그림은 건너뜀 (다시 만들려면 파일을 지움)
+    if not os.path.exists(f"{OUT}/{name}-0.webp"):
+        webp(relief(name, lat, lon, language), f"{name}-0", 72)
+    for i, width in enumerate((4000, 20000, 110000, 700000, 3500000), 1):
+        if not os.path.exists(f"{OUT}/{name}-{i}.webp"):
+            webp(satellite(lat, lon, width), f"{name}-{i}", 70)
+    print(name, sum(os.path.getsize(f"{OUT}/{name}-{i}.webp") for i in range(6)) // 1024, "KB", flush=True)
+
+# 서울의 시작 사진: "Sejong-daero in September 2020"(서울연구원, CC BY 4.0, 위키미디어 공용)
+if os.path.exists(f"{SRC}/a.jpg"):
+    webp(Image.open(f"{SRC}/a.jpg"), "seoul-street", 74)

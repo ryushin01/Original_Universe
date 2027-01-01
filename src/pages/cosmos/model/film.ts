@@ -513,6 +513,25 @@ export function cityFrame(city: City, jd: number): { up: Vec3; north: Vec3 } {
   return { up, north: sphericalToCartesian(city.lon + turn, city.lat + 90) }
 }
 
+/** 그 도시가 오전 늦은 때가 되는 오늘의 시각: 떠날 때도 돌아올 때도 낮이 보이게 */
+export function daytimeFor(city: City, jd: number): number {
+  const earth = planetById('earth')
+  if (!earth) return jd
+  let best = jd
+  let most = -2
+  for (let hour = -12; hour < 12; hour += 0.5) {
+    const at = jd + hour / 24
+    const sun = normalize(scale(planetPosition(earth, at), -1))
+    const { up, north } = cityFrame(city, at)
+    // 해가 남동쪽에 높이 뜬 때가 가장 좋음
+    const score = dot(sun, up) - 0.35 * dot(sun, cross(up, north))
+    if (score <= most) continue
+    most = score
+    best = at
+  }
+  return best
+}
+
 /** 영상 한 편의 카메라. places는 안드로메다·오리온의 자리 */
 export function makeFilm(
   city: City,
@@ -529,9 +548,9 @@ export function makeFilm(
   const radius = 6371 * KM
   const { up, north } = cityFrame(city, jd)
   const pole: Vec3 = [0, 0, 1]
-  // 달 바로 옆을 스쳐 지나가도록 2도쯤 비켜섬
+  // 달 바로 옆을 스쳐 지나가도록 4,600km쯤 비켜섬
   const pastMoon = normalize(
-    add(moonWay, scale(normalize(cross(moonWay, pole)), 0.022)),
+    add(moonWay, scale(normalize(cross(moonWay, pole)), 0.012)),
   )
   const tilted = (az: number, el: number) => headingVector({ az, el })
   const ecliptic: Vec3 = [0, -0.39777, 0.91748]
@@ -547,8 +566,8 @@ export function makeFilm(
     { t: 38, d: radius + 6620 * KM, target: earth, way: up, up: north },
     { t: 44, d: radius + 9750 * KM, target: earth, way: night(0.9), up: pole },
     { t: 51, d: radius + 14600 * KM, target: earth, way: night(2.6), up: pole },
-    { t: 57, d: moonGap * 1.012, target: earth, way: pastMoon, up: pole },
-    { t: 63, d: moonGap * 1.5, target: earth, way: pastMoon, up: pole },
+    { t: 57, d: moonGap * 1.035, target: earth, way: pastMoon, up: pole },
+    { t: 63, d: moonGap * 1.13, target: earth, way: pastMoon, up: pole },
     {
       t: 68,
       d: 1.67e8 * KM,
@@ -625,14 +644,14 @@ export function makeFilm(
     },
     {
       t: 151,
-      d: 3.6e5 * LY,
+      d: 1.7e5 * LY,
       target: places.m31,
       way: normalize(add(m31Back, scale(GALAXY_UP, 0.35))),
       up: GALAXY_UP,
     },
     {
       t: 163,
-      d: 2.5e5 * LY,
+      d: 1.3e5 * LY,
       target: places.m31,
       way: normalize(add(m31Back, scale(GALAXY_UP, -0.15))),
       up: GALAXY_UP,
@@ -654,14 +673,14 @@ export function makeFilm(
     },
     {
       t: 175,
-      d: 42 * LY,
+      d: 34 * LY,
       target: places.orion,
       way: normalize(add(orionBack, scale(GALAXY_UP, 0.12))),
       up: GALAXY_UP,
     },
     {
       t: 186,
-      d: 26 * LY,
+      d: 22 * LY,
       target: places.orion,
       way: normalize(add(orionBack, scale(GALAXY_UP, -0.18))),
       up: GALAXY_UP,
@@ -674,7 +693,7 @@ export function makeFilm(
       up: GALAXY_UP,
     },
     { t: 191, d: 0.02 * LY, target: earth, way: orionBack, up: GALAXY_UP },
-    { t: 196, d: 4.4 * radius, target: earth, way: up, up: north },
+    { t: 196, d: 2.75 * radius, target: earth, way: up, up: north },
   ]
   const distances: [number, number][] = shots.map((shot) => [
     shot.t,

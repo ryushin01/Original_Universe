@@ -167,6 +167,7 @@ export class CosmosEngine {
   private showCraft = false
   private limit = 11
   private film?: () => FilmPose
+  private filmDay?: number
   private still: boolean
   private raf = 0
   private last = 0
@@ -215,7 +216,7 @@ export class CosmosEngine {
   /** 이름표 목록과 별을 받음. 끝나면 찾기·단추를 쓸 수 있음 */
   async load(): Promise<Thing[]> {
     const [catalog] = await Promise.all([
-      loadCatalog(() => julianDay(Date.now())),
+      loadCatalog(() => this.now),
       this.stars.load(),
     ])
     if (this.disposed) return []
@@ -388,7 +389,12 @@ export class CosmosEngine {
     )
   }
 
-  setFilm(film: (() => FilmPose) | undefined) {
+  /** 천체를 놓는 시각. 영상은 출발한 도시가 낮인 때로 고정 */
+  private get now() {
+    return this.filmDay ?? julianDay(Date.now())
+  }
+
+  setFilm(film: (() => FilmPose) | undefined, day?: number) {
     if (this.film && !film) {
       // 영상이 멈춘 자리에서 그대로 둘러볼 수 있게 카메라를 넘겨받음
       const pose = this.film()
@@ -405,6 +411,7 @@ export class CosmosEngine {
     this.flight = undefined
     this.zoomTo = undefined
     this.film = film
+    this.filmDay = day
   }
 
   /** 지금 화면을 그림으로 */
@@ -734,7 +741,7 @@ export class CosmosEngine {
       time: this.still ? 0 : time,
       limit: this.limit,
     }
-    const jd = julianDay(Date.now())
+    const jd = this.now
     // 찾아간 별에서 충분히 멀어지면 원반을 거둠
     if (
       this.visited.at &&

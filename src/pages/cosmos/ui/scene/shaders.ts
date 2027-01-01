@@ -121,17 +121,20 @@ void main() {
 export const PICTURE_VERTEX = /* glsl */ `
 varying vec2 vUv;
 varying vec3 vView;
+varying vec3 vLocal;
 void main() {
   vUv = uv;
+  vLocal = position;
   vec4 view = modelViewMatrix * vec4(position, 1.0);
   vView = view.xyz;
   gl_Position = projectionMatrix * view;
 }`
 export const PICTURE_FRAGMENT = /* glsl */ `
 uniform sampler2D uMap;
-uniform float uAlpha, uNear, uGamma, uDeep;
+uniform float uAlpha, uNear, uGamma, uDeep, uEdge;
 varying vec2 vUv;
 varying vec3 vView;
+varying vec3 vLocal;
 void main() {
   if (vUv.x < 0.0 || vUv.x > 1.0 || vUv.y < 0.0 || vUv.y > 1.0) discard;
   vec3 color = pow(texture2D(uMap, vUv).rgb, vec3(uGamma));
@@ -139,6 +142,7 @@ void main() {
     vec3 n = normalize(cross(dFdx(vView), dFdy(vView)));
     color *= smoothstep(0.05, 0.75, abs(dot(n, normalize(vView)))) * 0.86;
   }
+  if (uEdge > 0.0) color *= 1.0 - smoothstep(0.62, 1.0, length(vLocal) / uEdge);
   gl_FragColor = vec4(color * uAlpha * smoothstep(uNear * 0.2, uNear, length(vView)), 1.0);
 }`
 
@@ -223,7 +227,7 @@ void main() {
   vec3 n = normalize(vNormal1);
   float face = max(0.0, -dot(n, vWorld)), day = dot(n, uSun);
   vec3 base = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : uColor;
-  float cloud = uEarth > 0.5 ? texture2D(uCloud, vUv).r : 0.0;
+  float cloud = uEarth > 0.5 ? texture2D(uCloud, vUv).a : 0.0;
   base = mix(base, vec3(0.95), cloud * 0.9);
   float lit = smoothstep(-0.12, 0.85, day);
   vec3 color = base * ((uEarth > 0.5 ? 0.05 : 0.16) + 1.05 * lit);

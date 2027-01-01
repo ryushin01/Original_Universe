@@ -26,6 +26,9 @@
   top: 50%;
   left: 50%;
   max-width: none;
+
+  /* 다음 그림 위에서 네모 테두리가 보이지 않게 둘레를 흐림 */
+  mask-image: radial-gradient(circle closest-side, #000 78%, transparent);
   will-change: transform, opacity;
 }
 
@@ -35,6 +38,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  mask-image: none;
   transform-origin: 50% 30%;
 }
 

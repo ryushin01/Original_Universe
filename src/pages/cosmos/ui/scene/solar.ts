@@ -187,7 +187,7 @@ interface Body {
 
 /** 대기 빛 */
 const AIR: Record<string, [number, number, number]> = {
-  earth: [0.25, 0.5, 1],
+  earth: [0.1, 0.24, 0.55],
   venus: [0.5, 0.42, 0.25],
   mars: [0.25, 0.14, 0.08],
   jupiter: [0.16, 0.12, 0.08],
