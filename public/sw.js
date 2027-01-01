@@ -1,7 +1,7 @@
 // ORIGINAL UNIVERSE 서비스 워커: 다시 방문하면 코드·텍스처를 캐시에서 바로 씁니다.
 // - 페이지(HTML): 네트워크 먼저, 끊기면 캐시
 // - 해시가 붙은 코드(assets/)와 텍스처(textures/)·3D 모델(models/)·아이콘: 캐시 먼저
-// - 가까이 볼 때만 쓰는 고해상도 텍스처(textures-hd/): 미리 받지 않고, 처음 쓸 때 받아 캐시에 남김 (설치 용량을 늘리지 않게)
+// - 가까이 볼 때만 쓰는 고해상도 텍스처(textures-hd/)와 우주 지도 자료(cosmos/): 미리 받지 않고, 처음 쓸 때 받아 캐시에 남김 (설치 용량을 늘리지 않게)
 // - 설치 때 첫 화면 코드와 나중에 부르는 코드 조각·3D 모델·텍스처·글꼴 조각·아이콘을 미리 받아 둡니다
 //   (첫 방문은 서비스 워커가 켜지기 전에 파일을 받으므로, 미리 받지 않으면 인터넷과 서버가 끊긴
 //   다시 방문에서 첫 화면 코드와 신화 모드 같은 지연 불러오기 화면이 비게 됨)
@@ -10,13 +10,15 @@
 // - 이름을 바꾸기 전 주소(/Universe_Simulator/)에서 받아 둔 파일도 지웁니다
 
 // 빌드 때 scripts/finalize-sw.mjs가 지금 묶음의 해시 파일 목록과 텍스처·모델 해시로 바꿉니다.
-const MANIFEST = /* SW_MANIFEST */ { assets: [], textures: 'dev', hd: 'dev', models: 'dev', statics: 'dev', precache: [] }
+const MANIFEST = /* SW_MANIFEST */ { assets: [], textures: 'dev', hd: 'dev', cosmos: 'dev', models: 'dev', statics: 'dev', precache: [] }
 
 const PAGE_CACHE = 'universe-pages'
 const ASSET_CACHE = 'universe-assets'
 // 텍스처는 파일 이름에 해시가 없으므로 내용 해시로 캐시를 나눔
 const TEXTURE_CACHE = `universe-textures-${MANIFEST.textures}`
 const HD_CACHE = `universe-textures-hd-${MANIFEST.hd}`
+// 우주 지도의 별·은하 목록과 사진
+const COSMOS_CACHE = `universe-cosmos-${MANIFEST.cosmos}`
 // 3D 모델(존재가 처음 나타날 때 받음)도 내용 해시로 나눔
 const MODEL_CACHE = `universe-models-${MANIFEST.models}`
 // 맨 위의 아이콘·매니페스트도 내용 해시로 나눔
@@ -29,8 +31,11 @@ const STATICS = new Set([
   'icon-512.png',
   'icon-maskable-512.png',
 ])
-const CURRENT = new Set([PAGE_CACHE, ASSET_CACHE, TEXTURE_CACHE, HD_CACHE, MODEL_CACHE, STATIC_CACHE])
+const CURRENT = new Set([PAGE_CACHE, ASSET_CACHE, TEXTURE_CACHE, HD_CACHE, COSMOS_CACHE, MODEL_CACHE, STATIC_CACHE])
 const SCOPE = new URL(self.registration.scope).pathname
+// 우주 지도는 HTML이 따로 있으므로 첫 화면과 다른 이름으로 담음 (섞이면 오프라인에서 엉뚱한 화면이 뜸)
+const COSMOS_PAGE = `${SCOPE}cosmos/`
+const pageKey = (pathname) => (pathname === COSMOS_PAGE ? COSMOS_PAGE : SCOPE)
 // 한 번에 받는 파일 수 (서버·회선을 한꺼번에 붙잡지 않게)
 const PRECACHE_CONCURRENCY = 6
 
@@ -39,6 +44,7 @@ function cacheFor(path) {
   if (path.startsWith('assets/')) return ASSET_CACHE
   if (path.startsWith('textures/')) return TEXTURE_CACHE
   if (path.startsWith('textures-hd/')) return HD_CACHE
+  if (path.startsWith('cosmos/') && path !== 'cosmos/') return COSMOS_CACHE
   if (path.startsWith('models/')) return MODEL_CACHE
   if (STATICS.has(path)) return STATIC_CACHE
   return undefined
@@ -66,7 +72,10 @@ async function precache() {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(PAGE_CACHE).then((cache) => cache.add(SCOPE)),
+      caches.open(PAGE_CACHE).then(async (cache) => {
+        await cache.add(SCOPE)
+        await cache.add(COSMOS_PAGE).catch(() => {})
+      }),
       precache().catch(() => {}),
     ]),
   )
@@ -156,13 +165,13 @@ self.addEventListener('fetch', (event) => {
             event.waitUntil(
               caches
                 .open(PAGE_CACHE)
-                .then((cache) => cache.put(SCOPE, copy))
+                .then((cache) => cache.put(pageKey(url.pathname), copy))
                 .catch(() => {}),
             )
           }
           return response
         })
-        .catch(() => caches.match(SCOPE).then((cached) => cached ?? Response.error())),
+        .catch(() => caches.match(pageKey(url.pathname)).then((cached) => cached ?? Response.error())),
     )
     return
   }

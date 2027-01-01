@@ -21,6 +21,7 @@ import { SIGNS } from '../model/signs'
 import type { Thing } from '../model/things'
 import { formatDistance } from '../model/units'
 import { Card, CraftList, SignCard } from './Card'
+import { Comet } from './Comet'
 import { CosmosEngine } from './scene/CosmosEngine'
 import type { CosmosInfo } from './scene/CosmosEngine'
 import { CityPicker } from './film/CityPicker'
@@ -333,6 +334,9 @@ export function CosmosPage() {
       >
         <canvas ref={canvas} aria-hidden="true" />
       </div>
+      <Show when={ready() && !trip()}>
+        <Comet />
+      </Show>
       <div ref={layer} class={styles.labels} />
       <Show when={!trip()}>
         <div class={styles.top}>

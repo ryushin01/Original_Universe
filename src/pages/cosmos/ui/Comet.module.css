@@ -1,0 +1,49 @@
+/* 혜성: 흰 머리와 점점이 흐려지는 청록 꼬리 (원본 화면에서 잰 길이 60~110px) */
+.comet {
+  position: absolute;
+  width: clamp(3.5rem, 7vw, 6.5rem);
+  height: 0.3rem;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle at calc(100% - 2px) 50%,
+      #fff 0 1.5px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 1px,
+      rgb(120 205 225 / 90%) 2px 4px,
+      transparent 5px 6px
+    ),
+    linear-gradient(90deg, transparent, rgb(96 176 205 / 70%));
+  mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 35%) 45%, #000);
+  border-radius: 1rem;
+  animation: pass 3s linear;
+}
+
+@keyframes pass {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  18%,
+  70% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+
+    /* transform은 rotate 속성 안쪽에서 적용되므로, 돌린 방향으로 나아감 */
+    transform: translateX(var(--far));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comet {
+    display: none;
+  }
+}

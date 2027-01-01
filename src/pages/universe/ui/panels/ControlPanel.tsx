@@ -1,10 +1,11 @@
 /**
  * 우주 관리 패널: 재해를 일으키고 구조물로 대응하는 탭 9개를 묶습니다.
  */
-import { createSignal, lazy } from 'solid-js'
+import { createSignal, lazy, onMount } from 'solid-js'
 import { Tabs } from '@/shared/ui'
 import { t } from '../i18n'
 import { ImpactPanel } from './ImpactPanel'
+import { requestedTab } from './requestedTab'
 
 // 처음 고르는 '충돌' 탭만 첫 화면 묶음에 넣고, 나머지 8개 패널은 따로 받는 조각으로 뗍니다.
 // lazy는 컴포넌트를 처음 그릴 때 import()를 부르고, 받으면 그 자리를 채웁니다.
@@ -39,6 +40,8 @@ const WarPanel = lazy(() =>
 export function ControlPanel() {
   // 고른 탭 (처음에는 충돌)
   const [tab, setTab] = createSignal('impact')
+  // 주소로 부탁받은 탭은 hydrate가 끝난 뒤 엶 (미리 그린 HTML에는 '충돌'만 있음)
+  onMount(() => setTab(requestedTab() ?? 'impact'))
   return (
     <Tabs
       label={t('tabs.label')}

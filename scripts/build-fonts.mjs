@@ -19,7 +19,7 @@
  * 이런 글꼴은 `rest: false`로 조각 파일을 만들지 않습니다. 제목 글자가 모두 1에 들어 있고,
  * `--check`가 빠진 글자를 잡기 때문입니다. `hangulOnly: true`면 한글만 담아, 기호·영문은 다음 글꼴이 그립니다.
  *
- * `restOnly`(설정 맨 위)에 적은 파일(예: 우주적 존재의 전승 설명)의 글자는 1에 담지 않습니다.
+ * `restOnly`(설정 맨 위)에 적은 파일이나 폴더(예: 우주적 존재의 전승 설명, 우주 지도)의 글자는 1에 담지 않습니다.
  * 첫 화면에 나오지 않는 긴 설명 때문에 모든 화면 글자 파일이 커지지 않게 하고, 그 글자는 2의 조각으로 그립니다.
  */
 import { existsSync } from 'node:fs'
@@ -80,10 +80,10 @@ async function* walk(dir) {
   }
 }
 
-/** 조각으로만 그릴 파일 (ROOT 기준) */
-const REST_ONLY = new Set(
-  (config.restOnly ?? []).map((file) => path.join(ROOT, file)),
-)
+/** 조각으로만 그릴 파일이나 폴더 (ROOT 기준) */
+const REST_ONLY = (config.restOnly ?? []).map((file) => path.join(ROOT, file))
+const isRestOnly = (file) =>
+  REST_ONLY.some((rest) => file === rest || file.startsWith(rest + path.sep))
 
 /** 화면에 나올 수 있는 글자: 코드의 문자열·템플릿·JSX 글자와 JSON 등 자료 파일의 글자(주석은 뺌) */
 async function screenText() {
@@ -91,7 +91,7 @@ async function screenText() {
   for (const dir of config.scan) {
     for await (const file of walk(path.join(ROOT, dir))) {
       if (/\.(test|spec|stories)\.[jt]sx?$/.test(file)) continue
-      if (REST_ONLY.has(file)) continue
+      if (isRestOnly(file)) continue
       if (/\.[cm]?[jt]sx?$/.test(file)) {
         const text = await readFile(file, 'utf8')
         const kind = /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS

@@ -2,6 +2,7 @@
 import { For, Match, Show, Switch, createSignal } from 'solid-js'
 import type { JSX } from 'solid-js'
 import { length, distance as gapOf } from '@/shared/lib'
+import { BASE } from '@/shared/config'
 import { locale } from '@/shared/i18n'
 import { planetById } from '../model/planets'
 import { SIGNS } from '../model/signs'
@@ -436,11 +437,7 @@ export function Card(props: CardProps) {
           <p>{t('made.try')}</p>
           <nav class={styles.dives}>
             <For each={DIVES}>
-              {([key, panel]) => (
-                <a href={`${import.meta.env.BASE_URL}?open=${panel}`}>
-                  {t(key)}
-                </a>
-              )}
+              {([key, panel]) => <a href={`${BASE}?open=${panel}`}>{t(key)}</a>}
             </For>
           </nav>
         </Match>

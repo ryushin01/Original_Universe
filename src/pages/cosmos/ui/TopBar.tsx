@@ -1,6 +1,7 @@
 /** 왼쪽 위 단추 넷: 지구로 돌아가기, 둘러보기, 사진 저장, 공유 */
 import { For, Show, createSignal, onCleanup, onMount } from 'solid-js'
 import type { JSX } from 'solid-js'
+import { BASE } from '@/shared/config'
 import { LOCALES, locale, setLocale } from '@/shared/i18n'
 import { t } from './i18n'
 import { CameraIcon, CompassIcon, ShareIcon } from './icons'
@@ -123,7 +124,7 @@ export function TopBar(props: Props) {
                     </span>
                   </li>
                   <li>
-                    <a href={import.meta.env.BASE_URL}>
+                    <a href={BASE}>
                       <b>{t('explore.simulator')}</b>
                       <small>{t('explore.simulatorNote')}</small>
                     </a>

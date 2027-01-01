@@ -49,4 +49,10 @@ module.exports = [
     path: 'dist/client/assets/*Panel-*.js',
     limit: '14 kB',
   },
+  {
+    // 우주 지도(/cosmos/)에서만 받음. 처음 잰 값을 1KB 단위로 올린 숫자 (1.24.0)
+    name: '우주 지도 페이지',
+    path: 'dist/client/assets/cosmos-*.js',
+    limit: '60 kB',
+  },
 ]
