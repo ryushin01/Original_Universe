@@ -95,6 +95,8 @@ const lightTime = (parsec: number) => {
   const ko = locale() === 'ko'
   if (years < 1000)
     return ko ? `${Math.round(years)}년` : `${Math.round(years)} years`
+  if (ko && years < 1e4)
+    return `${Number(years.toPrecision(3)).toLocaleString('ko-KR')}년`
   if (ko)
     return years < 1e8
       ? `${Number((years / 1e4).toPrecision(3))}만 년`

@@ -433,6 +433,13 @@ if (wants('quasars')) {
 if (wants('places')) {
   const pictures = JSON.parse(readFileSync(`${SRC}/pictures.json`, 'utf8'))
   const about = new Map(rows(ABOUT).map(([id, ...rest]) => [id, rest]))
+  // 1.27.0에 더한 성운의 설명
+  const more = readFileSync(
+    new URL('nebulae-list.txt', import.meta.url),
+    'utf8',
+  )
+  for (const row of rows(more.replace(/^#.*\n/gm, '')))
+    about.set(row[1], row.slice(12))
   const picture = (m) => ({
     id: m.file,
     name: [m.ko, m.en],

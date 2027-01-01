@@ -8,6 +8,8 @@ import { Row, Sources, short } from './parts'
 import styles from './Card.module.css'
 
 const EARTH_GRAVITY = 9.81
+/** 땅이 없는 행성은 하루와 자전이 거의 같아(차이는 1초 안팎) 하루만 보임 */
+const GIANTS = ['jupiter', 'saturn', 'uranus', 'neptune']
 const degrees = (value: number) => `${value.toLocaleString('en-US')} °C`
 
 export function PlanetBody(props: { planet: Thing; onWeather: () => void }) {
@@ -25,7 +27,7 @@ export function PlanetBody(props: { planet: Thing; onWeather: () => void }) {
   }
   const spin = () => {
     const days = Math.abs(planet()?.pole?.[2] ?? 0)
-    if (!days) return
+    if (!days || GIANTS.includes(props.planet.id)) return
     return days < 2
       ? t('card.hours', { n: short(days * 24) })
       : t('card.days', { n: short(days) })

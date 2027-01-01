@@ -108,7 +108,62 @@ def square(path, fov_w, north_left, crop):
     return Image.fromarray((a * 255).astype(np.uint8)), side * px / 120
 
 
+def patch(path, m, fx, fy, share):
+    """사진의 한 곳(너비·높이의 fx·fy 자리)을 가운데로, 너비의 share만큼을 반지름으로 잘라 북쪽을 위로 돌린 그림.
+    NOIRLab이 적은 사진의 좌표는 가운데와 어긋난 것이 많아, 천체의 자리는 사진을 보고 짚음(시야와 방향만 적힌 값을 씀).
+    원 안에 사진의 가장자리가 들어오지 않게 반지름을 줄이고, 실제로 쓴 반지름(도)을 함께 돌려줌"""
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((3200, 3200), Image.LANCZOS)
+    px = float(re.search(r"[\d.]+", m["fov"])[0]) / im.width  # 픽셀당 각분
+    turn = np.radians(float(re.search(r"[\d.]+", m["ori"])[0]) * (1 if "left" in m["ori"] else -1))
+    x, y = im.width * fx, im.height * fy
+    room = min(x, im.width - x, y, im.height - y)
+    half = min(im.width * share, room * 1.06)
+    box = int(half * 1.5)
+    im = im.crop((int(x) - box, int(y) - box, int(x) + box, int(y) + box))
+    im = im.rotate(-np.degrees(turn), resample=Image.BICUBIC)
+    side = int(half)
+    im = im.crop((box - side, box - side, box + side, box + side)).resize((1024, 1024), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32) / 255
+    floor = np.percentile(a.reshape(-1, 3), 6, axis=0)
+    a = np.clip((a - floor) / (1 - floor), 0, 1)
+    gy, gx = np.mgrid[-1:1:1024j, -1:1:1024j]
+    t = np.clip((0.94 - np.hypot(gx, gy)) / 0.36, 0, 1)
+    a *= (t * t * (3 - 2 * t))[..., None]
+    return Image.fromarray((a * 255).astype(np.uint8)), half * px / 60
+
+
+def more():
+    """nebulae-list.txt의 성운"""
+    meta = json.load(open(f"{SRC}/neb/more.json"))
+    meta["eso1033a"] = next(m for m in json.load(open(f"{SRC}/neb/meta.json")) if m["id"] == "eso1033a")
+    found = []
+    for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nebulae-list.txt")):
+        if line.startswith("#") or not line.strip():
+            continue
+        file, name, ko, en, d, kind, wide, ra, dec, fx, fy, share = line.split("|")[:12]
+        m, d = meta[file], float(d)
+        im, half = patch(f"{SRC}/neb/{file}.jpg", m, float(fx), float(fy), float(share))
+        webp(im, f"{OUT}/pictures/{name}-1024.webp", 70)
+        webp(im.resize((256, 256), Image.LANCZOS), f"{OUT}/pictures/{name}-256.webp", 72)
+        credit = re.sub(r"\s*/\s*", "/", re.sub(r"\s+", " ", m["credit"])).strip(" /")
+        found.append(dict(
+            file=name, ko=ko, en=en, ra=float(ra), dec=float(dec), d=d, type=kind,
+            half=float(f"{d * np.tan(np.radians(half)):.5g}"), r=float(f"{d * np.tan(np.radians(float(wide) / 120)):.3g}"),
+            credit=credit if len(credit) <= 120 else credit[:credit.rfind(" ", 0, 118)] + " …",
+            src=("https://www.eso.org/public/images/" if file.startswith("eso") else "https://noirlab.edu/public/images/") + file + "/"))
+        print(name, f"{half * 60:.1f}각분, 천체 {wide}각분")
+    return found
+
+
 def main():
+    if "more" in sys.argv[3:]:  # 더한 성운만: pictures.json의 나머지는 그대로 둠
+        result = json.load(open(f"{SRC}/pictures.json"))
+        added = more()
+        names = {n["file"] for n in added}
+        result["nebulae"] = [n for n in result["nebulae"] if n["file"] not in names] + added
+        json.dump(result, open(f"{SRC}/pictures.json", "w"), ensure_ascii=False)
+        return
     meta = {m["id"]: m for m in json.load(open(f"{SRC}/neb/meta.json"))}
     meta["m31"] = dict(ra="0 42 44.3", dec="41 16 9", fov="200 x 131 arcminutes", ori="North is 0 left",
                        credit="Adam Evans, CC BY 2.0")
@@ -134,6 +189,7 @@ def main():
                 base.update(r=row[4], e=row[5], pa=row[6], flat=row[7], M=row[8])
             result[key].append(base)
             print(name, round(half_deg * 60, 1), "각분", credit[:50])
+    result["nebulae"] += more()
     json.dump(result, open(f"{SRC}/pictures.json", "w"), ensure_ascii=False)
 
     mw = Image.open(f"{SRC}/neb/mw.jpg").convert("RGB")

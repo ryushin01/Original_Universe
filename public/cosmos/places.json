@@ -419,6 +419,627 @@
         "A star hotter than 200,000 degrees hides in the middle."
       ],
       "type": "dying"
+    },
+    {
+      "id": "ring",
+      "name": ["고리성운 (M57)", "Ring Nebula (M57)"],
+      "p": [153.449, -644.3112, 430.6001],
+      "d": 790,
+      "r": 0.218,
+      "half": 0.32885,
+      "credit": "Bill Schoening/NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-02678/",
+      "about": [
+        "태양 같은 별이 겉껍질을 벗어 남긴 고리입니다. 가운데의 작은 흰 점이 남은 별입니다.",
+        "A ring of gas thrown off by a star like the Sun. The tiny white dot in the middle is all that is left of it."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "veil-west",
+      "name": ["서쪽 면사포 성운 (NGC 6960)", "Western Veil Nebula (NGC 6960)"],
+      "p": [417.3314, -475.0383, 374.6974],
+      "d": 735,
+      "r": 6.31,
+      "half": 5.1108,
+      "credit": "T. A. Rector/University of Alaska Anchorage and WIYN/NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-veil-wiyn-0-9-m/",
+      "about": [
+        "약 만 년 전에 터진 별의 잔해 가운데 서쪽 가닥입니다. 마녀의 빗자루라고도 부릅니다.",
+        "The western strands of a star that blew up around 10,000 years ago, also called the Witch's Broom."
+      ],
+      "type": "remnant"
+    },
+    {
+      "id": "veil-east",
+      "name": ["동쪽 면사포 성운 (NGC 6992)", "Eastern Veil Nebula (NGC 6992)"],
+      "p": [436.6571, -447.4592, 386.4399],
+      "d": 735,
+      "r": 6.2,
+      "half": 5.7073,
+      "credit": "T.A. Rector (University of Alaska Anchorage) and WIYN/NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-ngc6992/",
+      "about": [
+        "같은 폭발의 반대쪽 가닥입니다. 두 가닥 사이는 보름달 여섯 개만큼 떨어져 있습니다.",
+        "The other side of the same explosion. The two sides lie six full Moons apart on the sky."
+      ],
+      "type": "remnant"
+    },
+    {
+      "id": "tarantula",
+      "name": ["타란툴라 성운 (30 도라두스)", "Tarantula Nebula (30 Doradus)"],
+      "p": [1640.574, 17617.99, -46336.54],
+      "d": 49600,
+      "r": 216,
+      "half": 333.55,
+      "credit": "ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit",
+      "src": "https://www.eso.org/public/images/eso1033a/",
+      "about": [
+        "대마젤란은하에 있는, 국부 은하군에서 가장 큰 별 공장입니다. 오리온 성운 자리에 있다면 밤에 그림자가 질 만큼 밝습니다.",
+        "The biggest star factory in the Local Group, in a neighbouring galaxy. If it lay where Orion is, it would cast shadows at night."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "lobster",
+      "name": ["바닷가재 성운 (NGC 6357)", "Lobster Nebula (NGC 6357)"],
+      "p": [-222.6984, -1446.895, -994.8876],
+      "d": 1770,
+      "r": 12.9,
+      "half": 19.381,
+      "credit": "CTIO/NOIRLab/DOE/NSF/AURA T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), J. Miller (Gemini Observatory/NSF …",
+      "src": "https://noirlab.edu/public/images/noirlab2221a/",
+      "about": [
+        "우리 은하에서 가장 무거운 별 몇 개가 이 안에서 태어났습니다.",
+        "Some of the heaviest stars in the galaxy were born in here."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "chicken",
+      "name": ["달리는 닭 성운 (IC 2944)", "Running Chicken Nebula (IC 2944)"],
+      "p": [-897.4098, 97.4899, -1784.699],
+      "d": 2000,
+      "r": 21.8,
+      "half": 38.399,
+      "credit": "ESO/VPHAS+ team. Acknowledgement: CASU",
+      "src": "https://www.eso.org/public/images/eso2320a/",
+      "about": [
+        "보름달 스물다섯 개만큼 넓은 구름입니다. 달려가는 닭을 닮았습니다.",
+        "A cloud covering as much sky as 25 full Moons, in the shape of a running chicken."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "vela",
+      "name": ["돛자리 초신성 잔해", "Vela Supernova Remnant"],
+      "p": [-126.7278, 163.0355, -199.3201],
+      "d": 287,
+      "r": 3.51,
+      "half": 3.5045,
+      "credit": "ESO/VPHAS+ team. Acknowledgement: Cambridge Astronomical Survey Unit",
+      "src": "https://www.eso.org/public/images/eso2214a/",
+      "about": [
+        "약 만천 년 전에 터진 별의 잔해입니다. 사진은 그 넓은 그물의 한 조각입니다.",
+        "What remains of a star that blew up about 11,000 years ago. The picture shows one piece of a far wider web."
+      ],
+      "type": "remnant"
+    },
+    {
+      "id": "gods-hand",
+      "name": ["신의 손 (CG 4)", "God's Hand (CG 4)"],
+      "p": [-108.8192, 250.267, -292.4462],
+      "d": 400,
+      "r": 1.16,
+      "half": 1.1477,
+      "credit": "CTIO/NOIRLab/NSF/AURA/T.A. Rector (University of Alaska Anchorage)/T. Abbott",
+      "src": "https://noirlab.edu/public/images/noao0608a/",
+      "about": [
+        "손을 뻗은 듯한 먼지 덩어리입니다. 손끝의 은하를 쥐려는 것처럼 보이지만 은하는 훨씬 멀리 있습니다.",
+        "A cloud of dust like a reaching hand. It seems about to grab a galaxy, but the galaxy is far behind it."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "north-america",
+      "name": ["북아메리카 성운 (NGC 7000)", "North America Nebula (NGC 7000)"],
+      "p": [394.5288, -409.9761, 555.2402],
+      "d": 795,
+      "r": 13.9,
+      "half": 20.869,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-n7000mosblock/",
+      "about": [
+        "북아메리카 대륙을 꼭 닮은 빛나는 기체 구름입니다.",
+        "A glowing cloud with the outline of North America."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "pelican",
+      "name": ["펠리컨 성운 (IC 5070)", "Pelican Nebula (IC 5070)"],
+      "p": [387.981, -416.6414, 554.8925],
+      "d": 795,
+      "r": 6.94,
+      "half": 3.699,
+      "credit": "NOIRLab/NSF/AURA/T.A. Rector (University of Alaska Anchorage)",
+      "src": "https://noirlab.edu/public/images/noao-ic5070/",
+      "about": [
+        "북아메리카 성운 바로 옆의 새 모양 구름입니다. 어린 별들이 기둥을 깎고 있습니다.",
+        "A bird-shaped cloud right beside the North America Nebula, its pillars carved by young stars."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "elephant",
+      "name": [
+        "코끼리 코 성운 (IC 1396A)",
+        "Elephant's Trunk Nebula (IC 1396A)"
+      ],
+      "p": [401.7597, -292.9682, 779.9896],
+      "d": 925,
+      "r": 3.36,
+      "half": 3.4186,
+      "credit": "T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA)",
+      "src": "https://noirlab.edu/public/images/noao1507a/",
+      "about": [
+        "20광년 길이로 말려 올라간 먼지 기둥입니다. 그 안에서 새 별이 태어납니다.",
+        "A curling trunk of dust 20 light years long, with new stars forming inside."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "bubble",
+      "name": ["거품 성운 (NGC 7635)", "Bubble Nebula (NGC 7635)"],
+      "p": [1234.282, -213.1975, 2278.397],
+      "d": 2600,
+      "r": 5.67,
+      "half": 10.818,
+      "credit": "T.A. Rector/University of Alaska Anchorage, H. Schweiker/WIYN and NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao0702a/",
+      "about": [
+        "태양보다 수십 배 무거운 별이 바람을 불어 지름 7광년의 거품을 만들었습니다.",
+        "A bubble seven light years wide, blown by the wind of a star dozens of times heavier than the Sun."
+      ],
+      "type": "wind"
+    },
+    {
+      "id": "wizard",
+      "name": ["마법사 성운 (NGC 7380)", "Wizard Nebula (NGC 7380)"],
+      "p": [1202.595, -388.4275, 2040.316],
+      "d": 2400,
+      "r": 8.73,
+      "half": 12.226,
+      "credit": "T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA)",
+      "src": "https://noirlab.edu/public/images/noao-ngc7380/",
+      "about": [
+        "뾰족한 모자를 쓴 마법사 옆모습을 닮은 별 공장입니다.",
+        "A star factory with the profile of a wizard in a pointed hat."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "iris",
+      "name": ["붓꽃 성운 (NGC 7023)", "Iris Nebula (NGC 7023)"],
+      "p": [92.69765, -91.4123, 324.886],
+      "d": 350,
+      "r": 0.916,
+      "half": 1.0263,
+      "credit": "T.A. Rector/University of Alaska Anchorage, H. Schweiker/WIYN and NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-ngc7023/",
+      "about": [
+        "어린 별의 빛을 푸르게 비추는 먼지입니다. 꽃잎처럼 펼쳐져 있습니다.",
+        "Dust that reflects the light of a young star in blue, spread out like petals."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "crescent",
+      "name": ["초승달 성운 (NGC 6888)", "Crescent Nebula (NGC 6888)"],
+      "p": [726.6479, -1117.658, 1054.905],
+      "d": 1700,
+      "r": 4.45,
+      "half": 6.0063,
+      "credit": "T.A. Rector (NRAO/AUI/NSF and NOIRLab/NSF/AURA)",
+      "src": "https://noirlab.edu/public/images/noao-04494/",
+      "about": [
+        "죽음이 가까운 무거운 별의 바람이 먼저 뿜은 기체를 따라잡아 부딪히고 있습니다.",
+        "The wind of a dying heavy star is crashing into gas that it shed earlier."
+      ],
+      "type": "wind"
+    },
+    {
+      "id": "heart",
+      "name": ["하트 성운 (IC 1805)", "Heart Nebula (IC 1805)"],
+      "p": [781.4604, 622.0472, 1847.262],
+      "d": 2100,
+      "r": 30.5,
+      "half": 9.2209,
+      "credit": "T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-ic1805/",
+      "about": [
+        "하트 모양 구름의 한가운데입니다. 가운데 별들이 기체를 밖으로 밀어내고 있습니다.",
+        "The middle of a heart-shaped cloud, where a cluster of stars is pushing the gas outwards."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "california",
+      "name": ["캘리포니아 성운 (NGC 1499)", "California Nebula (NGC 1499)"],
+      "p": [166.6904, 283.663, 244.6417],
+      "d": 410,
+      "r": 8.35,
+      "half": 6.0901,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-n1499block/",
+      "about": [
+        "미국 캘리포니아를 닮은 길쭉한 구름입니다. 곁을 지나는 뜨거운 별 하나가 붉게 밝힙니다.",
+        "A long cloud shaped like California, lit red by one hot star passing by."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "flaming-star",
+      "name": ["타오르는 별 성운 (IC 405)", "Flaming Star Nebula (IC 405)"],
+      "p": [60.76521, 324.696, 225.5661],
+      "d": 400,
+      "r": 2.04,
+      "half": 2.0488,
+      "credit": "T.A.Rector and B.A.Wolpa/NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao0157a/",
+      "about": [
+        "오리온에서 튕겨 나와 달아나던 별이 마침 지나가며 밝힌 구름입니다.",
+        "A cloud lit by chance by a runaway star that was flung out of Orion."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "witch-head",
+      "name": ["마녀 머리 성운 (IC 2118)", "Witch Head Nebula (IC 2118)"],
+      "p": [68.95156, 279.6667, -33.64851],
+      "d": 290,
+      "r": 4.64,
+      "half": 3.7124,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Fred Calvert/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-ic2118calvert/",
+      "about": [
+        "오리온의 발끝 별 리겔의 빛을 푸르게 비추는 먼지입니다. 매부리코 마녀의 옆얼굴 같습니다.",
+        "Dust reflecting the blue light of Rigel, Orion's foot, like the face of a hook-nosed witch."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "cocoon",
+      "name": ["누에고치 성운 (IC 5146)", "Cocoon Nebula (IC 5146)"],
+      "p": [462.2248, -284.6963, 587.6191],
+      "d": 800,
+      "r": 1.4,
+      "half": 2.6937,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-ic5146wideblock/",
+      "about": [
+        "긴 먼지 줄기 끝에 매달린 작은 별 공장입니다.",
+        "A little star nursery at the end of a long trail of dust."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "jupiter-ghost",
+      "name": ["목성의 유령 (NGC 3242)", "Ghost of Jupiter (NGC 3242)"],
+      "p": [-1126.982, 497.2226, -415.5502],
+      "d": 1300,
+      "r": 0.227,
+      "half": 1.9559,
+      "credit": "T.A. Rector/University of Alaska Anchorage, H. Schweiker/WIYN and NOIRLab/NSF/AURA/, L. Frattare and Z. …",
+      "src": "https://noirlab.edu/public/images/noao-ngc3242/",
+      "about": [
+        "작은 망원경으로 보면 목성만 한 크기의 흐린 원반으로 보입니다.",
+        "In a small telescope it is a pale disc the size of Jupiter."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "owl",
+      "name": ["올빼미 성운 (M97)", "Owl Nebula (M97)"],
+      "p": [-449.7513, 89.87734, 655.4738],
+      "d": 800,
+      "r": 0.396,
+      "half": 0.67253,
+      "credit": "Karen Kwitter (Williams College), Ron Downes (STScI), You-Hua Chu (University of Illinois) and NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao0310a/",
+      "about": [
+        "둥근 얼굴에 검은 눈 두 개가 뚫린 것처럼 보입니다.",
+        "A round face with two dark holes for eyes."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "little-dumbbell",
+      "name": ["작은 아령 성운 (M76)", "Little Dumbbell Nebula (M76)"],
+      "p": [560.5639, 268.3607, 783.4224],
+      "d": 1000,
+      "r": 0.393,
+      "half": 0.60973,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-m76block/",
+      "about": [
+        "메시에 목록에서 가장 보기 어려운 것 가운데 하나입니다. 가운데 고리를 옆에서 봅니다.",
+        "One of the faintest things in Messier's list. We see its central ring from the side."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "crystal-ball",
+      "name": ["수정 구슬 성운 (NGC 1514)", "Crystal Ball Nebula (NGC 1514)"],
+      "p": [183.5867, 349.9927, 235.3742],
+      "d": 460,
+      "r": 0.154,
+      "half": 0.29695,
+      "credit": "International Gemini Observatory/NOIRLab/NSF/AURA Image Processing: J. Miller & M. Rodriguez (International Gemini …",
+      "src": "https://noirlab.edu/public/images/noirlab2613a/",
+      "about": [
+        "9년마다 서로를 도는 별 한 쌍이 만든 껍질입니다. 허셜은 이것을 보고 성운이 기체라는 것을 깨달았습니다.",
+        "A shell made by two stars that circle each other every nine years. It convinced William Herschel that nebulae are made of gas."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "hubble-variable",
+      "name": [
+        "허블의 변광 성운 (NGC 2261)",
+        "Hubble's Variable Nebula (NGC 2261)"
+      ],
+      "p": [-121.0038, 701.2668, 109.4667],
+      "d": 720,
+      "r": 0.209,
+      "half": 0.44399,
+      "credit": "NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-02189/",
+      "about": [
+        "몇 주 사이에 모양이 달라집니다. 별 가까이의 먼지가 그림자를 드리우며 지나가기 때문입니다.",
+        "It changes shape within weeks, as clumps of dust near its star throw shadows across it."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "gum-15",
+      "name": ["검 15", "Gum 15"],
+      "p": [-455.9669, 520.1137, -606.6102],
+      "d": 920,
+      "r": 2.01,
+      "half": 3.676,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1420a/",
+      "about": [
+        "뜨거운 별 하나가 밝히는 붉은 구름을 검은 먼지 줄기가 가로지릅니다.",
+        "A red cloud lit by one hot star and crossed by lanes of black dust."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "ngc3603",
+      "name": ["NGC 3603", "NGC 3603"],
+      "p": [-3253.927, 645.0032, -6050.283],
+      "d": 6900,
+      "r": 7.02,
+      "half": 6.1145,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1005a/",
+      "about": [
+        "우리 은하에서 가장 빽빽하게 모인 어린 별 무리가 들어 있습니다.",
+        "It holds one of the most tightly packed crowds of young stars in the galaxy."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "pacman",
+      "name": ["팩맨 성운 (NGC 281)", "Pacman Nebula (NGC 281)"],
+      "p": [1500.622, 351.9677, 2337.574],
+      "d": 2800,
+      "r": 12.2,
+      "half": 13.29,
+      "credit": "T.A. Rector/University of Alaska Anchorage and WIYN/AURA/NSF",
+      "src": "https://noirlab.edu/public/images/noao-ngc281/",
+      "about": [
+        "입을 벌린 게임 속 팩맨을 닮았습니다.",
+        "It looks like the hungry hero of the old arcade game."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "jellyfish",
+      "name": ["해파리 성운 (IC 443)", "Jellyfish Nebula (IC 443)"],
+      "p": [-123.1787, 1657.57, 690.8614],
+      "d": 1800,
+      "r": 11.8,
+      "half": 16.495,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-ic443block2/",
+      "about": [
+        "수천 년에서 수만 년 전에 터진 별의 잔해가 둘레의 구름에 부딪혀 빛납니다.",
+        "The remains of a star that blew up thousands of years ago, glowing where they hit the clouds around them."
+      ],
+      "type": "remnant"
+    },
+    {
+      "id": "pipe",
+      "name": ["파이프 성운 (바너드 59)", "Pipe Nebula (Barnard 59)"],
+      "p": [-30.54054, -141.4947, -74.93678],
+      "d": 163,
+      "r": 1.3,
+      "half": 1.3713,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1233a/",
+      "about": [
+        "별빛을 막는 먼지 구름의 끝부분입니다. 연기 나는 담뱃대의 물부리 자리입니다.",
+        "One end of a cloud that blocks the stars behind it: the mouthpiece of a smoker's pipe."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "n44",
+      "name": ["N44 초거품", "N44 superbubble"],
+      "p": [3047.555, 18380.92, -45967.54],
+      "d": 49600,
+      "r": 43.3,
+      "half": 37.571,
+      "credit": "International Gemini Observatory/NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/gemini0601a/",
+      "about": [
+        "대마젤란은하의 거대한 거품입니다. 별들의 바람과 폭발이 가운데를 비워 냈습니다.",
+        "A giant bubble in the Large Magellanic Cloud, hollowed out by the winds and explosions of its stars."
+      ],
+      "type": "wind"
+    },
+    {
+      "id": "corona-australis",
+      "name": ["남쪽왕관자리 구름", "Corona Australis Cloud"],
+      "p": [31.98127, -115.5243, -90.17395],
+      "d": 150,
+      "r": 0.764,
+      "half": 0.63903,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1027a/",
+      "about": [
+        "별이 태어나는 가장 가까운 곳 가운데 하나입니다. 어린 별의 빛이 먼지를 푸르게 물들입니다.",
+        "One of the nearest places where stars are forming. Young stars tint the dust blue."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "chamaeleon",
+      "name": ["카멜레온자리 I 구름", "Chamaeleon I Cloud"],
+      "p": [-39.83969, 9.381001, -185.5392],
+      "d": 190,
+      "r": 2.49,
+      "half": 2.1833,
+      "credit": "CTIO/NOIRLab/DOE/NSF/AURA Image Processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), M. Zamani & D. …",
+      "src": "https://noirlab.edu/public/images/noirlab2519a/",
+      "about": [
+        "먼지 속에서 태어나는 별들이 여기저기 구름을 비춥니다.",
+        "Stars being born inside the dust light up the cloud here and there."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "lupus",
+      "name": ["이리자리 3 구름", "Lupus 3 Cloud"],
+      "p": [-57.65496, -110.0497, -100.8214],
+      "d": 160,
+      "r": 0.814,
+      "half": 0.74998,
+      "credit": "ESO/F. Comeron",
+      "src": "https://www.eso.org/public/images/eso1303a/",
+      "about": [
+        "검은 연기 같은 구름과, 그 구름에서 막 빠져나온 밝은 별들이 나란히 있습니다.",
+        "A cloud like black smoke, beside the bright stars that have just emerged from it."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "running-man",
+      "name": ["달리는 사람 성운 (NGC 1977)", "Running Man Nebula (NGC 1977)"],
+      "p": [43.04823, 396.2657, -33.47114],
+      "d": 400,
+      "r": 1.16,
+      "half": 0.61994,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Peter Spokes/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-n1977spokes/",
+      "about": [
+        "오리온 성운 바로 위의 푸른 구름입니다. 검은 먼지가 달리는 사람처럼 보입니다.",
+        "A blue cloud just above the Orion Nebula. Its dark dust looks like someone running."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "cave",
+      "name": ["동굴 성운 (Sh2-155)", "Cave Nebula (Sh2-155)"],
+      "p": [374.7076, -104.6202, 744.4789],
+      "d": 840,
+      "r": 6.11,
+      "half": 3.3872,
+      "credit": "T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA)",
+      "src": "https://noirlab.edu/public/images/noao-sh2-155/",
+      "about": [
+        "빛나는 기체와 검은 먼지가 맞닿아 동굴 입구처럼 보입니다.",
+        "Bright gas meets black dust in the shape of a cave mouth."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "merope",
+      "name": ["메로페 성운 (NGC 1435)", "Merope Nebula (NGC 1435)"],
+      "p": [68.45145, 103.6152, 55.44626],
+      "d": 136,
+      "r": 0.593,
+      "half": 0.30952,
+      "credit": "NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-02462/",
+      "about": [
+        "플레이아데스의 별 메로페가 지나가다 만난 먼지를 푸르게 비춥니다.",
+        "Merope, one of the Pleiades, lighting up a cloud of dust that it happens to be passing through."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "ngc1333",
+      "name": ["NGC 1333", "NGC 1333"],
+      "p": [152.9533, 197.8985, 152.6122],
+      "d": 293,
+      "r": 0.384,
+      "half": 0.33738,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Jay Lavine and Ali Huang/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-n1333lavine/",
+      "about": [
+        "백만 살도 안 된 별 수백 개가 숨어 있는 어린 별 무리입니다.",
+        "A nest of hundreds of stars less than a million years old."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "ngc6781",
+      "name": ["NGC 6781", "NGC 6781"],
+      "p": [160.1026, -449.1984, 54.66216],
+      "d": 480,
+      "r": 0.133,
+      "half": 0.25866,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Adam Block",
+      "src": "https://noirlab.edu/public/images/noao-n6781blocks/",
+      "about": [
+        "기둥 모양으로 벗은 껍질을 거의 위에서 내려다보아 둥글게 보입니다.",
+        "A barrel-shaped shell seen almost end on, so that it looks round."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "ngc1999",
+      "name": ["NGC 1999", "NGC 1999"],
+      "p": [40.76599, 395.1588, -46.7723],
+      "d": 400,
+      "r": 0.116,
+      "half": 0.60528,
+      "credit": "KPNO/NOIRLab/NSF/AURA/Z. Levay (STScI/AURA/NASA), T.A. Rector (University of Alaska Anchorage/NSF NOIRLab) & H. …",
+      "src": "https://noirlab.edu/public/images/noao1104a/",
+      "about": [
+        "어린 별이 비추는 구름 한가운데가 까맣습니다. 먼지가 아니라 정말로 뚫린 구멍입니다.",
+        "A cloud lit by a young star with a black patch in the middle. It is not dust but a real hole."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "bean",
+      "name": ["콩 성운 (N11)", "Bean Nebula (N11)"],
+      "p": [5393.791, 19061.25, -45472.36],
+      "d": 49600,
+      "r": 180,
+      "half": 209.43,
+      "credit": "C. Aguilera, C. Smith and S. Points/NOIRLab/NSF/AURA",
+      "src": "https://noirlab.edu/public/images/noao-n11lmc/",
+      "about": [
+        "대마젤란은하에서 두 번째로 큰 별 공장입니다. 가운데에 콩 모양의 둥지가 있습니다.",
+        "The second biggest star factory in the Large Magellanic Cloud, with a bean-shaped hollow at its heart."
+      ],
+      "type": "nursery"
     }
   ],
   "galaxies": [
