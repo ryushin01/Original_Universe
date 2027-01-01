@@ -56,7 +56,8 @@ const hits = (a: Box, b: Box, gap: number) =>
 /** 이름표의 네모. 글자 폭은 크기의 0.56배(한글은 1배)로 어림해 letters에 이미 반영돼 있음 */
 export function labelBox(c: Candidate, size: number, width: number): Box {
   const w = c.letters * size + 18
-  const h = size + 11
+  // 누르는 크기는 글자 크기와 상관없이 24px(CosmosPage.module.css의 줄 높이 16 + 여백 6 + 테두리 2)
+  const h = 24
   const x = c.centered
     ? clamp(c.x, w / 2 + 6, width - w / 2 - 6) - w / 2
     : c.x + c.dx + 7
@@ -82,7 +83,8 @@ export function placeLabels(
     if (placed.length >= (c.spare ? room.mostSpare : room.most)) continue
     const size = c.small ? 11 : Math.round(clamp(9 + 0.4 * c.score, 11, 13))
     const box = labelBox(c, size, room.width)
-    const gap = c.spare ? (narrow ? 10 : 26) : 2
+    // 다음에 다시 놓을 때까지 카메라가 움직여도 서로 덮지 않을 만큼 띄움
+    const gap = c.spare ? (narrow ? 10 : 26) : 5
     // 남는 자리용은 화면 가장자리에 걸치지 않게
     const edge = narrow ? 112 : 70
     if (
