@@ -18,6 +18,7 @@ import type { City } from '../model/film'
 import { julianDay } from '../model/planets'
 import { makeIndex, search } from '../model/search'
 import { SIGNS } from '../model/signs'
+import { STOPS } from '../model/scale'
 import type { Thing } from '../model/things'
 import { formatDistance } from '../model/units'
 import { Card, CraftList, SignCard } from './Card'
@@ -469,6 +470,7 @@ export function CosmosPage() {
           </div>
           <ScaleBar
             position={info()?.position ?? 7}
+            distance={info()?.distance ?? STOPS[7].distance}
             onGo={(i) => {
               close()
               engine?.goStop(i)

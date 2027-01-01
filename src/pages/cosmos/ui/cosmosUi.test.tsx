@@ -178,7 +178,12 @@ describe('거리 눈금', () => {
     const onGo = vi.fn()
     const [position, setPosition] = createSignal(3)
     render(() => (
-      <ScaleBar position={position()} onGo={onGo} onSlide={setPosition} />
+      <ScaleBar
+        position={position()}
+        distance={1}
+        onGo={onGo}
+        onSlide={setPosition}
+      />
     ))
     await userEvent.click(screen.getByRole('button', { name: '우주의 끝' }))
     expect(onGo).toHaveBeenCalledWith(8)

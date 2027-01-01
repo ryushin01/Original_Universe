@@ -4,7 +4,7 @@
  */
 import { For } from 'solid-js'
 import { clamp } from '@/shared/lib'
-import { STOPS, distanceAt } from '../model/scale'
+import { STOPS } from '../model/scale'
 import { formatDistance } from '../model/units'
 import { locale } from '@/shared/i18n'
 import { pick, t } from './i18n'
@@ -13,6 +13,8 @@ import styles from './ScaleBar.module.css'
 
 interface Props {
   position: number
+  /** 지금 보는 거리(파섹). 눈금 위치는 태양에서 잰 거리라 조금 다름 */
+  distance: number
   onGo: (index: number) => void
   onSlide: (position: number) => void
 }
@@ -106,7 +108,7 @@ export function ScaleBar(props: Props) {
           aria-valuemin={0}
           aria-valuemax={LAST}
           aria-valuenow={Math.round(props.position * 100) / 100}
-          aria-valuetext={`${pick(STOPS[nearest()].label)}, ${formatDistance(distanceAt(props.position), locale())}`}
+          aria-valuetext={`${pick(STOPS[nearest()].label)}, ${formatDistance(props.distance, locale())}`}
           onKeyDown={onKeyDown}
         />
         <For each={STOPS}>
