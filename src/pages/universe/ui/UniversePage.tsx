@@ -9,7 +9,7 @@ import { For, Show, createEffect, createSignal, onMount } from 'solid-js'
 import { isServer } from 'solid-js/web'
 import { syncLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { REPOSITORY_URL } from '@/shared/config'
+import { REPOSITORY_URL, asset } from '@/shared/config'
 import { intro, viewActions } from '../model/view'
 import { startAtNow } from '../model/world/store'
 import { t } from './i18n'
@@ -23,6 +23,7 @@ import { Viewport } from './viewport/Viewport'
 import { ScaleLadder } from './scale/ScaleLadder'
 import { DestinationStrip } from './destinations/DestinationStrip'
 import { ControlPanel } from './panels/ControlPanel'
+import { requestedTab } from './panels/requestedTab'
 import { TimeControls } from './status/TimeControls'
 import { Dossier } from './status/Dossier'
 import { MissionPanel } from './status/MissionPanel'
@@ -39,6 +40,18 @@ const MOBILE_LINKS = [
   { href: '#status', label: 'page.status' },
 ] as const
 
+/** 머리글 오른쪽: 우주 지도로 가는 링크와 언어 전환 */
+function HeaderActions() {
+  return (
+    <div class={styles.headerActions}>
+      <a href={asset('cosmos/')} class={styles.cosmos}>
+        {t('page.cosmos')}
+      </a>
+      <LanguageSwitch />
+    </div>
+  )
+}
+
 export function UniversePage() {
   // 시뮬레이션 시계를 켬
   useClock()
@@ -47,7 +60,8 @@ export function UniversePage() {
     syncLocale()
     startAtNow()
     // 공유 링크로 열면 소개 화면 없이 바로 그 장면으로
-    if (openSharedScenario()) viewActions.closeIntro()
+    // 우주 지도에서 '시뮬레이터로 해 보기'로 온 경우(?open=)도 마찬가지
+    if (openSharedScenario() || requestedTab()) viewActions.closeIntro()
     // 서비스 워커는 배포본에서만 등록 (개발 중에는 캐시가 방해됨). 오프라인에서도 열리게 파일을 미리 받아 둡니다.
     // 등록에 실패해도 화면은 그대로 쓰므로 오류는 삼킵니다 (.catch)
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -102,12 +116,12 @@ export function UniversePage() {
               <h1 class={styles.title}>Original Universe</h1>
               <p class={styles.tagline}>{t('page.tagline')}</p>
             </div>
-            <LanguageSwitch />
+            <HeaderActions />
           </header>
         }
       >
         {/* 소개 화면에서는 소개용 머리말 */}
-        <IntroBar languages={<LanguageSwitch />} />
+        <IntroBar languages={<HeaderActions />} />
       </Show>
 
       {/* 소개 화면 동안 main 랜드마크는 남기고 시뮬레이터 영역만 inert로 둡니다 */}

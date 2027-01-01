@@ -25,7 +25,13 @@ import { attachRestFonts } from './lib/attachRestFonts'
 const root = document.getElementById('app')!
 // 자식 요소가 있으면 사전 렌더링한 HTML이 들어 있다는 뜻이므로 이어받고(hydrate),
 // 개발 서버처럼 비어 있으면 새로 그립니다(render). 첫 인자는 "컴포넌트를 돌려주는 함수"여야 합니다
-if (root.firstElementChild) hydrate(() => <App />, root)
+// 우주 지도(/cosmos/)는 따로 받는 페이지입니다. 첫 화면 묶음에 넣지 않으려고 주소를 보고 그때 불러옵니다
+if (window.location.pathname.endsWith('/cosmos/'))
+  void import('@/pages/cosmos').then(({ CosmosPage }) => {
+    root.replaceChildren()
+    render(() => <CosmosPage />, root)
+  })
+else if (root.firstElementChild) hydrate(() => <App />, root)
 else render(() => <App />, root)
 // 화면 글자 파일에 없는 한글(사용자가 입력한 글자 등)을 위한 글꼴 조각은 첫 화면을 그린 뒤 한가할 때 붙입니다
 attachRestFonts(restFontsCss)

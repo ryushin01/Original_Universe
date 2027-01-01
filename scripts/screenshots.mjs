@@ -335,4 +335,26 @@ if (want('mobile')) {
   await context.close()
 }
 
+// 우주 지도: 초은하단과 토성. 공유 그림(public/cosmos/og.jpg)도 함께
+for (const [name, path, size] of [
+  ['cosmos', '?at=6', { width: 1440, height: 900 }],
+  ['cosmos-saturn', '?go=planet:saturn', { width: 1440, height: 900 }],
+  ['cosmos-og', '?at=6', { width: 1200, height: 630 }],
+]) {
+  if (!want(name)) continue
+  const page = await browser.newPage({ viewport: size, locale: 'ko-KR' })
+  await page.goto(`${BASE}/cosmos/${path}`)
+  await page
+    .locator('button:enabled', { hasText: '성운' })
+    .waitFor({ timeout: 120_000 })
+  await page.waitForTimeout(12_000 + SETTLE)
+  await page.screenshot({
+    path: name === 'cosmos-og' ? 'public/cosmos/og.jpg' : `${OUT}/${name}.jpg`,
+    type: 'jpeg',
+    quality: 82,
+  })
+  console.log(`저장 ${name}`)
+  await page.close()
+}
+
 await browser.close()

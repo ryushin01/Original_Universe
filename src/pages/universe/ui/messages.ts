@@ -22,6 +22,7 @@ export const MESSAGES = {
   'page.controls': ['우주 관리', 'Space control'],
   'page.status': ['현황', 'Status'],
   'page.viewport': ['3D 우주', '3D universe'],
+  'page.cosmos': ['우주 지도', 'Cosmos map'],
   'page.language': ['언어', 'Language'],
   'page.mobileNav': ['화면 이동', 'Jump to'],
   'page.destinations': ['목적지', 'Destinations'],

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const client = new URL('../dist/client/', import.meta.url)
 const swPath = new URL('sw.js', client)
 const PLACEHOLDER =
-  "/* SW_MANIFEST */ { assets: [], textures: 'dev', hd: 'dev', models: 'dev', statics: 'dev', precache: [] }"
+  "/* SW_MANIFEST */ { assets: [], textures: 'dev', hd: 'dev', cosmos: 'dev', models: 'dev', statics: 'dev', precache: [] }"
 
 const assets = (await readdir(new URL('assets/', client)))
   .filter((name) => !name.endsWith('.map'))
@@ -60,6 +60,10 @@ const modelFiles = await listFolder('models')
 const textures = await filesHash(textureFiles)
 // 고해상도 텍스처는 미리 받지 않지만, 바뀌면 옛 캐시를 지우도록 해시만 셈
 const hd = await filesHash(await listFolder('textures-hd'))
+// 우주 지도 자료도 같은 방식 (HTML은 페이지 캐시에 담으므로 뺌)
+const cosmos = await filesHash(
+  (await listFolder('cosmos')).filter((path) => !path.endsWith('.html')),
+)
 const models = await filesHash(modelFiles)
 const statics = await filesHash(STATICS)
 
@@ -76,9 +80,9 @@ await writeFile(
   swPath,
   source.replace(
     PLACEHOLDER,
-    `/* SW_MANIFEST */ ${JSON.stringify({ assets, textures, hd, models, statics, precache })}`,
+    `/* SW_MANIFEST */ ${JSON.stringify({ assets, textures, hd, cosmos, models, statics, precache })}`,
   ),
 )
 console.log(
-  `sw.js: 해시 파일 ${assets.length}개, 미리 받기 ${precache.length}개, 텍스처 ${textures}, 고해상도 ${hd}, 모델 ${models}, 아이콘 ${statics}`,
+  `sw.js: 해시 파일 ${assets.length}개, 미리 받기 ${precache.length}개, 텍스처 ${textures}, 고해상도 ${hd}, 우주 지도 ${cosmos}, 모델 ${models}, 아이콘 ${statics}`,
 )

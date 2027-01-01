@@ -1,0 +1,280 @@
+/* 왼쪽 위 단추와 그 아래 열리는 창 */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back,
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  line-height: 20.25px;
+  white-space: nowrap;
+  color: #e9f1ff;
+  backdrop-filter: blur(18px);
+}
+
+.back {
+  padding: 0 16px;
+  border: 1px solid rgb(150 190 255 / 11%);
+  background: rgb(9 17 33 / 66%);
+}
+
+.brief {
+  display: none;
+}
+
+.round {
+  flex: none;
+  gap: 7px;
+  width: 48px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: rgb(10 20 38 / 72%);
+  font-weight: 550;
+  transition: background 0.15s;
+}
+
+.round[data-wide] {
+  width: auto;
+  padding: 0 14px;
+}
+
+.back:hover,
+.round:hover,
+.round[aria-expanded='true'] {
+  background: rgb(38 50 72 / 80%);
+}
+
+.menu {
+  position: relative;
+}
+
+.popup {
+  position: absolute;
+  z-index: 30;
+  top: 58px;
+  left: 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 18px;
+  background: #0d1420;
+  box-shadow: 0 24px 70px -20px #000;
+  animation: pop 0.14s ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+[data-kind='explore'] .popup {
+  width: min(560px, calc(100vw - 24px));
+  padding: 16px;
+}
+
+[data-kind='share'] .popup {
+  right: 0;
+  left: auto;
+  width: 210px;
+  padding: 8px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+}
+
+.columns section + section {
+  padding-left: 16px;
+  border-left: 1px solid rgb(255 255 255 / 9%);
+}
+
+.popup h2 {
+  margin: 0 0 8px;
+  padding-left: 12px;
+  font: 400 11px/16px var(--ui);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #8ea4c6;
+}
+
+.popup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modes li > * {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 14px;
+  color: #e9f1ff;
+}
+
+.modes [data-here] > *,
+.modes a:hover,
+.modes button:hover,
+.places button:hover,
+.share li > *:hover {
+  background: rgb(124 196 255 / 14%);
+}
+
+.modes b {
+  font-weight: 600;
+}
+
+.modes em {
+  margin-left: 4px;
+  font-size: 11px;
+  font-style: normal;
+  color: #7cc4ff;
+}
+
+.modes small {
+  display: block;
+  font-size: 12.5px;
+  color: #8ea4c6;
+}
+
+.languages {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.modes + h2 {
+  margin-top: 14px;
+}
+
+.languages button {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(150 190 255 / 14%);
+  border-radius: 999px;
+  font-size: 13px;
+  color: #c3d2ea;
+}
+
+.languages button[aria-pressed='true'] {
+  border-color: rgb(124 196 255 / 50%);
+  background: rgb(124 196 255 / 16%);
+  color: #fff;
+}
+
+.places button {
+  position: relative;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px 0 28px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 13.5px;
+  color: #e9f1ff;
+}
+
+.places button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 6px;
+  height: 6px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: #7cc4ff;
+}
+
+.copy {
+  display: none;
+}
+
+.foot {
+  margin: 12px 12px 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #8ea4c6;
+}
+
+.share li > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 28px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  color: #e9f1ff;
+}
+
+@media (width <= 767px) {
+  .back,
+  .round {
+    height: 48px;
+    font-size: 13px;
+  }
+
+  .back {
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .long,
+  .round[data-wide] span {
+    display: none;
+  }
+
+  .brief {
+    display: inline;
+  }
+
+  .round[data-wide] {
+    width: 48px;
+    padding: 0;
+  }
+
+  .popup {
+    position: fixed;
+    top: 72px;
+    left: 12px;
+  }
+
+  [data-kind='explore'] .popup {
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+  }
+
+  /* 좁은 화면은 원본처럼 단추 셋만. 공유는 둘러보기 창 아래에 둠 */
+  .menu[data-kind='share'] {
+    display: none;
+  }
+
+  .copy {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 12px;
+    border: 1px solid rgb(150 190 255 / 14%);
+    border-radius: 12px;
+    font-size: 14px;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .columns section + section {
+    padding: 12px 0 0;
+    border-width: 1px 0 0;
+  }
+}

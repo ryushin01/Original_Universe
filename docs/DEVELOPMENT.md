@@ -2,20 +2,21 @@
 
 ## 구조
 
-[Feature-Sliced Design 2.1](https://feature-sliced.design)을 따릅니다. 화면이 한 페이지뿐이라 한 곳에서만 쓰는 코드는 모두 `pages/universe` 슬라이스 안에 두고(pages-first), 여러 곳에서 쓰는 UI와 유틸만 `shared`에 둡니다. `pnpm lint:fsd`(Steiger)로 검사합니다.
+[Feature-Sliced Design 2.1](https://feature-sliced.design)을 따릅니다. 한 곳에서만 쓰는 코드는 모두 그 페이지(`pages/universe`, 우주 지도는 `pages/cosmos`) 슬라이스 안에 두고(pages-first), 여러 곳에서 쓰는 UI와 유틸만 `shared`에 둡니다. `pnpm lint:fsd`(Steiger)로 검사합니다.
 
-| 위치                                                | 내용                                                                                                                         |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`                                          | 진입점(`entry-client`는 hydrate, `entry-server`는 사전 렌더링), 전역 CSS 디자인 토큰                                         |
-| `pages/universe/model/solar/`                       | 천체 목록, 케플러 궤도·IAU 자전축(ephemeris), 화면 배율, 태양 진화, 기후                                                     |
-| `pages/universe/model/hazards/`                     | 충돌·편향, 태양 폭풍, 별 폭발, 근접 통과, N체 적분, 유성우                                                                   |
-| `pages/universe/model/world/`                       | 시뮬레이션 엔진(순수 함수)·조작·미션·스냅숏·Solid 스토어                                                                     |
-| `pages/universe/model/{stars,galaxy,local,cosmic}/` | 이웃 별·은하 천체·국부 은하군·거대 구조 자료, 은하 충돌, ΛCDM                                                                |
-| `pages/universe/lib/`                               | GLSL 셰이더, 은하·우주 거미줄 생성기                                                                                         |
-| `pages/universe/ui/scene/`                          | three.js 엔진(카메라·조작·이름표 위치·선택)과 규모별 장면, 렌더링 워커와 메시지 형식                                         |
-| `pages/universe/ui/`                                | 소개, 뷰포트, 규모 사다리, 목적지 띠, 우주 관리 패널, 현황·정보 카드                                                         |
-| `shared/ui/`                                        | Button, Tabs, RangeField, SelectField, ChoiceGroup, StatusMessage, ToggleButton, Logotype                                    |
-| `shared/lib/`, `shared/i18n/`, `shared/config/`     | 수학·좌표 변환·시간·서식, 브라우저 도우미(`browser.ts`), 객체 도우미(`object.ts`), 저장소 키 옮기기, 두 언어 문구, 자산 경로 |
+| 위치                                                | 내용                                                                                                                                               |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                                          | 진입점(`entry-client`는 hydrate, `entry-server`는 사전 렌더링), 전역 CSS 디자인 토큰                                                               |
+| `pages/universe/model/solar/`                       | 천체 목록, 케플러 궤도·IAU 자전축(ephemeris), 화면 배율, 태양 진화, 기후                                                                           |
+| `pages/universe/model/hazards/`                     | 충돌·편향, 태양 폭풍, 별 폭발, 근접 통과, N체 적분, 유성우                                                                                         |
+| `pages/universe/model/world/`                       | 시뮬레이션 엔진(순수 함수)·조작·미션·스냅숏·Solid 스토어                                                                                           |
+| `pages/universe/model/{stars,galaxy,local,cosmic}/` | 이웃 별·은하 천체·국부 은하군·거대 구조 자료, 은하 충돌, ΛCDM                                                                                      |
+| `pages/universe/lib/`                               | GLSL 셰이더, 은하·우주 거미줄 생성기                                                                                                               |
+| `pages/universe/ui/scene/`                          | three.js 엔진(카메라·조작·이름표 위치·선택)과 규모별 장면, 렌더링 워커와 메시지 형식                                                               |
+| `pages/universe/ui/`                                | 소개, 뷰포트, 규모 사다리, 목적지 띠, 우주 관리 패널, 현황·정보 카드                                                                               |
+| `pages/cosmos/`                                     | 우주 지도(`/cosmos/`): 거리 눈금·비행 곡선·찾기·영상 시간표(`model`), 화면과 3D 장면(`ui`, `ui/scene`), 광속 이동(`ui/warp`), 여행 영상(`ui/film`) |
+| `shared/ui/`                                        | Button, Tabs, RangeField, SelectField, ChoiceGroup, StatusMessage, ToggleButton, Logotype                                                          |
+| `shared/lib/`, `shared/i18n/`, `shared/config/`     | 수학·좌표 변환·시간·서식, 브라우저 도우미(`browser.ts`), 객체 도우미(`object.ts`), 저장소 키 옮기기, 두 언어 문구, 자산 경로                       |
 
 화면은 빌드 때 `vite build --ssr`로 만든 서버 묶음이 HTML로 그려 두고(`scripts/prerender.mjs`), 브라우저에서 Solid가 이어받습니다(hydrate). 3D는 Web Worker에서 그립니다(아래 렌더링). 메인 스레드는 화면 글자와 조작만 맡으므로 three.js 묶음을 받지도, 셰이더를 컴파일하지도 않습니다.
 

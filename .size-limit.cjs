@@ -21,7 +21,8 @@ module.exports = [
     name: '3D 엔진(워커를 못 쓸 때 메인 스레드용)',
     path: [
       'dist/client/assets/Engine-*.js',
-      'dist/client/assets/three.core-*.js',
+      // 1.24.0부터 우주 지도와 함께 쓰려고 three.js가 한 조각으로 모임(전에는 three.core)
+      'dist/client/assets/three.module-*.js',
     ],
     limit: '172 kB',
   },
@@ -48,5 +49,11 @@ module.exports = [
     name: '나중에 받는 조각(처음 고르지 않는 패널 8개, 1.15.4)',
     path: 'dist/client/assets/*Panel-*.js',
     limit: '14 kB',
+  },
+  {
+    // 우주 지도(/cosmos/)에서만 받음. 처음 잰 값을 1KB 단위로 올린 숫자 (1.24.0)
+    name: '우주 지도 페이지',
+    path: 'dist/client/assets/cosmos-*.js',
+    limit: '60 kB',
   },
 ]

@@ -21,6 +21,8 @@
 | `--font-title`   | 패널 제목, 천체 이름 카드, 결과 창 제목, `h1`                  | Audiowide → 학교안심 별빛하늘(한글 큰 제목) → 프리젠테이션 |
 | `--font-mono`    | 소개 화면 좌표·진행 표시                                       | 시스템 고정폭 → 프리젠테이션                               |
 
+우주 지도(`/cosmos/`)는 참고한 화면에 맞춰 Geist·Geist Mono·Sora(모두 SIL OFL 1.1, `src/pages/cosmos/ui/fonts/`)와 프리젠테이션(한글)을 씁니다. 색과 치수의 대조는 `docs/COSMOS-REFERENCE.md`에 있습니다.
+
 필기체 로고는 글꼴 파일 없이 글자 윤곽 그림(`Logotype`)으로 씁니다. 만들고 나누는 방법은 `docs/DEVELOPMENT.md`의 글꼴에 있습니다.
 
 ## 색 대비와 숫자

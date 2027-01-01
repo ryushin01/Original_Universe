@@ -164,7 +164,32 @@ sequenceDiagram
   end
 ```
 
-## 7. 오프라인: 서비스 워커 설치와 다시 방문
+## 7. 우주 지도: 찾은 곳으로 광속 이동
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as 사용자
+  participant P as CosmosPage
+  participant S as 찾기(model/search)
+  participant W as 광속 장면(ui/warp)
+  participant E as CosmosEngine
+  participant N as public/cosmos
+
+  U->>P: '토'를 쓰고 토성을 고름
+  P->>S: search(목록, '토')
+  S-->>P: 앞 글자가 맞는 천체
+  P->>W: 빛줄기 시작
+  W->>E: 화면이 덮이면 jumpNear(토성)
+  W-->>P: 걷힘
+  P->>E: visit(토성): 마저 다가감
+  opt 그 거리에서 처음 쓰는 자료
+    E->>N: 사진·먼 은하 목록 받기(서비스 워커가 캐시에 남김)
+  end
+  E-->>P: 거리와 눈금 위치 → 정보 창
+```
+
+## 8. 오프라인: 서비스 워커 설치와 다시 방문
 
 ```mermaid
 sequenceDiagram

@@ -5,7 +5,8 @@
   "extra": "년월일시분초오전후요화수목금토만억조",
   "restOnly": [
     "src/pages/universe/model/mythic/lore.ts",
-    "src/pages/universe/model/kardashev.ts"
+    "src/pages/universe/model/kardashev.ts",
+    "src/pages/cosmos"
   ],
   "fonts": [
     {

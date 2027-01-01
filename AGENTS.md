@@ -4,14 +4,14 @@
 
 태양계에서 우주 거대 구조까지 오가며 소행성 충돌·태양 폭풍·별 폭발·우주적 존재의 격돌을 일으키고 우주 구조물로 대응해 보는 3D 우주 시뮬레이터입니다([TerraNova](https://github.com/ryushin01/TerraNova)의 우주판).
 
-- 화면 축: 웹 앱 하나(시뮬레이터 한 페이지)
+- 화면 축: 웹 앱 하나(시뮬레이터 `/`, 우주 지도 `/cosmos/`)
 - 운영: https://ryushin01.github.io/Original_Universe/ · Storybook: https://ryushin01.github.io/Original_Universe/storybook/
 - 로그인·서버가 없어 운영 주소가 곧 공개 데모입니다.
 
 ## 2. 기술 스택과 구조
 
 - Solid.js 1.9, Vite 8, three.js(렌더링 Web Worker + OffscreenCanvas), TypeScript 6, 빌드 때 사전 렌더링(`vite build --ssr` → `scripts/prerender.mjs`) 뒤 hydrate, 서비스 워커(`public/sw.js`)
-- Feature-Sliced Design 2.1, pages-first: 한 곳에서만 쓰는 코드는 `src/pages/universe` 슬라이스(`model`·`lib`·`ui`) 안에, 여러 곳에서 쓰는 UI·유틸만 `src/shared`에 둡니다. 층 순서 `app` → `pages` → `shared`, `pnpm lint:fsd`(Steiger)로 검사합니다.
+- Feature-Sliced Design 2.1, pages-first: 한 곳에서만 쓰는 코드는 `src/pages/universe` 슬라이스(`model`·`lib`·`ui`, 우주 지도는 `src/pages/cosmos`, 서로 가져다 쓰지 않음) 안에, 여러 곳에서 쓰는 UI·유틸만 `src/shared`에 둡니다. 층 순서 `app` → `pages` → `shared`, `pnpm lint:fsd`(Steiger)로 검사합니다.
 - 시뮬레이션 상태(`WorldState`)는 불변 객체이고 엔진(`tick`)은 순수 함수입니다. 화면 상태는 `model/view.ts`에 따로 둡니다.
 - 자세한 내용: `docs/DEVELOPMENT.md`(구조·상태·모델·렌더링·언어·글꼴·주석·테스트·접근성), `docs/sequence-diagrams.md`(흐름 그림), `docs/DEPLOYMENT.md`, `docs/performance.md`, `docs/data-sources.md`, `docs/3d-models.md`(천체 3D 모델 바꾸기), `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`
 
@@ -28,7 +28,7 @@ pnpm storybook           # http://localhost:6106
 ```
 
 - 환경 변수(이름만): `BASE_PATH`(Pages 하위 경로 빌드용, 기본 `/`). 비밀값은 없습니다.
-- 자료 생성 스크립트: `pnpm fonts`(화면 글자를 바꾸면 다시 실행, 원본 글꼴을 바꾸면 `pnpm fonts --all`), `pnpm icons`, `pnpm models`, `pnpm textures`, `pnpm textures:hd`, `pnpm heights`, `pnpm bodies`(천체 3D 모델 줄이기, 선택. 모델은 `models/bodies/<천체 id>.glb|.gltf`에 넣으면 자동, `docs/3d-models.md`), `pnpm shapes`, `pnpm logotype`, `pnpm screenshots`
+- 자료 생성 스크립트: `pnpm fonts`(화면 글자를 바꾸면 다시 실행, 원본 글꼴을 바꾸면 `pnpm fonts --all`), `pnpm icons`, `pnpm models`, `pnpm textures`, `pnpm textures:hd`, `pnpm heights`, `pnpm bodies`(천체 3D 모델 줄이기, 선택. 모델은 `models/bodies/<천체 id>.glb|.gltf`에 넣으면 자동, `docs/3d-models.md`), `pnpm shapes`, `pnpm logotype`, `pnpm screenshots`, 우주 지도 자료는 `scripts/cosmos/`(`docs/data-sources.md`)
 
 ## 4. 검사·테스트 명령
 
@@ -50,7 +50,7 @@ pnpm check:lighthouse    # LHCI: 접근성 ≥ 95, 권장사항·SEO ≥ 90, CLS
 - CI: 문서만 바뀌면 무거운 검사를 건너뛰고, 빌드 결과를 E2E(5개로 나눔)·시각 회귀·Lighthouse가 다시 씁니다. 필수 검사 이름은 `Lint · Typecheck · Test · Build · E2E`(모든 작업 결과를 모으는 gate)라 바꾸지 않습니다.
 
 - E2E는 GPU 없이 SwiftShader(소프트웨어 WebGL)로 돕니다. 먼저 `pnpm build`가 필요합니다.
-- 오프라인: 실행 중 외부 요청이 없어야 합니다(글꼴·모델·텍스처는 저장소에 둠, 서비스 워커가 설치 때 모두 미리 받음). 모든 E2E는 `e2e/helpers.ts`의 `test`(localhost 밖 요청을 막고, 있으면 실패)를 씁니다. `e2e/offline.spec.ts`는 처음 방문과 설치 뒤 서버까지 끊긴 다시 방문(`context.setOffline`)의 모든 규모·신화 모드·미션 결과·저장·공유 링크·영어·Storybook을 axe와 함께 확인하며, Playwright 프로젝트 `offline`으로 다른 흐름 테스트 뒤에 돕니다. 로컬에서 포트가 겹치면 `E2E_PORT`로 바꿉니다.
+- 오프라인: 실행 중 외부 요청이 없어야 합니다(글꼴·모델·텍스처는 저장소에 둠, 서비스 워커가 설치 때 모두 미리 받음. 우주 지도 자료 `public/cosmos/`는 처음 쓸 때 캐시). 모든 E2E는 `e2e/helpers.ts`의 `test`(localhost 밖 요청을 막고, 있으면 실패)를 씁니다. `e2e/offline.spec.ts`는 처음 방문과 설치 뒤 서버까지 끊긴 다시 방문(`context.setOffline`)의 모든 규모·신화 모드·미션 결과·저장·공유 링크·영어·Storybook을 axe와 함께 확인하며, Playwright 프로젝트 `offline`으로 다른 흐름 테스트 뒤에 돕니다. 로컬에서 포트가 겹치면 `E2E_PORT`로 바꿉니다.
 - Storybook에는 `@storybook/addon-a11y`(`a11y.test: 'error'`)가 있고, `e2e/visual.spec.ts`가 모든 스토리를 axe로 검사해 오류가 하나라도 있으면 실패합니다.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 도구는 단위·컴포넌트 Vitest + `@solidjs/testing-library`(+ `user-event`, `jest-dom`), 화면 흐름 Playwright E2E, 접근성 `@axe-core/playwright`(E2E 안)와 Storybook `addon-a11y`입니다.
 

@@ -36,6 +36,7 @@ BASE_PATH=/Original_Universe/ pnpm build:all
 - `assets/`(파일 이름에 해시가 붙은 코드·글꼴 조각), `textures/`, `textures-hd/`, `models/`, 맨 위 아이콘·매니페스트는 캐시 먼저입니다.
 - **설치 때 미리 받기:** 서비스 워커가 설치될 때 `assets/` 전체(첫 화면 코드, 지연 불러오기 조각, 글꼴 조각), 텍스처, 3D 모델, 아이콘을 한 번에 6개씩 받아 둡니다(약 10MB, 1.20.0 기준). 첫 방문은 서비스 워커가 켜지기 전에 파일을 받으므로, 미리 받아 두지 않으면 완전히 끊긴 다시 방문에서 3D와 처음에 열지 않은 화면(신화 모드의 존재 모델 등)이 뜨지 않습니다. 하나가 실패해도 설치는 끝나고 그 파일은 쓸 때 다시 받습니다.
 - **고해상도 지도(`textures-hd/`, 약 4MB)는 미리 받지 않습니다.** 카메라가 천체에 다가가 처음 쓸 때 받아 `universe-textures-hd-<해시>` 캐시에 남기고, 오프라인이면 앱이 캐시에 있는 파일만 요청합니다(설치 용량을 늘리지 않으면서 오프라인 E2E의 '실패한 요청 없음'을 지키려고).
+- **우주 지도 자료(`cosmos/`, 약 15MB)도 미리 받지 않고** 처음 쓸 때 `universe-cosmos-<해시>` 캐시에 남깁니다. 지도 페이지는 첫 화면과 다른 이름으로 담아 서로 덮어쓰지 않습니다.
 - 미리 받은 파일은 `Origin` 헤더 없이 받으므로 캐시를 찾을 때 `Vary`를 보지 않습니다(`ignoreVary`).
 - 새 서비스 워커가 켜질 때 빌드에서 넣은 목록에 없는 옛 `assets/` 파일을 지웁니다. 지우지 않으면 배포마다 바뀐 해시 파일이 쌓여 재방문 사용자의 저장 공간을 계속 차지합니다.
 - 텍스처·3D 모델·아이콘은 파일 이름에 해시가 없으므로 캐시 이름에 내용 해시를 붙입니다(`universe-textures-<해시>`, `universe-models-<해시>`, `universe-static-<해시>`). 바꿔 올리면 해시가 바뀌어 옛 캐시가 지워지므로 손댈 것이 없습니다.
@@ -45,6 +46,7 @@ BASE_PATH=/Original_Universe/ pnpm build:all
 
 - `index.html`에 canonical, Open Graph(제목·설명·그림 1200×630·주소·언어), 트위터 카드를 둡니다. 주소는 운영 주소(`https://ryushin01.github.io/Original_Universe/`)로 고정입니다.
 - 공유 그림 `public/og-image.jpg`는 실제 소개 화면을 찍은 것입니다. 화면이 바뀌면 `pnpm build`·`pnpm preview` 뒤 `ONLY=og BASE_URL=http://localhost:4183 pnpm screenshots`로 다시 찍습니다.
+- 우주 지도(`/cosmos/`)는 제목·설명·그림(`public/cosmos/og.jpg`)이 따로 있습니다(`scripts/prerender.mjs`).
 - GitHub Pages 프로젝트 사이트라 `robots.txt`는 도메인 맨 위에서만 읽힙니다. 이 저장소에는 두지 않습니다.
 
 ## 직접 실행

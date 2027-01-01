@@ -224,3 +224,26 @@ Solar System Scope 텍스처는 NASA 고도·영상 자료를 바탕으로 만�
 | Huge-LQG                     | Clowes et al. (2013), _MNRAS_ 429, 2910                            |
 | 헤르쿨레스-북쪽왕관자리 장성 | Horváth, Hakkila & Bagoly (2014), _A&A_ 561, L12                   |
 | 우주 배경 복사               | 관측 가능한 우주 반지름 약 465억 광년, Planck Collaboration (2020) |
+
+## 우주 지도 (`public/cosmos/`, 1.24.0)
+
+`scripts/cosmos/`가 아래 공개 자료를 받아 만듭니다. 실행 중에는 저장소의 파일만 씁니다.
+
+| 파일                                     | 내용                                      | 원본                                                                                                                                                    | 이용 조건                         |
+| ---------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `stars.bin`, `star-names.json`           | 별 109,400개의 자리·밝기·색, 이름 2,284개 | [HYG 별 목록](https://codeberg.org/astronexus/hyg)(Hipparcos·Yale·Gliese, David Nash)                                                                   | CC BY-SA 4.0 (이 두 파일도 같음)  |
+| `star-names.json`의 행성 수              | 별마다 확인된 행성                        | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/)                                                                                    | 출처 표시                         |
+| `galaxies-near.bin`, `galaxy-names.json` | 가까운 은하 43,335개                      | [2MASS Redshift Survey](http://tdc-www.harvard.edu/2mrs/) (Huchra et al. 2012)                                                                          | 출처 표시                         |
+| `galaxies-far.bin`                       | 먼 은하 174,132개                         | [SDSS DR18](https://www.sdss.org/dr18/) SkyServer                                                                                                       | 출처 표시(공개)                   |
+| `quasars.bin`                            | 퀘이사 65,697개                           | [Milliquas v8](https://quasars.org/milliquas.htm) (Flesch 2023)                                                                                         | 출처 표시                         |
+| `places.json`의 구상성단                 | 157개의 자리와 밝기                       | [Harris (1996, 2010판)](https://physics.mcmaster.ca/~harris/mwgc.dat)                                                                                   | 출처 표시                         |
+| `craft.json`                             | 우주선 88대, 탐사선의 지나온 길           | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)                                                                                                      | 공개(NASA)                        |
+| `pictures/`의 성운·은하                  | 사진과 실제 크기·방향                     | [ESO](https://www.eso.org/public/), [ESA/Hubble](https://esahubble.org/), 안드로메다은하는 Adam Evans                                                   | CC BY 4.0, 안드로메다는 CC BY 2.0 |
+| `pictures/`의 우리 은하                  | 밖에서 본 상상도                          | [NASA/JPL-Caltech/R. Hurt](https://images.nasa.gov/details/PIA10748)                                                                                    | 공개(NASA)                        |
+| `pictures/`의 하늘                       | 지구에서 본 온 하늘                       | [NASA/Goddard SVS Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851), Gaia DR2                                                                        | 공개(NASA)                        |
+| `pictures/`의 배경 복사                  | 빅뱅의 잔광                               | [Planck 2018 SMICA](https://irsa.ipac.caltech.edu/data/Planck/release_3/), ESA와 Planck Collaboration                                                   | 출처 표시                         |
+| `cities/`                                | 출발 도시의 하늘에서 본 땅                | [EOX Sentinel-2 cloudless 2016](https://s2maps.eu)(Copernicus Sentinel 자료 수정), 길과 건물은 [OpenStreetMap](https://www.openstreetmap.org/copyright) | CC BY 4.0, ODbL                   |
+
+- 사진 한 장마다의 저작자와 원본 주소는 `places.json`의 `credit`·`src`에 있고, 정보 창 아래에 보입니다.
+- 적색이동은 H0 = 70, Ωm = 0.3의 공변 거리로 바꿨습니다. 은하단 안에서 시선 방향으로 늘어나는 모양은 은하단의 실제 크기로 되돌렸습니다.
+- 다시 만들 때: 원본을 한 폴더에 받아 `pictures.py` → `build-data.mjs` → `cities.py` 순서로 돌립니다.

@@ -1,0 +1,1710 @@
+{
+  "nebulae": [
+    {
+      "id": "orion",
+      "name": ["오리온 성운 (M42)", "Orion Nebula (M42)"],
+      "p": [44.40333, 407.707, -39.33599],
+      "d": 412,
+      "r": 3.7,
+      "half": 2.2314,
+      "credit": "ESO/G. Beccari",
+      "src": "https://www.eso.org/public/images/eso1723a/",
+      "about": [
+        "맨눈으로도 보이는 가장 가까운 큰 별 공장입니다. 어린 별 3천 개가량이 태어나고 있습니다.",
+        "The nearest great star nursery, and you can see it without a telescope. About 3,000 stars are being born here."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "helix",
+      "name": ["나선 성운 (NGC 7293)", "Helix Nebula (NGC 7293)"],
+      "p": [172.579, -71.79985, -71.14267],
+      "d": 200,
+      "r": 0.45,
+      "half": 0.75457,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0907a/",
+      "about": [
+        "태양 같은 별이 죽으며 벗은 껍질입니다. 가까워서 아주 크게 보입니다.",
+        "A star like the Sun died here and shed its skin."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "horsehead",
+      "name": ["말머리성운 (B33)", "Horsehead Nebula (B33)"],
+      "p": [33.06422, 398.2632, -17.1221],
+      "d": 400,
+      "r": 0.3,
+      "half": 0.28898,
+      "credit": "NASA, ESA, and the Hubble Heritage Team ( AURA / STScI )",
+      "src": "https://esahubble.org/images/heic1307a/",
+      "about": [
+        "차가운 먼지 기둥이 빛나는 기체를 가려 말머리처럼 보입니다.",
+        "A pillar of cold dust, dark against glowing gas."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "thor",
+      "name": ["토르의 투구 성운 (NGC 2359)", "Thor's Helmet (NGC 2359)"],
+      "p": [-1199.923, 3365.056, -839.929],
+      "d": 3670,
+      "r": 4.5,
+      "half": 3.8486,
+      "credit": "ESO/B. Bailleul",
+      "src": "https://www.eso.org/public/images/eso1238a/",
+      "about": [
+        "무거운 별의 바람이 불어 만든 거품입니다.",
+        "A bubble blown by the wind of a massive star."
+      ],
+      "type": "wind"
+    },
+    {
+      "id": "carina",
+      "name": ["용골자리 성운 (NGC 3372)", "Carina Nebula (NGC 3372)"],
+      "p": [-1099.434, 372.8839, -1985.498],
+      "d": 2300,
+      "r": 10.5,
+      "half": 11.069,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0905a/",
+      "about": [
+        "곧 폭발할지도 모르는 별 용골자리 에타가 있는 거대한 별 공장입니다.",
+        "A giant nursery, home of Eta Carinae, a star that could blow up any time."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "omega",
+      "name": ["오메가 성운 (M17)", "Omega Nebula (M17)"],
+      "p": [146.1325, -1606.891, -467.9169],
+      "d": 1680,
+      "r": 2,
+      "half": 2.094,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0925a/",
+      "about": [
+        "우리 은하에서 가장 밝은 별 공장 가운데 하나입니다.",
+        "One of the brightest star factories in the galaxy."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "eagle",
+      "name": ["독수리 성운 (M16)", "Eagle Nebula (M16)"],
+      "p": [138.4469, -1683.947, -415.6366],
+      "d": 1740,
+      "r": 8,
+      "half": 8.1186,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0926a/",
+      "about": [
+        "허블이 찍은 창조의 기둥이 이 안에 있습니다.",
+        "The Pillars of Creation stand inside it."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "lagoon",
+      "name": ["석호 성운 (M8)", "Lagoon Nebula (M8)"],
+      "p": [17.9644, -1138.331, -516.121],
+      "d": 1250,
+      "r": 7,
+      "half": 7.226,
+      "credit": "ESO/VPHAS+ team",
+      "src": "https://www.eso.org/public/images/eso1403a/",
+      "about": [
+        "어두운 먼지 띠가 석호처럼 가로지릅니다.",
+        "A dark lane of dust crosses it like a lagoon."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "trifid",
+      "name": ["삼렬 성운 (M20)", "Trifid Nebula (M20)"],
+      "p": [13.66235, -1160.003, -491.7374],
+      "d": 1260,
+      "r": 2.4,
+      "half": 2.5455,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0930a/",
+      "about": [
+        "붉은 빛, 푸른 빛, 검은 먼지가 한곳에 모여 있습니다.",
+        "Red glow, blue reflection and black dust, all in one place."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "pencil",
+      "name": ["연필 성운 (NGC 2736)", "Pencil Nebula (NGC 2736)"],
+      "p": [-123.0176, 122.8027, -179.6835],
+      "d": 250,
+      "r": 1.1,
+      "half": 1.2057,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1236a/",
+      "about": [
+        "만천 년 전에 터진 별의 충격파가 달려가고 있습니다.",
+        "A shock wave still racing away from a star that blew up 11,000 years ago."
+      ],
+      "type": "remnant"
+    },
+    {
+      "id": "crab",
+      "name": ["게성운 (M1)", "Crab Nebula (M1)"],
+      "p": [205.5392, 1842.741, 749.7064],
+      "d": 2000,
+      "r": 1.7,
+      "half": 1.8646,
+      "credit": "NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin ( ESA / Hubble )",
+      "src": "https://esahubble.org/images/heic0515a/",
+      "about": [
+        "1054년에 대낮에도 보였던 폭발의 잔해입니다.",
+        "What is left of an explosion seen in daylight in the year 1054."
+      ],
+      "type": "remnant"
+    },
+    {
+      "id": "seagull",
+      "name": ["갈매기 성운 (IC 2177)", "Seagull Nebula (IC 2177)"],
+      "p": [-308.4636, 1054.872, -215.6296],
+      "d": 1120,
+      "r": 18,
+      "half": 19.519,
+      "credit": "ESO/VPHAS+ team/N.J. Wright (Keele University)",
+      "src": "https://www.eso.org/public/images/eso1913a/",
+      "about": [
+        "날개를 편 새처럼 보이는 백 광년 넘는 구름입니다.",
+        "A cloud over 100 light years wide, shaped like a bird in flight."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "m78",
+      "name": ["메시에 78", "Messier 78"],
+      "p": [22.74947, 389.3352, 0.7574585],
+      "d": 390,
+      "r": 1.9,
+      "half": 1.627,
+      "credit": "ESO/Igor Chekalin",
+      "src": "https://www.eso.org/public/images/eso1105a/",
+      "about": [
+        "별빛을 비추는 먼지 구름입니다.",
+        "A cloud of dust lit by the stars behind it."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "flame",
+      "name": ["불꽃 성운 (NGC 2024)", "Flame Nebula (NGC 2024)"],
+      "p": [33.46002, 418.4304, -14.01507],
+      "d": 420,
+      "r": 2.6,
+      "half": 2.2542,
+      "credit": "ESO/J. Emerson/VISTA. Acknowledgment: Cambridge Astronomical Survey Unit",
+      "src": "https://www.eso.org/public/images/eso0949a/",
+      "about": [
+        "오리온의 허리띠 바로 옆에서 타오르듯 빛납니다.",
+        "It seems to burn right beside Orion's Belt."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "dumbbell",
+      "name": ["아령 성운 (M27)", "Dumbbell Nebula (M27)"],
+      "p": [178.8727, -311.0476, 150.2497],
+      "d": 389,
+      "r": 0.38,
+      "half": 0.38247,
+      "credit": "ESO/I. Appenzeller, W. Seifert, O. Stahl, M. Zamani",
+      "src": "https://www.eso.org/public/images/eso9846a/",
+      "about": [
+        "처음으로 발견된 행성상 성운입니다.",
+        "The first nebula of its kind ever found."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "medusa",
+      "name": ["메두사 성운 (Abell 21)", "Medusa Nebula (Abell 21)"],
+      "p": [-169.8719, 414.2481, 105.556],
+      "d": 460,
+      "r": 0.48,
+      "half": 0.46231,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1520a/",
+      "about": [
+        "뱀 머리카락처럼 얽힌 기체가 보입니다.",
+        "Its tangled gas looks like a head of snakes."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "tobyjug",
+      "name": ["토비 저그 성운 (IC 2220)", "Toby Jug Nebula (IC 2220)"],
+      "p": [-92.66993, 165.719, -317.5681],
+      "d": 370,
+      "r": 0.18,
+      "half": 0.37993,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1343a/",
+      "about": [
+        "늙은 붉은 별이 내뿜은 먼지가 손잡이 달린 잔처럼 보입니다.",
+        "Dust from an old red star, in the shape of a jug."
+      ],
+      "type": "reflection"
+    },
+    {
+      "id": "cone",
+      "name": ["원뿔 성운 (NGC 2264)", "Cone Nebula (NGC 2264)"],
+      "p": [-134.1403, 737.6958, 124.1421],
+      "d": 760,
+      "r": 0.78,
+      "half": 0.65355,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso2215a/",
+      "about": [
+        "일곱 광년 높이의 먼지 기둥입니다.",
+        "A pillar of dust seven light years tall."
+      ],
+      "type": "dark"
+    },
+    {
+      "id": "ngc6188",
+      "name": ["NGC 6188", "NGC 6188"],
+      "p": [-259.5538, -726.2917, -879.791],
+      "d": 1170,
+      "r": 11,
+      "half": 10.558,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1510a/",
+      "about": [
+        "두 마리 용이 마주 보는 것 같은 구름입니다.",
+        "Two dragons seem to face each other in this cloud."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "catspaw",
+      "name": ["고양이 발 성운 (NGC 6334)", "Cat's Paw Nebula (NGC 6334)"],
+      "p": [-239.1303, -1355.034, -998.3483],
+      "d": 1700,
+      "r": 7.6,
+      "half": 7.5933,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1003a/",
+      "about": [
+        "분홍빛 발자국처럼 보이는 별 공장입니다.",
+        "A star nursery in the shape of a pink paw print."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "ngc2899",
+      "name": ["NGC 2899", "NGC 2899"],
+      "p": [-832.2103, 655.7624, -1577.15],
+      "d": 1900,
+      "r": 1,
+      "half": 1.9924,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso2012a/",
+      "about": [
+        "나비 날개처럼 펼쳐진 기체입니다.",
+        "Gas spread like the wings of a butterfly."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "skull",
+      "name": ["해골 성운 (NGC 246)", "Skull Nebula (NGC 246)"],
+      "p": [517.3454, 107.7611, -111.0911],
+      "d": 540,
+      "r": 0.34,
+      "half": 0.54978,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso2019a/",
+      "about": [
+        "별 세 개가 서로를 도는 곳에서 빛나는 껍질입니다.",
+        "A glowing shell around a family of three stars."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "abell33",
+      "name": ["에이벨 33", "Abell 33"],
+      "p": [-693.4405, 489.7623, -42.10907],
+      "d": 850,
+      "r": 0.56,
+      "half": 0.89259,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1412a/",
+      "about": [
+        "거의 완벽한 동그라미를 그리는 푸른 거품입니다.",
+        "A blue bubble, almost perfectly round."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "ic1295",
+      "name": ["IC 1295", "IC 1295"],
+      "p": [237.9478, -979.4278, -156.5313],
+      "d": 1020,
+      "r": 0.26,
+      "half": 1.0118,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1317a/",
+      "about": [
+        "초록빛으로 빛나는 죽은 별의 껍질입니다.",
+        "The glowing green shell of a dead star."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "ngc3324",
+      "name": ["NGC 3324", "NGC 3324"],
+      "p": [-1120.156, 422.8175, -1963.791],
+      "d": 2300,
+      "r": 8.8,
+      "half": 8.8414,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1207a/",
+      "about": [
+        "웹 망원경이 찍은 우주 절벽이 이 가장자리에 있습니다.",
+        "The Cosmic Cliffs photographed by Webb are on its rim."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "rosette",
+      "name": ["장미 성운 (NGC 2237)", "Rosette Nebula (NGC 2237)"],
+      "p": [-206.3076, 1530.243, 135.259],
+      "d": 1550,
+      "r": 1.6,
+      "half": 1.6209,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/potw1847a/",
+      "about": [
+        "장미의 한가운데입니다. 어린 별들이 가운데를 비워 냈습니다.",
+        "The heart of the Rosette, hollowed out by young stars."
+      ],
+      "type": "nursery"
+    },
+    {
+      "id": "catseye",
+      "name": ["고양이 눈 성운 (NGC 6543)", "Cat's Eye Nebula (NGC 6543)"],
+      "p": [-3.252422, -515.5985, 1193.377],
+      "d": 1300,
+      "r": 0.11,
+      "half": 0.19011,
+      "credit": "ESA, NASA, HEIC and The Hubble Heritage Team ( STScI / AURA )",
+      "src": "https://esahubble.org/images/heic0414a/",
+      "about": [
+        "1,500년마다 벗은 껍질이 겹겹이 남아 있습니다.",
+        "Shell inside shell, shed every 1,500 years."
+      ],
+      "type": "dying"
+    },
+    {
+      "id": "butterfly",
+      "name": ["나비 성운 (NGC 6302)", "Butterfly Nebula (NGC 6302)"],
+      "p": [-166.3254, -812.6019, -627.3867],
+      "d": 1040,
+      "r": 0.3,
+      "half": 0.3056,
+      "credit": "NASA, ESA and the Hubble SM4 ERO Team",
+      "src": "https://esahubble.org/images/heic0910h/",
+      "about": [
+        "섭씨 20만 도가 넘는 별이 가운데에 숨어 있습니다.",
+        "A star hotter than 200,000 degrees hides in the middle."
+      ],
+      "type": "dying"
+    }
+  ],
+  "galaxies": [
+    {
+      "id": "m31",
+      "name": ["안드로메다은하 (M31)", "Andromeda Galaxy (M31)"],
+      "p": [574621.6, 108415.7, 513166.7],
+      "d": 778000,
+      "r": 23000,
+      "half": 14869,
+      "credit": "Adam Evans, CC BY 2.0",
+      "src": "https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg",
+      "about": [
+        "별 1조 개가 있는 가장 가까운 큰 은하입니다. 먼 훗날 우리 은하와 만날지도 모릅니다.",
+        "The nearest big galaxy, with a trillion stars. One day it may meet our own."
+      ],
+      "M": -21.5,
+      "e": 0.72,
+      "pa": 38,
+      "flat": true
+    },
+    {
+      "id": "m33",
+      "name": ["삼각형자리은하 (M33)", "Triangulum Galaxy (M33)"],
+      "p": [662714.2, 287704.9, 428527.5],
+      "d": 840000,
+      "r": 9000,
+      "half": 6970.1,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1424a/",
+      "about": [
+        "국부 은하군에서 세 번째로 큰 은하입니다.",
+        "The third biggest galaxy in the Local Group."
+      ],
+      "M": -18.9,
+      "e": 0.41,
+      "pa": 22,
+      "flat": true
+    },
+    {
+      "id": "lmc",
+      "name": ["대마젤란은하", "Large Magellanic Cloud"],
+      "p": [2577.849, 16834.69, -46978.17],
+      "d": 49970,
+      "r": 4900,
+      "half": 2890.1,
+      "credit": "ESO/VMC Survey",
+      "src": "https://www.eso.org/public/images/eso1914a/",
+      "about": [
+        "남반구에서 맨눈으로 보이는 우리 은하의 가장 큰 위성은하입니다.",
+        "Our biggest companion, easily seen from the southern half of the world."
+      ],
+      "M": -18.1,
+      "e": 0,
+      "pa": 0,
+      "flat": false
+    },
+    {
+      "id": "smc",
+      "name": ["소마젤란은하", "Small Magellanic Cloud"],
+      "p": [17671.16, 4328.41, -59375.12],
+      "d": 62100,
+      "r": 2900,
+      "half": 2436.2,
+      "credit": "ESO/VISTA VMC",
+      "src": "https://www.eso.org/public/images/eso1714a/",
+      "about": [
+        "대마젤란은하와 나란히 도는 작은 은하입니다.",
+        "The small partner of the Large Cloud."
+      ],
+      "M": -16.8,
+      "e": 0,
+      "pa": 0,
+      "flat": false
+    },
+    {
+      "id": "cena",
+      "name": ["센타우루스자리 A (NGC 5128)", "Centaurus A (NGC 5128)"],
+      "p": [-2587336, -1012165, -2592531],
+      "d": 3800000,
+      "r": 9200,
+      "half": 12552,
+      "credit": "ESO/WFI (Optical); MPIfR/ESO/APEX/A.Weiss et al. (Submillimetre); NASA/CXC/CfA/R.Kraft et al. (X-ray)",
+      "src": "https://www.eso.org/public/images/eso0903a/",
+      "about": [
+        "다른 은하를 삼킨 흔적이 검은 띠로 남아 있습니다.",
+        "The dark band is what is left of a galaxy it swallowed."
+      ],
+      "M": -21.3,
+      "e": 0,
+      "pa": 0,
+      "flat": false
+    },
+    {
+      "id": "ngc253",
+      "name": ["조각가자리은하 (NGC 253)", "Sculptor Galaxy (NGC 253)"],
+      "p": [3096780, 652041.3, -1494923],
+      "d": 3500000,
+      "r": 13000,
+      "half": 13045,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0902c/",
+      "about": [
+        "별이 쏟아지듯 태어나는 은하입니다.",
+        "A galaxy in a rush to make stars."
+      ],
+      "M": -20.9,
+      "e": 0.75,
+      "pa": 52,
+      "flat": true
+    },
+    {
+      "id": "m83",
+      "name": ["남쪽바람개비은하 (M83)", "Southern Pinwheel (M83)"],
+      "p": [-3644905, -1642200, -2295636],
+      "d": 4610000,
+      "r": 8500,
+      "half": 11794,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0825a/",
+      "about": [
+        "백 년 사이에 초신성이 여섯 번 터졌습니다.",
+        "Six stars have exploded here in a century."
+      ],
+      "M": -20.9,
+      "e": 0.1,
+      "pa": 45,
+      "flat": true
+    },
+    {
+      "id": "m104",
+      "name": ["솜브레로은하 (M104)", "Sombrero Galaxy (M104)"],
+      "p": [-9212153, -1623860, -1924008],
+      "d": 9550000,
+      "r": 12000,
+      "half": 6406,
+      "credit": "NASA / ESA and The Hubble Heritage Team ( STScI / AURA )",
+      "src": "https://esahubble.org/images/opo0328a/",
+      "about": [
+        "챙이 넓은 모자처럼 보이는 은하입니다.",
+        "The galaxy that looks like a wide-brimmed hat."
+      ],
+      "M": -22.3,
+      "e": 0,
+      "pa": 90,
+      "flat": false
+    },
+    {
+      "id": "ngc1232",
+      "name": ["NGC 1232", "NGC 1232"],
+      "p": [11650930, 12687950, -6467748],
+      "d": 18400000,
+      "r": 18000,
+      "half": 18144,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso9845d/",
+      "about": [
+        "팔이 부드럽게 감긴 큰 나선은하입니다.",
+        "A large spiral with gently wound arms."
+      ],
+      "M": -20.9,
+      "e": 0.12,
+      "pa": 108,
+      "flat": true
+    },
+    {
+      "id": "ngc300",
+      "name": ["NGC 300", "NGC 300"],
+      "p": [1445340, 352955.1, -1149268],
+      "d": 1880000,
+      "r": 5800,
+      "half": 8710.7,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0221a/",
+      "about": [
+        "별 하나하나가 보일 만큼 가까운 나선은하입니다.",
+        "A spiral near enough to see star by star."
+      ],
+      "M": -17.9,
+      "e": 0.29,
+      "pa": 111,
+      "flat": true
+    },
+    {
+      "id": "ngc4945",
+      "name": ["NGC 4945", "NGC 4945"],
+      "p": [-2319610, -681109.7, -2827348],
+      "d": 3720000,
+      "r": 10800,
+      "half": 11882,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0931a/",
+      "about": [
+        "먼지에 가린 블랙홀이 있는 옆모습 은하입니다.",
+        "Seen from the side, with a black hole behind its dust."
+      ],
+      "M": -20.6,
+      "e": 0,
+      "pa": 43,
+      "flat": false
+    },
+    {
+      "id": "ngc247",
+      "name": ["NGC 247", "NGC 247"],
+      "p": [3295930, 686052, -1275216],
+      "d": 3600000,
+      "r": 11000,
+      "half": 10997,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso1107a/",
+      "about": [
+        "바늘의 눈처럼 빈 곳이 있는 은하입니다.",
+        "It has a gap like the eye of a needle."
+      ],
+      "M": -18.8,
+      "e": 0.65,
+      "pa": 174,
+      "flat": true
+    },
+    {
+      "id": "ngc55",
+      "name": ["NGC 55", "NGC 55"],
+      "p": [1500331, 97589.5, -1226003],
+      "d": 1940000,
+      "r": 8800,
+      "half": 8975,
+      "credit": "ESO",
+      "src": "https://www.eso.org/public/images/eso0914a/",
+      "about": [
+        "옆으로 누운 고래처럼 보이는 은하입니다.",
+        "A galaxy shaped like a whale."
+      ],
+      "M": -18.4,
+      "e": 0,
+      "pa": 108,
+      "flat": false
+    },
+    {
+      "id": "m51",
+      "name": ["소용돌이은하 (M51)", "Whirlpool Galaxy (M51)"],
+      "p": [-5385759, -2227340, 6296742],
+      "d": 8580000,
+      "r": 11500,
+      "half": 7116.7,
+      "credit": "NASA, ESA, S. Beckwith ( STScI ), and The Hubble Heritage Team ( STScI / AURA )",
+      "src": "https://esahubble.org/images/heic0506a/",
+      "about": [
+        "작은 짝과 춤추듯 얽힌 나선은하입니다.",
+        "A spiral entwined with a small partner."
+      ],
+      "M": -21.4,
+      "e": 0.15,
+      "pa": 10,
+      "flat": true
+    },
+    {
+      "id": "m101",
+      "name": ["바람개비은하 (M101)", "Pinwheel Galaxy (M101)"],
+      "p": [-3354905, -2007442, 5441029],
+      "d": 6700000,
+      "r": 24000,
+      "half": 8648,
+      "credit": "NASA, ESA/Hubble",
+      "src": "https://esahubble.org/images/heic0602a/",
+      "about": [
+        "우리 은하의 두 배 가까운 크기를 정면에서 봅니다.",
+        "Nearly twice as wide as our own, seen face on."
+      ],
+      "M": -21.1,
+      "e": 0.05,
+      "pa": 39,
+      "flat": true
+    },
+    {
+      "id": "m81",
+      "name": ["보데은하 (M81)", "Bode's Galaxy (M81)"],
+      "p": [-1110132, 669910.3, 3390535],
+      "d": 3630000,
+      "r": 13500,
+      "half": 5749.2,
+      "credit": "NASA, ESA and the Hubble Heritage Team ( STScI / AURA ). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Cen",
+      "src": "https://esahubble.org/images/heic0710a/",
+      "about": [
+        "큰곰자리의 밝고 또렷한 나선은하입니다.",
+        "A bright, clear spiral in the Great Bear."
+      ],
+      "M": -21.2,
+      "e": 0.48,
+      "pa": 157,
+      "flat": true
+    },
+    {
+      "id": "m82",
+      "name": ["시가은하 (M82)", "Cigar Galaxy (M82)"],
+      "p": [-1050434, 631684.5, 3310357],
+      "d": 3530000,
+      "r": 5800,
+      "half": 2719.4,
+      "credit": "NASA, ESA and the Hubble Heritage Team ( STScI / AURA ). Acknowledgment: J. Gallagher (University of Wisconsin), M. Moun",
+      "src": "https://esahubble.org/images/heic0604a/",
+      "about": [
+        "이웃 은하가 스쳐 지나가 가운데에서 기체를 뿜습니다.",
+        "A close pass by a neighbour set gas pouring from its middle."
+      ],
+      "M": -19.9,
+      "e": 0,
+      "pa": 65,
+      "flat": false
+    },
+    {
+      "id": "sagittarius",
+      "name": ["궁수자리 왜소은하", "Sagittarius Dwarf"],
+      "p": [5428.053, -22049.23, -13402.47],
+      "d": 26367.8,
+      "r": 1533.01,
+      "M": -13.5,
+      "about": [
+        "우리 은하에 삼켜지고 있는 작은 은하입니다.",
+        "A small galaxy the Milky Way is swallowing."
+      ]
+    },
+    {
+      "id": "canis-major",
+      "name": ["큰개자리 왜소은하", "Canis Major Dwarf"],
+      "p": [-2114.64, 6450.681, -3559.481],
+      "d": 7665.04,
+      "r": 766.504,
+      "M": -14.4,
+      "about": [
+        "가장 가까운 은하 후보입니다.",
+        "Perhaps the nearest galaxy of all."
+      ]
+    },
+    {
+      "id": "fornax-dwarf",
+      "name": ["화로자리 왜소은하", "Fornax Dwarf"],
+      "p": [90259.46, 75728.63, -80821.25],
+      "d": 142876,
+      "r": 582.543,
+      "M": -13.4,
+      "about": [
+        "구상성단 여섯 개를 거느린 왜소은하입니다.",
+        "A dwarf with six star clusters of its own."
+      ]
+    },
+    {
+      "id": "sculptor-dwarf",
+      "name": ["조각가자리 왜소은하", "Sculptor Dwarf"],
+      "p": [68968.53, 18530.39, -47643.77],
+      "d": 85848.5,
+      "r": 275.942,
+      "M": -11.1,
+      "about": [
+        "처음으로 발견된 왜소 타원은하입니다.",
+        "The first dwarf of its kind ever found."
+      ]
+    },
+    {
+      "id": "draco",
+      "name": ["용자리 왜소은하", "Draco Dwarf"],
+      "p": [-6977.411, -39781.96, 64423.38],
+      "d": 76037.2,
+      "r": 214.621,
+      "M": -8.8,
+      "about": [
+        "별보다 암흑 물질이 수백 배 많습니다.",
+        "It holds hundreds of times more dark matter than stars."
+      ]
+    },
+    {
+      "id": "ursa-minor",
+      "name": ["작은곰자리 왜소은하", "Ursa Minor Dwarf"],
+      "p": [-19968.97, -21628.8, 70107.75],
+      "d": 76037.2,
+      "r": 183.961,
+      "M": -8.8,
+      "about": [
+        "나이가 백억 년이 넘은 별로만 이루어졌습니다.",
+        "Every star in it is over ten billion years old."
+      ]
+    },
+    {
+      "id": "carina-dwarf",
+      "name": ["용골자리 왜소은하", "Carina Dwarf"],
+      "p": [-12029.03, 65521.73, -82165.12],
+      "d": 105778,
+      "r": 245.281,
+      "M": -9.1,
+      "about": [
+        "별이 여러 번에 걸쳐 태어난 왜소은하입니다.",
+        "Its stars were born in separate bursts."
+      ]
+    },
+    {
+      "id": "sextans",
+      "name": ["육분의자리 왜소은하", "Sextans Dwarf"],
+      "p": [-76639.2, 38607.53, -2419.497],
+      "d": 85848.5,
+      "r": 398.582,
+      "M": -9.3,
+      "about": [
+        "1990년에야 찾은 희미한 은하입니다.",
+        "So faint it was only found in 1990."
+      ]
+    },
+    {
+      "id": "leo-1",
+      "name": ["사자자리 I", "Leo I"],
+      "p": [-219237.7, 115997.1, 54107.2],
+      "d": 253866,
+      "r": 245.281,
+      "M": -12,
+      "about": [
+        "우리 은하에서 가장 먼 위성은하 가운데 하나입니다.",
+        "One of our most distant companions."
+      ]
+    },
+    {
+      "id": "leo-2",
+      "name": ["사자자리 II", "Leo II"],
+      "p": [-211386.8, 43506.84, 87862.68],
+      "d": 233017,
+      "r": 153.301,
+      "M": -9.8,
+      "about": [
+        "늙은 별이 대부분인 작은 은하입니다.",
+        "A tiny galaxy of mostly old stars."
+      ]
+    },
+    {
+      "id": "crater-2",
+      "name": ["컵자리 II", "Crater II"],
+      "p": [-111293.9, 5229.018, -37091.46],
+      "d": 117428,
+      "r": 1073.11,
+      "M": -8.2,
+      "about": [
+        "매우 넓고 매우 희미한 은하입니다.",
+        "Very wide, and very faint."
+      ]
+    },
+    {
+      "id": "antlia-2",
+      "name": ["공기펌프자리 II", "Antlia II"],
+      "p": [-85320.03, 62246.09, -78913.71],
+      "d": 131839,
+      "r": 2882.06,
+      "M": -9,
+      "about": [
+        "가이아가 찾아낸 유령 같은 은하입니다.",
+        "A ghost of a galaxy, found by Gaia."
+      ]
+    },
+    {
+      "id": "ngc6822",
+      "name": ["바너드은하 (NGC 6822)", "Barnard's Galaxy (NGC 6822)"],
+      "p": [213626.7, -433382.7, -127687.1],
+      "d": 499761,
+      "r": 1134.43,
+      "M": -15.2,
+      "about": [
+        "에드윈 허블이 우리 은하 밖이라고 밝힌 첫 은하들 가운데 하나입니다.",
+        "One of the first shown to lie beyond the Milky Way."
+      ]
+    },
+    {
+      "id": "ic10",
+      "name": ["IC 10", "IC 10"],
+      "p": [403786.4, 35838.09, 682835.7],
+      "d": 794099,
+      "r": 797.165,
+      "M": -15,
+      "about": [
+        "국부 은하군에서 별이 가장 바쁘게 태어나는 은하입니다.",
+        "The busiest star factory in the Local Group."
+      ]
+    },
+    {
+      "id": "ic1613",
+      "name": ["IC 1613", "IC 1613"],
+      "p": [723801.1, 210269.9, 27874.95],
+      "d": 754240,
+      "r": 1533.01,
+      "M": -15.2,
+      "about": [
+        "먼지가 거의 없어 거리를 재는 기준이 된 은하입니다.",
+        "Almost free of dust, so it is used to measure distances."
+      ]
+    },
+    {
+      "id": "wlm",
+      "name": ["울프–룬드마르크–멜로테", "WLM"],
+      "p": [898306.6, 7713.966, -248473.3],
+      "d": 932069,
+      "r": 1226.41,
+      "M": -14.2,
+      "about": [
+        "국부 은하군 가장자리에 홀로 있는 은하입니다.",
+        "Alone at the edge of the Local Group."
+      ]
+    },
+    {
+      "id": "m32",
+      "name": ["메시에 32", "Messier 32"],
+      "p": [567362.8, 106937.7, 499501.7],
+      "d": 763438,
+      "r": 1011.79,
+      "M": -16.4,
+      "about": [
+        "안드로메다은하 바로 옆의 작고 빽빽한 은하입니다.",
+        "Small, dense and right beside Andromeda."
+      ]
+    },
+    {
+      "id": "m110",
+      "name": ["메시에 110", "Messier 110"],
+      "p": [606409.9, 107930.7, 548493.3],
+      "d": 824759,
+      "r": 2452.81,
+      "M": -16.5,
+      "about": [
+        "안드로메다은하의 밝은 위성은하입니다.",
+        "A bright companion of Andromeda."
+      ]
+    },
+    {
+      "id": "leo-a",
+      "name": ["사자자리 A", "Leo A"],
+      "p": [-592489.7, 344007.1, 407536.9],
+      "d": 797165,
+      "r": 766.504,
+      "M": -12.1,
+      "about": [
+        "별이 뒤늦게 태어난 작은 은하입니다.",
+        "A small galaxy that made most of its stars late."
+      ]
+    },
+    {
+      "id": "sextans-a",
+      "name": ["육분의자리 A", "Sextans A"],
+      "p": [-1168171, 601570.3, -107866.2],
+      "d": 1318390,
+      "r": 766.504,
+      "M": -14.3,
+      "about": [
+        "네모난 모양으로 보이는 은하입니다.",
+        "The galaxy that looks square."
+      ]
+    },
+    {
+      "id": "ngc3109",
+      "name": ["NGC 3109", "NGC 3109"],
+      "p": [-1042369, 583038.2, -586656.8],
+      "d": 1330650,
+      "r": 6132.03,
+      "M": -15,
+      "about": [
+        "국부 은하군 바로 바깥의 가느다란 은하입니다.",
+        "A slim galaxy just outside the Local Group."
+      ]
+    },
+    {
+      "id": "m87",
+      "name": ["메시에 87", "Messier 87"],
+      "p": [-15876410, -2148268, 3519829],
+      "d": 16403200,
+      "r": 18396.1,
+      "M": -22.5,
+      "about": [
+        "처음으로 사진에 찍힌 블랙홀이 가운데에 있습니다.",
+        "Home of the first black hole ever photographed."
+      ]
+    },
+    {
+      "id": "m77",
+      "name": ["메시에 77", "Messier 77"],
+      "p": [10929850, 9391200, -3269.589],
+      "d": 14410300,
+      "r": 13797.1,
+      "M": -21.6,
+      "about": [
+        "가운데 블랙홀이 환하게 빛나는 은하입니다.",
+        "Its central black hole blazes with light."
+      ]
+    },
+    {
+      "id": "m63",
+      "name": ["해바라기은하 (M63)", "Sunflower Galaxy (M63)"],
+      "p": [-6311062, -2167653, 6014467],
+      "d": 8983430,
+      "r": 15023.5,
+      "M": -21.3,
+      "about": [
+        "조각조각 이어진 나선팔이 꽃잎처럼 보입니다.",
+        "Its patchy arms look like petals."
+      ]
+    },
+    {
+      "id": "m64",
+      "name": ["검은눈은하 (M64)", "Black Eye Galaxy (M64)"],
+      "p": [-4778675, -1207593, 1959752],
+      "d": 5304210,
+      "r": 8278.25,
+      "M": -20.7,
+      "about": [
+        "검은 먼지 띠가 밝은 중심을 두르고 있습니다.",
+        "A dark band of dust lies across its bright middle."
+      ]
+    },
+    {
+      "id": "m74",
+      "name": ["메시에 74", "Messier 74"],
+      "p": [8613367, 3866303, 2668775],
+      "d": 9811260,
+      "r": 14410.3,
+      "M": -20.9,
+      "about": [
+        "정면으로 보이는 완벽한 나선은하입니다.",
+        "A near-perfect spiral, seen face on."
+      ]
+    },
+    {
+      "id": "ic342",
+      "name": ["IC 342", "IC 342"],
+      "p": [671886.2, 1022927, 3043810],
+      "d": 3280640,
+      "r": 10731.1,
+      "M": -20.9,
+      "about": [
+        "은하수에 가려 숨은 은하라고 부릅니다.",
+        "The hidden galaxy, veiled by the Milky Way."
+      ]
+    },
+    {
+      "id": "maffei-1",
+      "name": ["마페이 1", "Maffei 1"],
+      "p": [1333391, 1085474, 2937027],
+      "d": 3403280,
+      "r": 7665.04,
+      "M": -20.7,
+      "about": [
+        "1967년에야 은하수 먼지 뒤에서 찾은 타원은하입니다.",
+        "Hidden behind our own dust until 1967."
+      ]
+    },
+    {
+      "id": "ngc6946",
+      "name": ["불꽃놀이은하 (NGC 6946)", "Fireworks Galaxy (NGC 6946)"],
+      "p": [2405115, -3000143, 6701587],
+      "d": 7726360,
+      "r": 12264.1,
+      "M": -20.9,
+      "about": [
+        "백 년 동안 초신성이 열 번이나 터졌습니다.",
+        "Ten stars have exploded here in a hundred years."
+      ]
+    },
+    {
+      "id": "antennae",
+      "name": ["더듬이은하 (NGC 4038)", "Antennae Galaxies (NGC 4038)"],
+      "p": [-18857610, -155022.5, -6444856],
+      "d": 19929100,
+      "r": 18396.1,
+      "M": -22,
+      "about": [
+        "두 은하가 부딪히며 별을 쏟아내고 있습니다.",
+        "Two galaxies colliding, and pouring out new stars."
+      ]
+    },
+    {
+      "id": "cartwheel",
+      "name": ["수레바퀴은하", "Cartwheel Galaxy"],
+      "p": [125795600, 20872710, -85093750],
+      "d": 153301000,
+      "r": 22995.1,
+      "M": -22,
+      "about": [
+        "다른 은하가 한가운데를 뚫고 지나가 바퀴 모양이 되었습니다.",
+        "Another galaxy shot through its middle and left a wheel."
+      ]
+    },
+    {
+      "id": "ngc1300",
+      "name": ["NGC 1300", "NGC 1300"],
+      "p": [11357150, 13497090, -6215699],
+      "d": 18702700,
+      "r": 16863.1,
+      "M": -20.9,
+      "about": [
+        "또렷한 막대가 있는 나선은하입니다.",
+        "A spiral with a fine straight bar."
+      ]
+    },
+    {
+      "id": "ngc891",
+      "name": ["NGC 891", "NGC 891"],
+      "p": [5524658, 3960957, 6196220],
+      "d": 9198050,
+      "r": 18396.1,
+      "M": -20.9,
+      "about": [
+        "옆에서 본 우리 은하와 닮은 은하입니다.",
+        "Much like our own galaxy, seen from the side."
+      ]
+    },
+    {
+      "id": "m100",
+      "name": ["메시에 100", "Messier 100"],
+      "p": [-16143170, -1619556, 4597718],
+      "d": 16863100,
+      "r": 24528.1,
+      "M": -21.9,
+      "about": [
+        "처녀자리 은하단의 크고 밝은 나선은하입니다.",
+        "A grand spiral in the Virgo Cluster."
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "local-group",
+      "name": ["국부 은하군", "Local Group"],
+      "type": "group",
+      "p": [181204.1, 313854.7, 283144.3],
+      "d": 459903,
+      "r": 919805,
+      "about": [
+        "우리 은하와 안드로메다은하가 이끄는 은하 80여 개의 모임입니다.",
+        "Our home group: some 80 galaxies led by the Milky Way and Andromeda."
+      ]
+    },
+    {
+      "id": "virgo",
+      "name": ["처녀자리 은하단", "Virgo Cluster"],
+      "type": "cluster",
+      "p": [-16024470, -2166593, 3555264],
+      "d": 16556500,
+      "r": 2146210,
+      "about": [
+        "은하 1,300개 이상이 모인, 가장 가까운 큰 은하단입니다.",
+        "The nearest big cluster, with over 1,300 galaxies."
+      ]
+    },
+    {
+      "id": "fornax",
+      "name": ["화로자리 은하단", "Fornax Cluster"],
+      "type": "cluster",
+      "p": [8964824, 12614730, -11038760],
+      "d": 19009300,
+      "r": 919805,
+      "about": [
+        "남쪽 하늘에서 가장 가까운 은하단입니다.",
+        "The nearest cluster in the southern sky."
+      ]
+    },
+    {
+      "id": "coma",
+      "name": ["머리털자리 은하단", "Coma Cluster"],
+      "type": "cluster",
+      "p": [-83973120, -22422010, 46174660],
+      "d": 98419200,
+      "r": 3066020,
+      "about": [
+        "암흑 물질이 있다는 첫 단서가 나온 은하단입니다.",
+        "Where the first hint of dark matter was found."
+      ]
+    },
+    {
+      "id": "perseus",
+      "name": ["페르세우스자리 은하단", "Perseus Cluster"],
+      "type": "cluster",
+      "p": [35456320, 42180390, 48768130],
+      "d": 73584400,
+      "r": 1839610,
+      "about": [
+        "엑스선으로 가장 밝게 보이는 은하단입니다.",
+        "The brightest cluster in the X-ray sky."
+      ]
+    },
+    {
+      "id": "great-attractor",
+      "name": ["거대 인력체", "Great Attractor"],
+      "type": "attractor",
+      "p": [-14586030, -29383360, -58938020],
+      "d": 67452400,
+      "r": 9198050,
+      "about": [
+        "우리 은하까지 초속 600킬로미터로 끌어당기는 무거운 자리입니다. 은하수 먼지에 가려 잘 보이지 않습니다.",
+        "Something heavy, half hidden behind the Milky Way, that is pulling us along at 600 kilometres a second."
+      ]
+    },
+    {
+      "id": "laniakea",
+      "name": ["라니아케아 초은하단", "Laniakea Supercluster"],
+      "type": "supercluster",
+      "p": [-39494970, 15957000, -44110170],
+      "d": 61320300,
+      "r": 76650400,
+      "about": [
+        "우리가 사는 초은하단입니다. 은하 10만 개가 거대 인력체 쪽으로 흐릅니다.",
+        "Our home supercluster: 100,000 galaxies, all flowing towards the Great Attractor."
+      ]
+    },
+    {
+      "id": "hydra-centaurus",
+      "name": [
+        "바다뱀–센타우루스자리 초은하단",
+        "Hydra–Centaurus Supercluster"
+      ],
+      "type": "supercluster",
+      "p": [-37345890, -7938114, -33189560],
+      "d": 50589300,
+      "r": 15330100,
+      "about": [
+        "라니아케아의 한가운데를 이루는 은하단의 모임입니다.",
+        "The clusters at the heart of Laniakea."
+      ]
+    },
+    {
+      "id": "pavo-indus",
+      "name": ["공작–인디언자리 초은하단", "Pavo–Indus Supercluster"],
+      "type": "supercluster",
+      "p": [19025300, -29296400, -55902800],
+      "d": 65919400,
+      "r": 18396100,
+      "about": [
+        "라니아케아의 남쪽 갈래입니다.",
+        "The southern arm of Laniakea."
+      ]
+    },
+    {
+      "id": "perseus-pisces",
+      "name": ["페르세우스–물고기자리 초은하단", "Perseus–Pisces Supercluster"],
+      "type": "supercluster",
+      "p": [54752910, 29112640, 45054000],
+      "d": 76650400,
+      "r": 36792200,
+      "about": [
+        "3억 광년 가까이 이어진 은하의 줄입니다.",
+        "A chain of galaxies nearly 300 million light years long."
+      ]
+    },
+    {
+      "id": "hercules",
+      "name": ["헤르쿨레스자리 초은하단", "Hercules Supercluster"],
+      "type": "supercluster",
+      "p": [-71074230, -128221300, 44820840],
+      "d": 153301000,
+      "r": 45990300,
+      "about": [
+        "은하단 열두 개가 이어진 거대한 모임입니다.",
+        "A dozen clusters, all joined up."
+      ]
+    },
+    {
+      "id": "shapley",
+      "name": ["섀플리 초은하단", "Shapley Supercluster"],
+      "type": "supercluster",
+      "p": [-158387000, -63992490, -102642500],
+      "d": 199291000,
+      "r": 36792200,
+      "about": [
+        "가까운 우주에서 가장 빽빽하게 모인 초은하단입니다.",
+        "The densest crowd of galaxies in the nearby universe."
+      ]
+    },
+    {
+      "id": "horologium",
+      "name": ["시계–그물자리 초은하단", "Horologium–Reticulum Supercluster"],
+      "type": "supercluster",
+      "p": [116366400, 133864200, -211383500],
+      "d": 275942000,
+      "r": 84315500,
+      "about": [
+        "은하단 스무 개 이상이 5억 광년에 걸쳐 있습니다.",
+        "Over twenty clusters spread across 550 million light years."
+      ]
+    },
+    {
+      "id": "sloan-wall",
+      "name": ["슬론 장벽", "Sloan Great Wall"],
+      "type": "wall",
+      "p": [-315329900, -44316730, 16688150],
+      "d": 318866000,
+      "r": 128773000,
+      "about": [
+        "13억 7천만 광년 길이로 이어진 은하의 벽입니다.",
+        "A wall of galaxies 1.37 billion light years long."
+      ]
+    },
+    {
+      "id": "cfa2-wall",
+      "name": ["CfA2 장벽", "CfA2 Great Wall"],
+      "type": "wall",
+      "p": [-80636130, -29349150, 47565910],
+      "d": 98112600,
+      "r": 64386400,
+      "about": [
+        "1989년에 처음으로 찾은 은하의 벽입니다.",
+        "The first wall of galaxies ever found, in 1989."
+      ]
+    },
+    {
+      "id": "south-pole-wall",
+      "name": ["남극 장벽", "South Pole Wall"],
+      "type": "wall",
+      "p": [25392810, 21307100, -155948900],
+      "d": 159433000,
+      "r": 107311000,
+      "about": [
+        "은하수 먼지 뒤에 숨어 있다가 2020년에 드러난 벽입니다.",
+        "Hidden behind the dust of the Milky Way until 2020."
+      ]
+    },
+    {
+      "id": "bootes-void",
+      "name": ["목동자리 공동", "Boötes Void"],
+      "type": "void",
+      "p": [-117483300, -91788000, 154385600],
+      "d": 214621000,
+      "r": 50589300,
+      "about": [
+        "은하가 거의 없는 3억 3천만 광년의 빈 곳입니다.",
+        "A space 330 million light years wide with hardly a galaxy in it."
+      ]
+    },
+    {
+      "id": "local-void",
+      "name": ["국부 공동", "Local Void"],
+      "type": "void",
+      "p": [4919605, -21309150, 7105886],
+      "d": 22995100,
+      "r": 19929100,
+      "about": [
+        "우리 은하군 바로 옆에서 시작되는 빈 곳입니다.",
+        "The emptiness that starts right next door to us."
+      ]
+    }
+  ],
+  "far": [
+    {
+      "id": "3c273",
+      "name": ["3C 273", "3C 273 (quasar)"],
+      "type": "quasar",
+      "z": 0.158,
+      "p": [-646279800, -82538140, 23343950],
+      "d": 651947000,
+      "about": [
+        "처음으로 정체가 밝혀진 퀘이사입니다. 작은 망원경으로도 보입니다.",
+        "The first quasar ever understood. A small telescope will show it."
+      ]
+    },
+    {
+      "id": "3c48",
+      "name": ["3C 48", "3C 48"],
+      "type": "quasar",
+      "z": 0.367,
+      "p": [1094531000, 497008000, 785426000],
+      "d": 1435930000,
+      "about": [
+        "전파로 처음 찾은 퀘이사입니다.",
+        "The first quasar found by its radio signal."
+      ]
+    },
+    {
+      "id": "ton618",
+      "name": ["톤 618", "TON 618"],
+      "type": "quasar",
+      "z": 2.219,
+      "p": [-4638495000, -578084000, 2861883000],
+      "d": 5480890000,
+      "about": [
+        "태양 660억 개만큼 무거운 블랙홀이 빛나고 있습니다.",
+        "Lit by a black hole as heavy as tens of billions of Suns."
+      ]
+    },
+    {
+      "id": "apm08279",
+      "name": ["APM 08279+5255", "APM 08279+5255"],
+      "type": "quasar",
+      "z": 3.911,
+      "p": [-2643991000, 3393422000, 5658258000],
+      "d": 7107880000,
+      "about": [
+        "지구 바닷물의 140조 배나 되는 물이 둘러싼 퀘이사입니다.",
+        "Wrapped in 140 trillion times the water of Earth's oceans."
+      ]
+    },
+    {
+      "id": "pks2000",
+      "name": ["PKS 2000-330", "PKS 2000-330"],
+      "type": "quasar",
+      "z": 3.773,
+      "p": [3018833000, -5053104000, -3802556000],
+      "d": 7007610000,
+      "about": [
+        "1982년에 가장 먼 천체로 기록된 퀘이사입니다.",
+        "The most distant thing known in 1982."
+      ]
+    },
+    {
+      "id": "j0313",
+      "name": ["J0313–1806", "J0313–1806"],
+      "type": "quasar",
+      "z": 7.642,
+      "p": [5577432000, 6280026000, -2745442000],
+      "d": 8836510000,
+      "about": [
+        "우주가 6억 7천만 살일 때 이미 무거운 블랙홀이 있었습니다.",
+        "A giant black hole when the universe was only 670 million years old."
+      ]
+    },
+    {
+      "id": "gnz11",
+      "name": ["GN-z11", "GN-z11"],
+      "type": "galaxy",
+      "z": 10.6,
+      "p": [-4398050000, -704925800, 8463145000],
+      "d": 9563710000,
+      "about": [
+        "우주가 4억 3천만 살일 때의 작은 은하입니다.",
+        "A small galaxy from when the universe was 430 million years old."
+      ]
+    },
+    {
+      "id": "jades-z14",
+      "name": ["JADES-GS-z14-0", "JADES-GS-z14-0"],
+      "type": "galaxy",
+      "z": 14.18,
+      "p": [5385546000, 7168443000, -4738485000],
+      "d": 10141200000,
+      "about": [
+        "지금까지 본 가장 먼 은하 가운데 하나입니다. 우주가 2억 9천만 살일 때의 빛입니다.",
+        "One of the most distant galaxies ever seen: light from when the universe was 290 million years old."
+      ]
+    },
+    {
+      "id": "bullet",
+      "name": ["총알 은하단", "Bullet Cluster"],
+      "type": "cluster",
+      "z": 0.296,
+      "p": [-166832800, 639109000, -977427900],
+      "d": 1179690000,
+      "about": [
+        "두 은하단이 부딪히며 암흑 물질이 기체와 갈라진 곳입니다.",
+        "Two clusters collided here, and pulled dark matter away from gas."
+      ]
+    },
+    {
+      "id": "ic1101",
+      "name": ["IC 1101", "IC 1101"],
+      "type": "galaxy",
+      "z": 0.078,
+      "p": [-219564200, -241585700, 32843400],
+      "d": 328102000,
+      "about": [
+        "알려진 은하 가운데 가장 큰 축에 드는 은하입니다.",
+        "One of the biggest galaxies known."
+      ]
+    }
+  ],
+  "clusters": [
+    {
+      "n": "47 Tucanae (NGC 104)",
+      "p": [1376.86, 145.2878, -4281.723],
+      "M": -0.72
+    },
+    { "n": "NGC 288", "p": [7749.256, 1815.931, -3982.641], "M": -1.32 },
+    { "n": "NGC 362", "p": [2714.616, 768.6407, -8124.042], "M": -1.26 },
+    { "n": "Whiting 1", "p": [25829.81, 15359.49, -1707.91], "M": -0.7 },
+    { "n": "NGC 1261", "p": [6213.989, 6917.716, -13387.37], "M": -1.27 },
+    { "n": "Pal 1", "p": [1198.715, 1610.163, 10916.98], "M": -0.65 },
+    { "n": "AM 1", "p": [41432.41, 68304.25, -93918.98], "M": -1.7 },
+    { "n": "Eridanus", "p": [33921.32, 76856.94, -32563.23], "M": -1.43 },
+    { "n": "Pal 2", "p": [7358.716, 22024.34, 14163.96], "M": -1.42 },
+    { "n": "NGC 1851", "p": [1842.246, 9077.768, -7785.259], "M": -1.18 },
+    { "n": "M79 (NGC 1904)", "p": [1826.596, 11593.18, -5354.607], "M": -1.6 },
+    { "n": "NGC 2298", "p": [-1853.387, 8537.948, -6348.89], "M": -1.92 },
+    { "n": "NGC 2419", "p": [-26700.3, 58492.96, 51850.05], "M": -2.15 },
+    { "n": "Ko 2", "p": [-15357.77, 27066.63, 15350.13], "M": -0.35 },
+    { "n": "Pyxis", "p": [-22942.35, 21400.95, -23832.92], "M": -1.2 },
+    { "n": "NGC 2808", "p": [-3031.049, 2727.932, -8690.864], "M": -1.14 },
+    { "n": "E 3", "p": [-1370.796, 1140.573, -7901.267], "M": -0.83 },
+    { "n": "Pal 3", "p": [-81200.16, 44303.17, 115.7008], "M": -1.63 },
+    { "n": "NGC 3201", "p": [-3046.805, 1459.561, -3549.178], "M": -1.59 },
+    { "n": "Pal 4", "p": [-94242.43, 12708.58, 52654.97], "M": -1.41 },
+    { "n": "Ko 1", "p": [-47198.26, 142.4431, 10256.42], "M": -1.35 },
+    { "n": "NGC 4147", "p": [-18280.3, -806.5264, 6137.599], "M": -1.8 },
+    { "n": "NGC 4372", "p": [-1717.831, -193.8747, -5536.377], "M": -2.17 },
+    { "n": "Rup 106", "p": [-13109.48, -2233.192, -16510.43], "M": -1.68 },
+    {
+      "n": "M68 (NGC 4590)",
+      "p": [-9062.118, -1576.147, -4635.06],
+      "M": -2.23
+    },
+    { "n": "NGC 4833", "p": [-2089.579, -555.6554, -6235.777], "M": -1.85 },
+    { "n": "M53 (NGC 5024)", "p": [-16153.94, -5320.586, 5581.347], "M": -2.1 },
+    { "n": "NGC 5053", "p": [-15662.52, -5427.577, 5290.248], "M": -2.27 },
+    {
+      "n": "Omega Centauri (NGC 5139)",
+      "p": [-3265.448, -1299.27, -3832.59],
+      "M": -1.53
+    },
+    { "n": "M3 (NGC 5272)", "p": [-8096.838, -3870.396, 4847.808], "M": -1.5 },
+    { "n": "NGC 5286", "p": [-6529.787, -3271.543, -9140.508], "M": -1.69 },
+    { "n": "AM 4", "p": [-25033.76, -13928.13, -14702.31], "M": -1.3 },
+    { "n": "NGC 5466", "p": [-12002.56, -7315.961, 7642.992], "M": -1.98 },
+    { "n": "NGC 5634", "p": [-19909.08, -15224.46, -2623.801], "M": -1.88 },
+    { "n": "NGC 5694", "p": [-24021.11, -20085.63, -15638.21], "M": -1.98 },
+    { "n": "IC 4499", "p": [-1798.583, -1803.416, -18626.67], "M": -1.53 },
+    { "n": "NGC 5824", "p": [-18688.58, -19348.73, -17514.96], "M": -1.91 },
+    { "n": "Pal 5", "p": [-15213.85, -17515.04, -45.19314], "M": -1.41 },
+    { "n": "NGC 5897", "p": [-7601.26, -8853.546, -4481.693], "M": -1.9 },
+    { "n": "M5 (NGC 5904)", "p": [-4853.865, -5711.026, 272.346], "M": -1.29 },
+    { "n": "NGC 5927", "p": [-3004.135, -3845.515, -5956.273], "M": -0.49 },
+    { "n": "NGC 5946", "p": [-3962.122, -5427.222, -8197.978], "M": -1.29 },
+    { "n": "BH 176", "p": [-6998.493, -9914.031, -14489.41], "M": -4.06 },
+    { "n": "NGC 5986", "p": [-4534.943, -6854.8, -6372.285], "M": -1.59 },
+    { "n": "Lynga 7", "p": [-2083.257, -4047.533, -6578.565], "M": -0.67 },
+    { "n": "Pal 14", "p": [-33837.63, -65706.86, 19745.2], "M": -1.62 },
+    {
+      "n": "M80 (NGC 6093)",
+      "p": [-3998.345, -8293.14, -3903.469],
+      "M": -1.75
+    },
+    { "n": "M4 (NGC 6121)", "p": [-803.8654, -1796.79, -982.5199], "M": -1.16 },
+    { "n": "NGC 6101", "p": [-1880.699, -4315.113, -14662.97], "M": -1.98 },
+    { "n": "NGC 6144", "p": [-3149.622, -7351.364, -3904.784], "M": -1.76 },
+    { "n": "NGC 6139", "p": [-3083.795, -7236.228, -6335.393], "M": -1.65 },
+    { "n": "Terzan 3", "p": [-2595.217, -6163.838, -4744.676], "M": -0.74 },
+    {
+      "n": "M107 (NGC 6171)",
+      "p": [-2322.128, -5786.03, -1445.539],
+      "M": -1.02
+    },
+    { "n": "1636-283", "p": [-2514.379, -6854.563, -3947.515], "M": -1.5 },
+    {
+      "n": "M13 (NGC 6205)",
+      "p": [-1913.493, -5380.199, 4219.242],
+      "M": -1.53
+    },
+    { "n": "NGC 6229", "p": [-6451.207, -19558.11, 22496.94], "M": -1.47 },
+    {
+      "n": "M12 (NGC 6218)",
+      "p": [-1497.618, -4557.467, -163.208],
+      "M": -1.37
+    },
+    { "n": "FSR 1735", "p": [-1947.044, -6386.098, -7174.035], "M": -6.45 },
+    { "n": "NGC 6235", "p": [-3050.291, -10203.02, -4340.977], "M": -1.28 },
+    {
+      "n": "M10 (NGC 6254)",
+      "p": [-1188.501, -4224.747, -314.6122],
+      "M": -1.56
+    },
+    { "n": "NGC 6256", "p": [-2141.419, -7928.702, -6216.109], "M": -1.02 },
+    { "n": "Pal 15", "p": [-11700.73, -43553.68, -424.1766], "M": -2.07 },
+    {
+      "n": "M62 (NGC 6266)",
+      "p": [-1492.327, -5689.762, -3411.682],
+      "M": -1.18
+    },
+    {
+      "n": "M19 (NGC 6273)",
+      "p": [-1954.805, -7645.306, -3894.616],
+      "M": -1.74
+    },
+    { "n": "NGC 6284", "p": [-3333.048, -13487.19, -6409.098], "M": -1.26 },
+    { "n": "NGC 6287", "p": [-2055.46, -8424.193, -3628.782], "M": -2.1 },
+    { "n": "NGC 6293", "p": [-1832.674, -8295.772, -4251.055], "M": -1.99 },
+    { "n": "NGC 6304", "p": [-1012.349, -5036.284, -2901.895], "M": -0.45 },
+    { "n": "NGC 6316", "p": [-1725.425, -9006.91, -4904.945], "M": -0.45 },
+    { "n": "M92 (NGC 6341)", "p": [-1126.538, -5951.1, 5674.973], "M": -2.31 },
+    { "n": "NGC 6325", "p": [-1301.301, -7018.942, -3143.418], "M": -1.25 },
+    {
+      "n": "M9 (NGC 6333)",
+      "p": [-1326.949, -7372.596, -2508.792],
+      "M": -1.77
+    },
+    { "n": "NGC 6342", "p": [-1350.384, -7893.438, -2849.58], "M": -0.55 },
+    { "n": "NGC 6356", "p": [-2274.801, -14194.99, -4619.268], "M": -0.4 },
+    { "n": "NGC 6355", "p": [-1290.46, -8142.243, -4083.942], "M": -1.37 },
+    { "n": "NGC 6352", "p": [-557.5692, -3674.302, -4189.107], "M": -0.64 },
+    { "n": "IC 1257", "p": [-3544.684, -24554.13, -3087.03], "M": -1.7 },
+    { "n": "Terzan 2", "p": [-909.0368, -6377.583, -3840.584], "M": -0.69 },
+    { "n": "NGC 6366", "p": [-489.149, -3451.767, -309.9047], "M": -0.59 },
+    { "n": "Terzan 4", "p": [-783.2339, -6082.508, -3772.22], "M": -1.41 },
+    { "n": "HP 1", "p": [-893.6914, -7046.272, -4097.728], "M": -1 },
+    { "n": "NGC 6362", "p": [-362.2503, -2941.432, -6998.339], "M": -0.99 },
+    { "n": "Liller 1", "p": [-792.6185, -6800.584, -4512.628], "M": -0.33 },
+    { "n": "NGC 6380", "p": [-940.8711, -8410.138, -6869.813], "M": -0.75 },
+    { "n": "Terzan 1", "p": [-608.7168, -5742.539, -3397.456], "M": -1.03 },
+    { "n": "Ton 2", "p": [-665.4327, -6378.013, -5110.591], "M": -0.7 },
+    { "n": "NGC 6388", "p": [-726.3426, -6994.989, -6967.966], "M": -0.55 },
+    {
+      "n": "M14 (NGC 6402)",
+      "p": [-905.9978, -9240.773, -526.5812],
+      "M": -1.28
+    },
+    { "n": "NGC 6401", "p": [-903.105, -9648.205, -4296.108], "M": -1.02 },
+    { "n": "NGC 6397", "p": [-114.5913, -1357.633, -1853.025], "M": -2.02 },
+    { "n": "Pal 6", "p": [-369.6678, -5189.944, -2562.777], "M": -0.91 },
+    { "n": "NGC 6426", "p": [-1353.228, -20523.91, 1139.203], "M": -2.15 },
+    { "n": "Djorg 1", "p": [-627.3115, -11464.09, -7474.696], "M": -1.51 },
+    { "n": "Terzan 5", "p": [-325.6861, -6256.245, -2891.942], "M": -0.23 },
+    { "n": "NGC 6440", "p": [-386.5609, -7959.569, -2957.335], "M": -0.36 },
+    { "n": "NGC 6441", "p": [-395.0394, -9249.468, -6989.37], "M": -0.46 },
+    { "n": "Terzan 6", "p": [-233.9236, -5807.127, -3530.234], "M": -0.56 },
+    { "n": "NGC 6453", "p": [-380.6304, -9540.888, -6586.849], "M": -1.5 },
+    { "n": "UKS 1", "p": [-172.2423, -7115.503, -3190.603], "M": -0.64 },
+    { "n": "NGC 6496", "p": [-33.14243, -8091.95, -7887.284], "M": -0.46 },
+    { "n": "Terzan 9", "p": [45.51719, -6334.975, -3205.623], "M": -1.05 },
+    { "n": "Djorg 2", "p": [44.20396, -5571.359, -2940.748], "M": -0.65 },
+    { "n": "NGC 6517", "p": [84.15453, -10470.35, -1650.672], "M": -1.23 },
+    { "n": "Terzan 10", "p": [81.98326, -5209.139, -2549.147], "M": -1 },
+    { "n": "NGC 6522", "p": [103.747, -6665.304, -3853.953], "M": -1.34 },
+    { "n": "NGC 6535", "p": [113.9826, -6798.953, -35.32434], "M": -1.79 },
+    { "n": "NGC 6528", "p": [144.0137, -6836.201, -3956.718], "M": -0.11 },
+    { "n": "NGC 6539", "p": [162.8657, -7730.02, -1029.692], "M": -0.63 },
+    { "n": "NGC 6540", "p": [125.696, -4688.092, -2469.008], "M": -1.35 },
+    { "n": "NGC 6544", "p": [87.10097, -2717.587, -1267.728], "M": -1.4 },
+    { "n": "NGC 6541", "p": [190.1167, -5417.572, -5183.027], "M": -1.81 },
+    { "n": "2MS-GC01", "p": [123.5563, -3384.283, -1221.213], "M": -6.11 },
+    { "n": "ESO-SC06", "p": [585.5775, -14739.99, -15503.22], "M": -1.8 },
+    { "n": "NGC 6553", "p": [218.7853, -5392.512, -2621.63], "M": -0.18 },
+    { "n": "2MS-GC02", "p": [192.0108, -4577.261, -1738.336], "M": -1.08 },
+    { "n": "NGC 6558", "p": [282.4833, -6285.318, -3895.508], "M": -1.32 },
+    { "n": "IC 1276", "p": [250.8859, -5351.452, -677.5111], "M": -0.75 },
+    { "n": "Terzan 12", "p": [236.7615, -4420.49, -1855.59], "M": -0.5 },
+    { "n": "NGC 6569", "p": [551.1267, -9244.721, -5748.165], "M": -0.76 },
+    { "n": "BH 261", "p": [351.0142, -5694.179, -3114.983], "M": -1.3 },
+    { "n": "GLIMPSE02", "p": [424.3501, -5243.171, -1605.953], "M": -0.33 },
+    { "n": "NGC 6584", "p": [671.5038, -8244.004, -10669.37], "M": -1.5 },
+    { "n": "NGC 6624", "p": [702.9169, -6780.237, -3993.031], "M": -0.44 },
+    {
+      "n": "M28 (NGC 6626)",
+      "p": [533.4325, -4961.369, -2313.065],
+      "M": -1.32
+    },
+    { "n": "NGC 6638", "p": [1141.756, -8407.306, -4046.43], "M": -0.95 },
+    {
+      "n": "M69 (NGC 6637)",
+      "p": [1014.903, -7364.755, -4708.541],
+      "M": -0.64
+    },
+    { "n": "NGC 6642", "p": [1030.841, -7357.723, -3226.651], "M": -1.26 },
+    { "n": "NGC 6652", "p": [1303.45, -8285.689, -5445.032], "M": -0.81 },
+    { "n": "M22 (NGC 6656)", "p": [462.6796, -2888.686, -1296.696], "M": -1.7 },
+    { "n": "Pal 8", "p": [2168.434, -11844.46, -4341.275], "M": -0.37 },
+    {
+      "n": "M70 (NGC 6681)",
+      "p": [1426.014, -7473.181, -4808.124],
+      "M": -1.62
+    },
+    { "n": "GLIMPSE01", "p": [887.7685, -4103.636, -109.7396], "M": -5.91 },
+    { "n": "NGC 6712", "p": [1565.336, -6638.441, -1044.427], "M": -1.02 },
+    { "n": "M54 (NGC 6715)", "p": [5433.618, -22182.1, -13441.74], "M": -1.49 },
+    { "n": "NGC 6717", "p": [1559.625, -6361.558, -2740.101], "M": -1.26 },
+    { "n": "NGC 6723", "p": [1793.798, -6747.215, -5191.087], "M": -1.1 },
+    { "n": "NGC 6749", "p": [2217.866, -7577.757, 262.0407], "M": -1.6 },
+    { "n": "NGC 6752", "p": [608.9197, -1906.031, -3463.562], "M": -1.54 },
+    { "n": "NGC 6760", "p": [2261.785, -7044.616, 133.0828], "M": -0.4 },
+    { "n": "M56 (NGC 6779)", "p": [2665.284, -7675.987, 4726.044], "M": -1.98 },
+    { "n": "Terzan 7", "p": [6239.689, -17686.04, -12965.74], "M": -0.32 },
+    { "n": "Pal 10", "p": [1867.708, -5271.686, 1879.094], "M": -0.1 },
+    { "n": "Arp 2", "p": [9318.302, -22852.28, -14453.46], "M": -1.75 },
+    {
+      "n": "M55 (NGC 6809)",
+      "p": [1956.809, -4196.621, -2778.357],
+      "M": -1.94
+    },
+    { "n": "Terzan 8", "p": [9364.47, -19690.44, -14706.57], "M": -2.16 },
+    { "n": "Pal 11", "p": [5881.346, -11894.77, -1866.592], "M": -0.4 },
+    { "n": "M71 (NGC 6838)", "p": [1803.761, -3329.911, 1287.688], "M": -0.78 },
+    { "n": "M75 (NGC 6864)", "p": [10136.31, -16528.3, -7802.608], "M": -1.29 },
+    { "n": "NGC 6934", "p": [9640.255, -12098.91, 2010.419], "M": -1.47 },
+    {
+      "n": "M72 (NGC 6981)",
+      "p": [11394.69, -12064.12, -3690.279],
+      "M": -1.42
+    },
+    { "n": "NGC 7006", "p": [28159.1, -27795.4, 11485.69], "M": -1.52 },
+    { "n": "M15 (NGC 7078)", "p": [8064.787, -6189.885, 2191.923], "M": -2.37 },
+    { "n": "M2 (NGC 7089)", "p": [9226.969, -6861.905, -165.2312], "M": -1.65 },
+    { "n": "M30 (NGC 7099)", "p": [6106.365, -4261.1, -3188.312], "M": -2.27 },
+    { "n": "Pal 12", "p": [14793.86, -9731.863, -6887.13], "M": -0.85 },
+    { "n": "Pal 13", "p": [24675.09, -5839.689, 5747.87], "M": -1.88 },
+    { "n": "NGC 7492", "p": [24691.54, -5650.148, -7077.675], "M": -1.78 }
+  ]
+}

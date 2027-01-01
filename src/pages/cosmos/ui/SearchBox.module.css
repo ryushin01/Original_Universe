@@ -1,0 +1,97 @@
+/* 찾기 칸과 결과 목록 */
+.search {
+  position: relative;
+  width: 288px;
+  margin-top: 12px;
+}
+
+.search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgb(150 190 255 / 11%);
+  border-radius: 999px;
+  background: rgb(9 17 33 / 66%);
+  backdrop-filter: blur(18px);
+  font: 400 13px/19.5px var(--ui);
+  color: #e9f1ff;
+}
+
+.search input::placeholder {
+  color: #8ea4c6;
+}
+
+.search input:focus-visible {
+  outline: 2px solid #9fd4ff;
+  outline-offset: 1px;
+}
+
+.search ul,
+.none {
+  position: absolute;
+  z-index: 15;
+  top: 52px;
+  inset-inline: 0;
+  margin: 0;
+  border: 1px solid rgb(150 190 255 / 11%);
+  border-radius: 16px;
+  background: rgb(6 12 24 / 92%);
+  backdrop-filter: blur(22px);
+}
+
+.search ul {
+  padding: 4px 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.search li {
+  padding: 6px 16px;
+  font-size: 13px;
+  line-height: 19.5px;
+  cursor: pointer;
+}
+
+.search li[aria-selected='true'] {
+  background: rgb(255 255 255 / 7%);
+}
+
+.search small {
+  font-size: 11px;
+  color: #8296ba;
+}
+
+.none {
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 19.5px;
+}
+
+@media (width <= 767px) {
+  .search {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  /* 16px보다 작으면 iOS가 누를 때 화면을 확대함 */
+  .search input {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .search ul,
+  .none {
+    top: 48px;
+    width: calc(100vw - 32px);
+  }
+
+  /* 화면 키보드가 올라와도 결과가 가리지 않게 보이는 높이 안에서 스크롤 */
+  .search ul {
+    max-height: calc(var(--visible, 100dvh) - 150px);
+    overflow-y: auto;
+  }
+
+  .search li {
+    padding: 12px 16px;
+  }
+}
