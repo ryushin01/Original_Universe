@@ -13,6 +13,9 @@ import {
 } from 'solid-js'
 import { locale, syncLocale } from '@/shared/i18n'
 import { clamp, distance as gapOf } from '@/shared/lib'
+import { CITIES, makeFilm } from '../model/film'
+import type { City } from '../model/film'
+import { julianDay } from '../model/planets'
 import { makeIndex, search } from '../model/search'
 import { SIGNS } from '../model/signs'
 import type { Thing } from '../model/things'
@@ -20,6 +23,8 @@ import { formatDistance } from '../model/units'
 import { Card, CraftList, SignCard } from './Card'
 import { CosmosEngine } from './scene/CosmosEngine'
 import type { CosmosInfo } from './scene/CosmosEngine'
+import { CityPicker } from './film/CityPicker'
+import { Film } from './film/Film'
 import { ScaleBar } from './ScaleBar'
 import { SearchBox } from './SearchBox'
 import { TERRANOVA, TopBar } from './TopBar'
@@ -79,7 +84,13 @@ export function CosmosPage() {
   const [limit, setLimit] = createSignal(11)
   const [say, setSay] = createSignal('')
   const [flash, setFlash] = createSignal(false)
+  const [trip, setTrip] = createSignal<{
+    city: City
+    film: ReturnType<typeof makeFilm>
+  }>()
+  const [cities, setCities] = createSignal(false)
   const warp = createWarp()
+  let filmTime = 0
   let nebula = 0
 
   const catalog = () => (state() === 'ready' ? engine?.catalog : undefined)
@@ -119,6 +130,29 @@ export function CosmosPage() {
     engine?.select(undefined)
     setSign(i)
     setZodiac(true)
+  }
+
+  /** 여행 영상을 처음부터. 영상이 도는 동안 3D 카메라는 시간표를 따름 */
+  const play = (city: City) => {
+    const all = catalog()
+    const m31 = all?.galaxies.find((g) => g.id === 'm31')
+    const orion = all?.nebulae.find((n) => n.id === 'orion')
+    if (!m31 || !orion) return
+    close()
+    setCities(false)
+    setZodiac(false)
+    filmTime = 0
+    const film = makeFilm(city, julianDay(Date.now()), {
+      m31: m31.at(),
+      orion: orion.at(),
+    })
+    setTrip({ city, film })
+    engine?.setFilm(() => film.poseAt(filmTime))
+  }
+  const stopFilm = () => {
+    setTrip(undefined)
+    engine?.setFilm(undefined)
+    stage?.focus()
   }
 
   /** 테라노바가 열리는지 먼저 보고, 열리면 광속으로 떠남. 안 열리면 이 자리에 머묾 */
@@ -193,7 +227,7 @@ export function CosmosPage() {
     syncLocale()
     void start()
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !open()) return
+      if (event.key !== 'Escape' || !open() || cities()) return
       close()
       stage?.focus()
     }
@@ -299,130 +333,148 @@ export function CosmosPage() {
         <canvas ref={canvas} aria-hidden="true" />
       </div>
       <div ref={layer} class={styles.labels} />
-      <div class={styles.top}>
-        <div class={styles.intro} data-ui>
-          <TopBar
-            onBack={() => void backToEarth()}
-            onFilm={() => {}}
-            onPhoto={() => void photo()}
-            shareUrl={shareUrl}
-            onSay={setSay}
-            places={places()}
-          />
-          <h1>{t('page.title')}</h1>
-          <p>{t('page.lead')}</p>
-          <SearchBox
-            find={(query) => search(index(), query)}
-            onPick={warpTo}
-            disabled={!ready()}
-          />
-        </div>
-        <Show when={info()}>
-          {(now) => (
-            <div class={styles.info} data-ui>
-              <span>{t('info.distance')}</span>
-              <b>{formatDistance(now().distance, locale())}</b>
-              <small>
-                {t('info.fromSun', {
-                  d: formatDistance(now().fromSun, locale()),
-                })}
-              </small>
-              <small class={styles.count}>
-                {t('info.loaded', {
-                  n: now().stars.toLocaleString('en-US'),
-                  t: now().tiles,
-                })}
-              </small>
-              <For each={now().credits}>
-                {(credit) => (
-                  <a
-                    href={credit.src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {pick(credit.what)}: {credit.credit}
-                  </a>
-                )}
-              </For>
-            </div>
-          )}
-        </Show>
-      </div>
-
-      <div class={styles.bottom} data-ui data-hidden={open()}>
-        <div class={styles.tools}>
-          <button type="button" class={styles.film} disabled={!ready()}>
-            <StarIcon /> {t('tool.film')}
-          </button>
-          <button
-            type="button"
-            disabled={!ready()}
-            onClick={() =>
-              visit(
-                catalog()?.nebulae.find(
-                  (n) => n.id === TOUR_NEBULAE[nebula++ % TOUR_NEBULAE.length],
-                ),
-              )
-            }
-          >
-            {t('tool.nebulae')}
-          </button>
-          <button
-            type="button"
-            disabled={!ready()}
-            onClick={() => visit(catalog()?.made)}
-          >
-            {t('tool.made')}
-          </button>
-          <button
-            type="button"
-            disabled={!ready()}
-            aria-pressed={craft()}
-            onClick={() => {
-              if (craft()) return setCraft(false)
-              setCraft(true)
-              nextCraft()
-            }}
-          >
-            {t('tool.craft')}
-          </button>
-          <button
-            type="button"
-            disabled={!ready()}
-            aria-pressed={zodiac()}
-            onClick={() => {
-              setZodiac(!zodiac())
-              if (!zodiac()) setSign(-1)
-            }}
-          >
-            <span aria-hidden="true">♈︎ </span>
-            {t('tool.zodiac')}
-          </button>
-          <label class={styles.faint} style={{ '--share': (limit() - 4) / 7 }}>
-            <span>{t('tool.faint')}</span>
-            <input
-              type="range"
-              min={4}
-              max={11}
-              step={0.5}
-              value={limit()}
-              aria-valuetext={faint()}
-              onInput={(event) => setLimit(Number(event.currentTarget.value))}
+      <Show when={!trip()}>
+        <div class={styles.top}>
+          <div class={styles.intro} data-ui>
+            <TopBar
+              onBack={() => void backToEarth()}
+              onFilm={() => play(CITIES[0])}
+              onPhoto={() => void photo()}
+              shareUrl={shareUrl}
+              onSay={setSay}
+              places={places()}
             />
-          </label>
+            <h1>{t('page.title')}</h1>
+            <p>{t('page.lead')}</p>
+            <SearchBox
+              find={(query) => search(index(), query)}
+              onPick={warpTo}
+              disabled={!ready()}
+            />
+          </div>
+          <Show when={info()}>
+            {(now) => (
+              <div class={styles.info} data-ui>
+                <span>{t('info.distance')}</span>
+                <b>{formatDistance(now().distance, locale())}</b>
+                <small>
+                  {t('info.fromSun', {
+                    d: formatDistance(now().fromSun, locale()),
+                  })}
+                </small>
+                <small class={styles.count}>
+                  {t('info.loaded', {
+                    n: now().stars.toLocaleString('en-US'),
+                    t: now().tiles,
+                  })}
+                </small>
+                <For each={now().credits}>
+                  {(credit) => (
+                    <a
+                      href={credit.src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {pick(credit.what)}: {credit.credit}
+                    </a>
+                  )}
+                </For>
+              </div>
+            )}
+          </Show>
         </div>
-        <ScaleBar
-          position={info()?.position ?? 7}
-          onGo={(i) => {
-            close()
-            engine?.goStop(i)
-          }}
-          onSlide={(position) => {
-            if (open()) close()
-            engine?.slide(position)
-          }}
-        />
-      </div>
+
+        <div class={styles.bottom} data-ui data-hidden={open()}>
+          <div class={styles.tools}>
+            <button
+              type="button"
+              class={styles.film}
+              disabled={!ready()}
+              onClick={() => play(CITIES[0])}
+            >
+              <StarIcon /> {t('tool.film')}
+            </button>
+            <button
+              type="button"
+              disabled={!ready()}
+              onClick={() => setCities(true)}
+            >
+              {t('tool.street')}
+            </button>
+            <button
+              type="button"
+              disabled={!ready()}
+              onClick={() =>
+                visit(
+                  catalog()?.nebulae.find(
+                    (n) =>
+                      n.id === TOUR_NEBULAE[nebula++ % TOUR_NEBULAE.length],
+                  ),
+                )
+              }
+            >
+              {t('tool.nebulae')}
+            </button>
+            <button
+              type="button"
+              disabled={!ready()}
+              onClick={() => visit(catalog()?.made)}
+            >
+              {t('tool.made')}
+            </button>
+            <button
+              type="button"
+              disabled={!ready()}
+              aria-pressed={craft()}
+              onClick={() => {
+                if (craft()) return setCraft(false)
+                setCraft(true)
+                nextCraft()
+              }}
+            >
+              {t('tool.craft')}
+            </button>
+            <button
+              type="button"
+              disabled={!ready()}
+              aria-pressed={zodiac()}
+              onClick={() => {
+                setZodiac(!zodiac())
+                if (!zodiac()) setSign(-1)
+              }}
+            >
+              <span aria-hidden="true">♈︎ </span>
+              {t('tool.zodiac')}
+            </button>
+            <label
+              class={styles.faint}
+              style={{ '--share': (limit() - 4) / 7 }}
+            >
+              <span>{t('tool.faint')}</span>
+              <input
+                type="range"
+                min={4}
+                max={11}
+                step={0.5}
+                value={limit()}
+                aria-valuetext={faint()}
+                onInput={(event) => setLimit(Number(event.currentTarget.value))}
+              />
+            </label>
+          </div>
+          <ScaleBar
+            position={info()?.position ?? 7}
+            onGo={(i) => {
+              close()
+              engine?.goStop(i)
+            }}
+            onSlide={(position) => {
+              if (open()) close()
+              engine?.slide(position)
+            }}
+          />
+        </div>
+      </Show>
 
       <Show when={list() && catalog()}>
         {(all) => (
@@ -458,6 +510,25 @@ export function CosmosPage() {
           onEarth={() => engine?.faceSign(sign())}
           onAround={() => engine?.circleSign(sign())}
         />
+      </Show>
+
+      <Show when={trip()} keyed>
+        {(now) => (
+          <Film
+            city={now.city}
+            film={now.film}
+            onTime={(seconds) => (filmTime = seconds)}
+            onStop={stopFilm}
+            onExplore={stopFilm}
+            onCities={() => {
+              stopFilm()
+              setCities(true)
+            }}
+          />
+        )}
+      </Show>
+      <Show when={cities()}>
+        <CityPicker onPick={play} onClose={() => setCities(false)} />
       </Show>
 
       <Show when={state() !== 'ready'}>

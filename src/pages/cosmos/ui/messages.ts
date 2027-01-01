@@ -256,5 +256,40 @@ export const MESSAGES = {
     'Lines: d3-celestial (© 2015 Olaf Frohn, BSD-3), stars: HYG 4.1 (CC BY-SA 4.0)',
   ],
 
+  'film.label': [
+    '우주 한 바퀴: 길거리에서 우주의 끝까지',
+    'A journey from a street to the edge of the universe',
+  ],
+  'film.soundOff': ['소리 끄기', 'Turn the sound off'],
+  'film.soundOn': ['소리 켜기', 'Turn the sound on'],
+  'film.stop': ['그만 보기', 'Stop'],
+  'film.start': [
+    '떨어진 곳. 여기서 시작합니다',
+    'from home. This is where we start',
+  ],
+  'film.from': ['{name}에서', 'from {name}'],
+  'film.timeline': ['시간 막대', 'Timeline'],
+  'film.slow': ['느리게', 'Slow'],
+  'film.back': ['이전 장', 'Back'],
+  'film.next': ['다음 장', 'Next'],
+  'film.pause': ['멈춤', 'Pause'],
+  'film.play': ['이어 보기', 'Play'],
+  'film.endTitle': ['우리는 이만큼 작습니다', 'That’s how small we are.'],
+  'film.endWords': [
+    '은하 수천억 개 가운데 하나, 그 안의 별 수천억 개 가운데 하나, 그 곁의 행성 하나, 그 위의 길 하나. 그리고 누군가 고개를 들어 궁금해할 수 있다고 우리가 아는 유일한 곳입니다.',
+    'One street, on one planet, round one star out of hundreds of billions, in one galaxy out of hundreds of billions. And it’s the only place we know of where somebody can look up and wonder about it.',
+  ],
+  'film.explore': ['직접 둘러보기', 'Explore it yourself'],
+  'film.again': ['다시 보기', 'Watch it again'],
+  'film.sources': [
+    '거리 사진: 서울연구원(CC BY 4.0). 지도: © OpenStreetMap 기여자(ODbL). 위성: Sentinel-2 cloudless 2016 by EOX(CC BY 4.0, 수정된 코페르니쿠스 센티널 자료 포함). 지구: NASA 블루 마블·블랙 마블.',
+    'Street: The Seoul Institute (CC BY 4.0). Maps: © OpenStreetMap contributors (ODbL). Satellites: Sentinel-2 cloudless 2016 by EOX (CC BY 4.0, contains modified Copernicus Sentinel data). Earth: NASA Blue Marble and Black Marble.',
+  ],
+  'city.title': ['내 도시에서 떠나기', 'Start from your city'],
+  'city.lead': [
+    '고른 도시의 하늘에서 떠올라 달과 우리 은하를 지나 볼 수 있는 모든 것의 끝까지 갔다가 지구로 돌아옵니다.',
+    'Rise from above the city you choose, past the Moon and the Milky Way to the edge of everything we can see. Then come back to Earth.',
+  ],
+
   'warp.to': ['광속 이동 → {name}', 'WARP → {name}'],
 } as const satisfies Record<string, readonly [string, string]>

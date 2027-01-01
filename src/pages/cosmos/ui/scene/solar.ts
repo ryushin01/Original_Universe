@@ -48,6 +48,7 @@ import {
   MADE_VERTEX,
   PLANET_FRAGMENT,
   PLANET_VERTEX,
+  RIM_FRAGMENT,
   RING_FRAGMENT,
   RING_VERTEX,
 } from './shaders'
@@ -177,6 +178,8 @@ interface Body {
   mesh: Mesh<SphereGeometry, ShaderMaterial>
   line: Line<BufferGeometry, LineBasicMaterial>
   ring?: Mesh<RingGeometry, ShaderMaterial>
+  /** 지구의 푸른 공기 테두리 */
+  rim?: Mesh<PlaneGeometry, ShaderMaterial>
   /** 자전축을 세우는 회전 */
   pole: Quaternion
   asked: boolean
@@ -227,6 +230,9 @@ export class SolarSystem {
         plain(PLANET_VERTEX, PLANET_FRAGMENT, {
           uMap: { value: null },
           uHasMap: { value: 0 },
+          uNight: { value: null },
+          uCloud: { value: null },
+          uEarth: { value: 0 },
           uAlpha: { value: 0 },
           uColor: { value: new Color(planet.color) },
           uSun: { value: new Vector3() },
@@ -262,7 +268,16 @@ export class SolarSystem {
           ),
         )
       }
+      if (planet.id === 'earth')
+        body.rim = new Mesh(
+          new PlaneGeometry(2, 2),
+          glow(DISC_VERTEX, RIM_FRAGMENT, {
+            uAlpha: { value: 0 },
+            uSun2: { value: new Vector3() },
+          }),
+        )
       for (const [object, order] of [
+        [body.rim, 45],
         [line, 40],
         [mesh, 43],
         [body.ring, 44],
@@ -314,6 +329,21 @@ export class SolarSystem {
     loader.load(textureUrl(body.planet.map), (texture) =>
       wear(texture, body.mesh.material),
     )
+    if (body.planet.id === 'earth') {
+      const { uniforms } = body.mesh.material
+      // 밤 불빛과 구름이 다 와야 지구 전용 그리기를 켬
+      Promise.all([
+        loader.loadAsync(textureUrl('earth-lights')),
+        loader.loadAsync(textureUrl('earth-clouds')),
+      ])
+        .then(([night, cloud]) => {
+          night.colorSpace = SRGBColorSpace
+          uniforms.uNight.value = night
+          uniforms.uCloud.value = cloud
+          uniforms.uEarth.value = 1
+        })
+        .catch(() => {})
+    }
     const ring = body.ring
     if (ring)
       loader.load(textureUrl('saturn-ring'), (texture) =>
@@ -321,13 +351,14 @@ export class SolarSystem {
       )
   }
 
-  update(frame: Frame, jd: number) {
+  update(frame: Frame, jd: number, camera: PerspectiveCamera) {
     this.views = []
     const show = frame.fromSun < 0.02
     this.dots.visible = show
     if (!show) {
-      for (const { mesh, line, ring } of this.bodies) {
+      for (const { mesh, line, ring, rim } of this.bodies) {
         mesh.visible = line.visible = false
+        if (rim) rim.visible = false
         if (ring) ring.visible = false
       }
       return
@@ -368,6 +399,7 @@ export class SolarSystem {
       mesh.visible = px > 0.7
       if (!mesh.visible) {
         if (ring) ring.visible = false
+        if (body.rim) body.rim.visible = false
         return
       }
       this.dress(body)
@@ -382,6 +414,18 @@ export class SolarSystem {
       const sun = normalize([-at[0], -at[1], -at[2]])
       mesh.material.uniforms.uSun.value.set(...sun)
       mesh.material.uniforms.uAlpha.value = smoothstep(0.7, 2, px)
+      if (body.rim) {
+        const { uniforms } = body.rim.material
+        body.rim.visible = true
+        body.rim.position.copy(mesh.position)
+        body.rim.quaternion.copy(camera.quaternion)
+        body.rim.scale.setScalar(mesh.scale.x * 1.25)
+        // 해의 방향을 화면 축으로 (x 오른쪽, y 위, z 카메라 쪽)
+        uniforms.uSun2.value
+          .set(...sun)
+          .applyQuaternion(camera.quaternion.clone().invert())
+        uniforms.uAlpha.value = smoothstep(4, 20, px)
+      }
       if (ring) {
         ring.visible = true
         ring.position.copy(mesh.position)

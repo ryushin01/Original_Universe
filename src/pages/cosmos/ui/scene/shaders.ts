@@ -213,7 +213,8 @@ void main() {
 }`
 export const PLANET_FRAGMENT = /* glsl */ `
 uniform sampler2D uMap;
-uniform float uHasMap, uAlpha;
+uniform sampler2D uNight, uCloud;
+uniform float uHasMap, uAlpha, uEarth;
 uniform vec3 uColor, uSun, uAir;
 varying vec2 vUv;
 varying vec3 vNormal1;
@@ -222,7 +223,11 @@ void main() {
   vec3 n = normalize(vNormal1);
   float face = max(0.0, -dot(n, vWorld)), day = dot(n, uSun);
   vec3 base = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : uColor;
-  vec3 color = base * (0.16 + 1.05 * smoothstep(-0.12, 0.85, day));
+  float cloud = uEarth > 0.5 ? texture2D(uCloud, vUv).r : 0.0;
+  base = mix(base, vec3(0.95), cloud * 0.9);
+  float lit = smoothstep(-0.12, 0.85, day);
+  vec3 color = base * ((uEarth > 0.5 ? 0.05 : 0.16) + 1.05 * lit);
+  if (uEarth > 0.5) color += texture2D(uNight, vUv).rgb * vec3(1.0, 0.78, 0.45) * 1.5 * (1.0 - smoothstep(-0.16, 0.08, day)) * (1.0 - cloud * 0.7);
   color += uAir * pow(1.0 - face, 3.0) * smoothstep(-0.3, 0.5, day);
   gl_FragColor = vec4(color, uAlpha * smoothstep(0.0, max(0.02, fwidth(face) * 1.6), face));
   #include <colorspace_fragment>
@@ -309,4 +314,17 @@ void main() {
   float r = length(vAt), k = fract(r * 2.4 - uTime * 0.16);
   float line = exp(-pow((k - 0.5) / 0.06, 2.0)), fade = smoothstep(1.35, 1.6, r) * smoothstep(3.3, 1.9, r);
   gl_FragColor = vec4(vec3(0.45, 0.95, 0.92) * (0.12 + line), uAlpha * fade * (0.05 + 0.5 * line));
+}`
+
+/** 지구를 두르는 얇은 푸른 공기: 카메라를 보는 판 위에 원반 가장자리부터 옅어지는 빛 */
+export const RIM_FRAGMENT = /* glsl */ `
+uniform float uAlpha;
+uniform vec3 uSun2;
+varying vec2 vAt;
+void main() {
+  float r = length(vAt) * 1.25;
+  float glow = r < 1.0 ? smoothstep(0.9, 1.0, r) * 0.5 : exp(-(r - 1.0) * 26.0);
+  vec2 side = vAt / max(length(vAt), 1e-4);
+  float lit = smoothstep(-0.55, 0.45, dot(side, uSun2.xy) + uSun2.z * 0.6);
+  gl_FragColor = vec4(vec3(0.16, 0.42, 1.0) * glow * (0.12 + lit) * uAlpha, 1.0);
 }`

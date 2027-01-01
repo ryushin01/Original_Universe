@@ -748,7 +748,7 @@ export class CosmosEngine {
     this.pictures.update(frame, this.camera)
     this.sun.update(frame, this.camera)
     this.visited.update(frame, this.camera)
-    this.solar.update(frame, jd)
+    this.solar.update(frame, jd, this.camera)
     this.made?.update(frame)
     this.zodiac.update(frame)
   }
