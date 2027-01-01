@@ -58,10 +58,12 @@ export const MESSAGES = {
     '소행성·폭풍·초신성 대응',
     'Asteroids, storms, supernovae',
   ],
+  'explore.weather': ['날씨 지구본', 'Weather globe'],
+  'explore.weatherNote': ['열흘의 세계 예보', 'Ten days of world weather'],
   'explore.terranova': ['테라노바', 'TerraNova'],
   'explore.terranovaNote': [
-    '지구의 재해와 날씨',
-    'Disasters and weather on Earth',
+    '지구의 재해 일으키고 막기',
+    'Raise and stop disasters on Earth',
   ],
   'explore.voyage': ['우주 여행 영상', 'Journey film'],
   'explore.voyageNote': [

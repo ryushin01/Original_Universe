@@ -29,7 +29,7 @@ import { CityPicker } from './film/CityPicker'
 import { Film } from './film/Film'
 import { ScaleBar } from './ScaleBar'
 import { SearchBox } from './SearchBox'
-import { TERRANOVA, TopBar } from './TopBar'
+import { TopBar, WEATHER } from './TopBar'
 import { createWarp } from './warp/Warp'
 import { pick, t } from './i18n'
 import { StarIcon } from './icons'
@@ -158,9 +158,9 @@ export function CosmosPage() {
     stage?.focus()
   }
 
-  /** 테라노바가 열리는지 먼저 보고, 열리면 광속으로 떠남. 안 열리면 이 자리에 머묾 */
+  /** 테라노바의 날씨 지구본이 열리는지 먼저 보고, 열리면 광속으로 떠남. 안 열리면 이 자리에 머묾 */
   const backToEarth = async () => {
-    const reachable = await fetch(TERRANOVA, {
+    const reachable = await fetch(WEATHER, {
       method: 'HEAD',
       signal: AbortSignal.timeout(4000),
     })
@@ -168,8 +168,8 @@ export function CosmosPage() {
       .catch(() => false)
     if (!reachable) return setSay(t('nav.unreachable'))
     warp.go(
-      t('explore.terranova'),
-      () => window.location.assign(`${TERRANOVA}?from=cosmos`),
+      t('explore.weather'),
+      () => window.location.assign(`${WEATHER}?from=cosmos`),
       true,
     )
   }
@@ -218,7 +218,16 @@ export function CosmosPage() {
       const wanted = new URLSearchParams(window.location.search)
       const go = wanted.get('go')
       const at = Number(wanted.get('at'))
-      if (go) visit(index().find((entry) => entry.thing.key === go)?.thing)
+      // 테라노바에서 떠나왔으면 지구 곁에 내려, 빛줄기가 걷히며 시작. 새로 고쳐도 되풀이되지 않게 주소를 정리
+      if (wanted.get('from') === 'earth') {
+        const earth = index().find((e) => e.thing.key === 'planet:earth')
+        if (earth) engine.jumpNear(earth.thing)
+        // 정보 창을 열지 않으므로 고른 표시도 지움
+        engine.select(undefined)
+        window.history.replaceState(null, '', window.location.pathname)
+        warp.land(t('explore.cosmos'))
+      } else if (go)
+        visit(index().find((entry) => entry.thing.key === go)?.thing)
       else if (wanted.has('at') && Number.isFinite(at))
         engine.slide(clamp(at, 0, 8))
     } catch {
