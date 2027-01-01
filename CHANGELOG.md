@@ -4,9 +4,10 @@
 
 의존성을 올렸습니다(Dependabot #88~#91을 ryushin01 커밋으로 다시 만듦). 화면과 동작은 그대로입니다.
 
-- 의존성: solid-js 1.9.21, `@lhci/cli` 0.17.0, `@playwright/test` 1.66.0, `@testing-library/user-event` 14.6.15, jsdom 31.3.0, typescript-eslint 8.75.0, Vite 8.4.2
+- 의존성: solid-js 1.9.21, `@lhci/cli` 0.17.0, `@testing-library/user-event` 14.6.15, jsdom 31.3.0, typescript-eslint 8.75.0, Vite 8.4.2
 - 보안: `minimatch` 11.0.31, `glob` 14.0.9로 덮어쓰기 하한을 올림
 - 보안: 새로 알려진 경고에 맞춰 `ws` 8.23.4 이상으로 덮어씀
+- 제외: Playwright 1.66은 모바일 신화 화면의 시각 기준 이미지와 달라(조작 단추 1,114화소) 이번에 올리지 않고 1.65.2를 유지
 
 ## 1.23.2 - 2026-12-23
 
