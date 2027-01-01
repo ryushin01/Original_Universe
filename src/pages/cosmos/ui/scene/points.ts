@@ -367,4 +367,45 @@ export class DeepField {
       material.uniforms.uPixel.value = frame.pixel
     }
   }
+
+  /** 누른 자리의 은하 점. 이름이 없으면 목록 번호로 부름 */
+  pick(
+    toScreen: (x: number, y: number, z: number) => [number, number] | null,
+    at: [number, number],
+    camera: Vec3,
+    reach = 12,
+  ): Thing | undefined {
+    let found: Thing | undefined
+    let least = reach
+    for (const [points, label, name] of [
+      [this.near, '2MRS', '2MASS'],
+      [this.far, 'SDSS', 'Sloan'],
+    ] as const) {
+      if (!points?.visible) continue
+      const position = points.geometry.getAttribute('position')
+      const data = points.geometry.getAttribute('data')
+      for (let i = 0; i < position.count; i++) {
+        const p: Vec3 = [position.getX(i), position.getY(i), position.getZ(i)]
+        const screen = toScreen(
+          p[0] - camera[0],
+          p[1] - camera[1],
+          p[2] - camera[2],
+        )
+        if (!screen) continue
+        const gap = Math.hypot(screen[0] - at[0], screen[1] - at[1])
+        if (gap >= least) continue
+        least = gap
+        found = {
+          key: `galaxy:${label}-${i}`,
+          id: `${label}-${i}`,
+          kind: 'galaxy',
+          name: { ko: `${label} 은하 ${i + 1}`, en: `${name} galaxy ${i + 1}` },
+          at: () => p,
+          r: 15000,
+          M: -15 - data.getX(i) * 10.2,
+        }
+      }
+    }
+    return found
+  }
 }

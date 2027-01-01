@@ -207,7 +207,7 @@ export class SolarSystem {
   private readonly bodies: Body[]
   private readonly dots: Points<BufferGeometry, ShaderMaterial>
 
-  constructor(private readonly group: Group) {
+  constructor(group: Group) {
     const up = new Vector3(0, 1, 0)
     this.bodies = PLANETS.map((planet) => {
       const line = new Line(
