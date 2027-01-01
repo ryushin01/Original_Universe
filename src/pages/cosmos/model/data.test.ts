@@ -28,6 +28,7 @@ describe('우주 지도 자료', () => {
   it('우주선 100대와 이름난 곳이 모두 두 언어 이름과 소개를 갖는다', async () => {
     const catalog = await loadCatalog(() => 2461406)
     expect(catalog.craft).toHaveLength(100)
+    expect(catalog.nebulae).toHaveLength(69)
     expect(catalog.planets.length).toBeGreaterThanOrEqual(8)
     for (const thing of [
       ...catalog.craft,

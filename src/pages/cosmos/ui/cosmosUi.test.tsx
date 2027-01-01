@@ -91,6 +91,15 @@ describe('정보 창', () => {
       }
   })
 
+  it('빛이 떠난 때를 만 년이 안 되면 햇수 그대로 읽는다', () => {
+    const ring = catalog.nebulae.find((n) => n.id === 'ring')
+    if (!ring) throw new Error('고리성운')
+    card(ring)
+    expect(
+      screen.getByText('지금 보는 빛은 2,580년 전에 떠났습니다.'),
+    ).toBeVisible()
+  })
+
   it('성운은 다음 성운으로, 우주선은 다음과 전체 목록으로 이어진다', async () => {
     const nebula = card(catalog.nebulae[0])
     await userEvent.click(screen.getByRole('button', { name: '다음 성운' }))

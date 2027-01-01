@@ -1167,7 +1167,8 @@ export class CosmosEngine {
         dy =
           Math.min(
             screen[1] + wide + 14,
-            this.height * (this.width < 768 ? 0.66 : 0.86),
+            // 넓은 화면에서는 아래 도구 단추 바로 위까지
+            this.width < 768 ? this.height * 0.66 : this.height - 134,
           ) - screen[1]
         discs.push({ x: screen[0], y: screen[1], r: wide })
       }
