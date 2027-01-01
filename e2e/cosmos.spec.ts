@@ -3,7 +3,7 @@
  * 여행 영상, 휴대폰 폭과 화면 키보드, 시뮬레이터로 오가기, axe를 확인합니다.
  */
 import type { Page } from '@playwright/test'
-import { axe, expect, test } from './helpers'
+import { axe, expect, start, test } from './helpers'
 
 // 눈금마다의 '보는 거리'. 참고한 화면의 표기와 같은 값
 const STOPS = [
@@ -174,4 +174,25 @@ test('시뮬레이터와 오가고, 지어낸 행성에서 고른 재해 탭이 
   await expect(
     page.getByRole('tab', { selected: true }).first(),
   ).not.toHaveText(/충돌/)
+})
+
+test('시뮬레이터 머리글은 휴대폰 폭의 두 언어에서 화면 밖으로 넘치지 않는다', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 360, height: 740 })
+  await start(page)
+  for (const language of ['English', '한국어']) {
+    const button = page.getByRole('button', { name: language })
+    await button.click()
+    for (const target of [
+      button,
+      page.getByRole('link', { name: /우주 지도|Cosmos map/ }),
+    ]) {
+      const box = await target.boundingBox()
+      if (!box) throw new Error('보이지 않습니다')
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(360)
+    }
+  }
 })

@@ -69,7 +69,14 @@
 
 .headerActions {
   display: flex;
+  flex-shrink: 0;
   gap: 0.25rem;
+
+  /* 좁은 화면에서 한 줄이면 영어 글자가 화면 밖으로 넘침 */
+  @media (width < 480px) {
+    flex-direction: column;
+    align-items: flex-end;
+  }
 }
 
 /* 우주 지도로 가는 링크: 언어 단추와 같은 크기, 강조색 테두리 */
