@@ -403,7 +403,14 @@ export class Pictures {
         right = long
         up = inward
         material.uniforms.uGamma.value = 0.85
-      } else geometry = sheet(west, north, thing.half)
+      } else {
+        geometry = sheet(west, north, thing.half)
+        // 가까운 마젤란은하는 별이 촘촘해 하얗게 뭉치므로 어둡게 눌러 그림
+        if (thing.kind === 'galaxy')
+          material.uniforms.uGamma.value = ['lmc', 'smc'].includes(thing.id)
+            ? 1.7
+            : 1.1
+      }
       const mesh = new Mesh(geometry, material)
       this.put(mesh, thing.kind === 'nebula' ? -3 : -4)
       this.shots.push({

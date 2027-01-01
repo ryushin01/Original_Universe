@@ -223,7 +223,7 @@ const splitCsv = (line) =>
           .replace('MESSIER_', 'Messier ')
           .replace('_', ' ')
           .replace(/ 0+/, ' ')
-          .replace(/(ESO )(\d+)-G?(\d+)/, '$1$2-$3'),
+          .replace(/^(ESO) 0*(\d+)[-_G ]+0*(\d+).*$/, '$1 $2-$3'),
         p: toward(+c[1], +c[2], d).map((v) => sig(v, 5)),
         M: sig(Mv, 4),
         r: sig(Math.tan((10 ** +c[18] / 3600) * (Math.PI / 180)) * d || 1e4, 3),

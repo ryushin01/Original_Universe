@@ -13,6 +13,7 @@ export const MESSAGES = {
     '3D 우주 지도. 화살표 키로 둘러보고 + 와 - 로 오갑니다',
     '3D map of the universe. Arrow keys look around, plus and minus travel',
   ],
+  'page.sceneRole': ['3D 지도', '3D map'],
   'page.loading': ['지구를 떠나는 중…', 'Leaving Earth…'],
   'page.failed': [
     '우주 자료를 받지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.',
@@ -26,6 +27,10 @@ export const MESSAGES = {
 
   'nav.back': ['지구로 돌아가기', 'Back to Earth'],
   'nav.backShort': ['지구로', 'Earth'],
+  'nav.unreachable': [
+    '지금은 테라노바에 닿을 수 없어 이 자리에 머뭅니다.',
+    'TerraNova can’t be reached right now, so we’re staying here.',
+  ],
   'nav.explore': ['둘러보기', 'Explore'],
   'nav.photo': ['화면을 사진으로 저장', 'Save a photo of this screen'],
   'nav.share': ['이 화면 공유', 'Share this page'],

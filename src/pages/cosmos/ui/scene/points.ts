@@ -259,7 +259,7 @@ export class DeepField {
   private quasars?: Points
   private started = new Set<string>()
   private readonly nearMaterial = this.galaxies(2.6e7)
-  private readonly farMaterial = this.galaxies(6e7)
+  private readonly farMaterial = this.galaxies(1.6e8)
   private readonly quasarMaterial = glow(QUASAR_VERTEX, SOFT_FRAGMENT, {
     uPixel: { value: 1 },
     uAlpha: { value: 0 },

@@ -254,6 +254,21 @@ export class CosmosEngine {
     this.fly({ at: thing.at, offset: ZERO, nearest, free }, distance, view)
   }
 
+  /** 광속 이동이 화면을 덮은 사이, 그 천체를 조금 떨어져 바라보는 자리로 바로 옮김 */
+  jumpNear(thing: Thing) {
+    this.select(thing)
+    const { distance, view } = this.viewOf(thing)
+    this.flight = undefined
+    this.hold = undefined
+    this.target = thing.at()
+    this.distance = Math.min(MAX_DISTANCE, distance * 8)
+    if (view) {
+      this.az = view.az - 0.5
+      this.el = clamp(view.el, -1.4, 1.4)
+    }
+    this.frame.copy(this.frameGoal)
+  }
+
   select(thing: Thing | undefined) {
     this.selected = thing
     if (thing?.kind === 'star') this.visited.show(thing)
@@ -890,6 +905,8 @@ export class CosmosEngine {
         spare: px < 6,
       }
     }
+    // 은하수 안에서는 구상성단을 먼저, 이름뿐인 먼 은하는 보이지 않게
+    if (thing.kind === 'galaxy' && !thing.famous) return
     if (seen > limit + 14 && px < 2) return
     return {
       score:
@@ -919,7 +936,9 @@ export class CosmosEngine {
       thing: Thing,
       given?: { score: number; spare: boolean; px: number },
     ) => {
-      if (thing.key === this.selected?.key) return
+      const chosenNow = thing.key === this.selected?.key
+      // 고른 행성은 원반과 아래쪽 이름표가 함께 있어야 하므로 여기서 다룸
+      if (chosenNow && thing.kind !== 'planet') return
       const at = thing.at()
       const gap = sub(at, this.position)
       const range = length(gap)
@@ -1028,6 +1047,12 @@ export class CosmosEngine {
         ? this.selfTag(chosen, language, discs, scaleNow)
         : undefined
     if (placedSelf) blocked.push(labelBox(placedSelf, 13, width))
+    if (chosen?.kind === 'craft') {
+      const screen = this.onScreen(chosen.at())
+      const px =
+        (this.craftSize(chosen) / gapOf(chosen.at(), this.position)) * scaleNow
+      if (screen && px > 8) discs.push({ x: screen[0], y: screen[1], r: px })
+    }
     const close = this.distance < 0.01
     const most = this.film
       ? this.distance < 1e-7

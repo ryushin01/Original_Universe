@@ -1,0 +1,158 @@
+/* 거리 눈금: 넓은 화면은 이름까지, 휴대폰은 점만 두고 위에 지금 눈금 이름과 앞뒤 단추 */
+.scale {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.now {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.now b {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.now button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #cfe2ff;
+}
+
+.now button:disabled {
+  opacity: 0.25;
+}
+
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.line:active {
+  cursor: grabbing;
+}
+
+.line > i {
+  position: absolute;
+  top: 13px;
+  left: calc(50% / var(--n));
+  width: calc(100% - 100% / var(--n));
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(150 190 255 / 24%);
+}
+
+.line > i + i {
+  transform-origin: 0;
+  transform: scaleX(var(--at));
+  background: #7cc4ff;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: calc(50% / var(--n) + (100% - 100% / var(--n)) * var(--at));
+  width: 24px;
+  height: 24px;
+  translate: -50% 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.line button {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 58px;
+  padding: 26px 4px 0;
+  cursor: inherit;
+}
+
+.line button::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  translate: -50% -50%;
+  border: 2px solid #54698c;
+  border-radius: 50%;
+  background: #0c1a30;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    scale 0.2s;
+}
+
+.line button[data-past='true']::before {
+  border-color: #7cc4ff;
+}
+
+.line button[data-on='true']::before {
+  scale: 1.5;
+  border-color: #7cc4ff;
+  background: #fff;
+}
+
+.line button:hover::before {
+  border-color: #fff;
+}
+
+.line span {
+  font-size: clamp(11px, 1.45vw, 12.5px);
+  line-height: 1.25;
+  text-wrap: balance;
+  text-shadow: 0 1px 4px #010205;
+  color: #a9bcd9;
+}
+
+.line button:hover span,
+.line button[data-on='true'] span {
+  color: #fff;
+}
+
+@media (width <= 767px) {
+  .now {
+    display: flex;
+  }
+
+  .line {
+    margin-top: -8px;
+  }
+
+  .line > i {
+    top: 21px;
+  }
+
+  .thumb {
+    top: 10px;
+  }
+
+  .line button {
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .line button::before {
+    top: 22px;
+  }
+
+  .line span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
