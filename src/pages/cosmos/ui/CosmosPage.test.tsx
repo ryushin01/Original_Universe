@@ -266,6 +266,8 @@ describe('우주 지도', { timeout: 30_000 }, () => {
       first ?? '',
     )
     click('모두 보기')
+    // 목록은 따로 받는 조각이라 한 박자 뒤에 나옴
+    await pass(0.1)
     click(/허블/)
     await pass(10)
     click('닫기')

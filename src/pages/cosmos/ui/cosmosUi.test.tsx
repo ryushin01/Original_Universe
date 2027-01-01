@@ -7,7 +7,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import userEvent from '@testing-library/user-event'
 import { setLocale } from '@/shared/i18n'
 import { CITIES, makeFilm } from '../model/film'
-import { loadCatalog } from '../model/data'
+import { loadCatalog, loadMore } from '../model/data'
 import type { Catalog } from '../model/data'
 import { makeIndex, search } from '../model/search'
 import type { Thing } from '../model/things'
@@ -50,6 +50,7 @@ const card = (thing: Thing, inside: Thing[] = []) => {
     onPick: vi.fn(),
     onNext: vi.fn(),
     onAll: vi.fn(),
+    onWeather: vi.fn(),
   }
   const view = render(() => (
     <Card
@@ -100,6 +101,74 @@ describe('정보 창', () => {
     expect(craft.onAll).toHaveBeenCalledOnce()
     await userEvent.click(screen.getByRole('button', { name: '닫기' }))
     expect(craft.onClose).toHaveBeenCalledOnce()
+  })
+
+  it('행성은 기온·중력을 보이고, 날씨를 펼치면 바람과 공기를 읽을 수 있다', async () => {
+    const earth = catalog.planets.find((p) => p.id === 'earth')
+    if (!earth) throw new Error('지구')
+    const calls = card(earth)
+    expect(screen.getByText('15 °C')).toBeVisible()
+    expect(screen.getByText('9.81 m/s²')).toBeVisible()
+    const wind = screen.getByText(/제트 기류는 시속 400km/)
+    expect(wind).not.toBeVisible()
+    await userEvent.click(screen.getByText('지구의 날씨'))
+    expect(wind).toBeVisible()
+    await userEvent.click(
+      screen.getByRole('button', { name: '지금 세계의 날씨 보기' }),
+    )
+    expect(calls.onWeather).toHaveBeenCalledOnce()
+  })
+
+  it('우주선은 상태와 들른 곳의 날짜를, 아직 안 간 곳은 예정으로 보인다', async () => {
+    const find = (id: string) => {
+      const craft = catalog.craft.find((c) => c.id === id)
+      if (!craft) throw new Error(id)
+      return craft
+    }
+    const voyager = card(find('voyager-2'))
+    expect(screen.getByText('일하는 중')).toBeVisible()
+    expect(screen.getByText('1977년 8월 20일')).toBeVisible()
+    const stops = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(stops).toContain('1989년 8월 25일해왕성지나감')
+    expect(
+      await screen.findByRole('heading', { name: '지나온 길' }),
+    ).toBeVisible()
+    voyager.unmount()
+
+    card(find('juice'))
+    expect(
+      screen.getAllByRole('listitem').map((li) => li.textContent),
+    ).toContain('2031년 7월목성예정')
+  })
+
+  it('길 자료를 받지 못하면 알리고, 다시 시도할 수 있다', async () => {
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
+    card(catalog.craft[0])
+    expect(
+      await screen.findByText('지나온 길을 받지 못했습니다.'),
+    ).toBeVisible()
+    vi.stubGlobal('fetch', real)
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(
+      await screen.findByRole('heading', { name: '지나온 길' }),
+    ).toBeVisible()
+  })
+
+  it('별은 거느린 행성을 가까운 것부터 보이고 생명 가능 지대를 알린다', async () => {
+    const { hosts } = await loadMore()
+    const star = hosts.find((h) => h.key === 'star:trappist-1')
+    if (!star) throw new Error('트라피스트-1')
+    card(star)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      '트라피스트-1',
+    )
+    const planets = await screen.findAllByRole('heading', { level: 4 })
+    expect(planets.map((h) => h.textContent)).toEqual(
+      ['b', 'c', 'd', 'e', 'f', 'g', 'h'].map((n) => `TRAPPIST-1 ${n}`),
+    )
+    expect(screen.getByText('천문학자가 잰 값')).toBeVisible()
+    expect(screen.getAllByText('생명 가능 지대 안').length).toBeGreaterThan(1)
   })
 
   it('지어낸 행성에서 시뮬레이터의 아홉 탭으로 내려간다', () => {

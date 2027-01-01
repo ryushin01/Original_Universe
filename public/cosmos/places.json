@@ -1148,7 +1148,8 @@
       "about": [
         "우리 은하와 안드로메다은하가 이끄는 은하 80여 개의 모임입니다.",
         "Our home group: some 80 galaxies led by the Milky Way and Andromeda."
-      ]
+      ],
+      "count": ["80개쯤", "about 80"]
     },
     {
       "id": "virgo",
@@ -1160,7 +1161,8 @@
       "about": [
         "은하 1,300개 이상이 모인, 가장 가까운 큰 은하단입니다.",
         "The nearest big cluster, with over 1,300 galaxies."
-      ]
+      ],
+      "count": ["1,300~2,000개", "1,300 to 2,000"]
     },
     {
       "id": "fornax",
@@ -1172,7 +1174,8 @@
       "about": [
         "남쪽 하늘에서 가장 가까운 은하단입니다.",
         "The nearest cluster in the southern sky."
-      ]
+      ],
+      "count": ["큰 것만 60개쯤", "about 60 big ones"]
     },
     {
       "id": "coma",
@@ -1184,7 +1187,8 @@
       "about": [
         "암흑 물질이 있다는 첫 단서가 나온 은하단입니다.",
         "Where the first hint of dark matter was found."
-      ]
+      ],
+      "count": ["1,000개 넘게", "over 1,000"]
     },
     {
       "id": "perseus",
@@ -1196,7 +1200,73 @@
       "about": [
         "엑스선으로 가장 밝게 보이는 은하단입니다.",
         "The brightest cluster in the X-ray sky."
-      ]
+      ],
+      "count": ["1,000개쯤", "about 1,000"]
+    },
+    {
+      "id": "centaurus",
+      "name": ["센타우루스자리 은하단", "Centaurus Cluster"],
+      "type": "cluster",
+      "p": [-32639840, -7056984, -29347690],
+      "d": 44457300,
+      "r": 1839610,
+      "about": [
+        "뜨거운 기체에 싸인 남쪽 하늘의 은하단입니다. 라니아케아의 한가운데 가까이에 있습니다.",
+        "A southern cluster wrapped in hot gas, close to the heart of Laniakea."
+      ],
+      "count": ["수백 개", "hundreds"]
+    },
+    {
+      "id": "hydra",
+      "name": ["바다뱀자리 은하단", "Hydra Cluster"],
+      "type": "cluster",
+      "p": [-44472970, 16911460, -24800180],
+      "d": 53655300,
+      "r": 1533010,
+      "about": [
+        "처녀자리 은하단 다음으로 가까운 큰 은하단 가운데 하나입니다.",
+        "One of the nearest big clusters after Virgo."
+      ],
+      "count": ["160개쯤", "about 160"]
+    },
+    {
+      "id": "norma",
+      "name": ["직각자자리 은하단", "Norma Cluster"],
+      "type": "cluster",
+      "p": [-14591150, -29380810, -58938020],
+      "d": 67452400,
+      "r": 1992910,
+      "about": [
+        "거대 인력체의 한가운데에 있습니다. 은하수에 가려 1996년에야 얼마나 무거운지 알았습니다.",
+        "It sits at the centre of the Great Attractor. The Milky Way hid how heavy it is until 1996."
+      ],
+      "count": ["수백 개", "hundreds"]
+    },
+    {
+      "id": "hercules-cluster",
+      "name": ["헤르쿨레스자리 은하단", "Hercules Cluster"],
+      "type": "cluster",
+      "p": [-71213240, -130127600, 47483740],
+      "d": 155754000,
+      "r": 2452810,
+      "about": [
+        "나선은하가 많고 서로 부딪히는 은하가 흔한 젊은 은하단입니다.",
+        "A young cluster, full of spirals and of galaxies running into each other."
+      ],
+      "count": ["200개쯤", "about 200"]
+    },
+    {
+      "id": "abell-2199",
+      "name": ["아벨 2199", "Abell 2199"],
+      "type": "cluster",
+      "p": [-38449590, -91289510, 81800980],
+      "d": 128466000,
+      "r": 1992910,
+      "about": [
+        "한가운데의 거대한 은하 NGC 6166이 이웃을 삼키며 자라고 있습니다.",
+        "The giant at its middle, NGC 6166, has grown by swallowing its neighbours."
+      ],
+      "count": ["수백 개", "hundreds"]
     },
     {
       "id": "great-attractor",
@@ -1220,7 +1290,37 @@
       "about": [
         "우리가 사는 초은하단입니다. 은하 10만 개가 거대 인력체 쪽으로 흐릅니다.",
         "Our home supercluster: 100,000 galaxies, all flowing towards the Great Attractor."
+      ],
+      "count": ["10만 개쯤", "about 100,000"]
+    },
+    {
+      "id": "virgo-supercluster",
+      "name": ["처녀자리 초은하단", "Virgo Supercluster"],
+      "type": "supercluster",
+      "p": [-16024470, -2166593, 3555264],
+      "d": 16556500,
+      "r": 16863100,
+      "about": [
+        "국부 은하군과 처녀자리 은하단을 함께 품은 모임입니다. 2014년에 라니아케아의 한 부분으로 밝혀졌습니다.",
+        "It holds both our Local Group and the Virgo Cluster. In 2014 it turned out to be one part of Laniakea."
+      ],
+      "count": [
+        "은하군과 은하단 100개쯤에 수천 개",
+        "thousands, in about 100 groups and clusters"
       ]
+    },
+    {
+      "id": "coma-supercluster",
+      "name": ["머리털자리 초은하단", "Coma Supercluster"],
+      "type": "supercluster",
+      "p": [-86090840, -15180140, 44542170],
+      "d": 98112600,
+      "r": 49056300,
+      "about": [
+        "머리털자리 은하단과 사자자리 은하단을 잇는 모임으로, CfA2 장벽의 한가운데입니다.",
+        "It joins the Coma and Leo clusters, at the middle of the CfA2 Great Wall."
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "hydra-centaurus",
@@ -1235,7 +1335,8 @@
       "about": [
         "라니아케아의 한가운데를 이루는 은하단의 모임입니다.",
         "The clusters at the heart of Laniakea."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "pavo-indus",
@@ -1247,7 +1348,8 @@
       "about": [
         "라니아케아의 남쪽 갈래입니다.",
         "The southern arm of Laniakea."
-      ]
+      ],
+      "count": ["수백 개", "hundreds"]
     },
     {
       "id": "perseus-pisces",
@@ -1259,7 +1361,8 @@
       "about": [
         "3억 광년 가까이 이어진 은하의 줄입니다.",
         "A chain of galaxies nearly 300 million light years long."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "hercules",
@@ -1271,7 +1374,8 @@
       "about": [
         "은하단 열두 개가 이어진 거대한 모임입니다.",
         "A dozen clusters, all joined up."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "shapley",
@@ -1283,7 +1387,8 @@
       "about": [
         "가까운 우주에서 가장 빽빽하게 모인 초은하단입니다.",
         "The densest crowd of galaxies in the nearby universe."
-      ]
+      ],
+      "count": ["한가운데에만 8,000개 넘게", "over 8,000 in the core alone"]
     },
     {
       "id": "horologium",
@@ -1295,7 +1400,8 @@
       "about": [
         "은하단 스무 개 이상이 5억 광년에 걸쳐 있습니다.",
         "Over twenty clusters spread across 550 million light years."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "sloan-wall",
@@ -1307,7 +1413,8 @@
       "about": [
         "13억 7천만 광년 길이로 이어진 은하의 벽입니다.",
         "A wall of galaxies 1.37 billion light years long."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "cfa2-wall",
@@ -1319,7 +1426,8 @@
       "about": [
         "1989년에 처음으로 찾은 은하의 벽입니다.",
         "The first wall of galaxies ever found, in 1989."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "south-pole-wall",
@@ -1331,7 +1439,8 @@
       "about": [
         "은하수 먼지 뒤에 숨어 있다가 2020년에 드러난 벽입니다.",
         "Hidden behind the dust of the Milky Way until 2020."
-      ]
+      ],
+      "count": ["수천 개", "thousands"]
     },
     {
       "id": "bootes-void",
@@ -1343,7 +1452,8 @@
       "about": [
         "은하가 거의 없는 3억 3천만 광년의 빈 곳입니다.",
         "A space 330 million light years wide with hardly a galaxy in it."
-      ]
+      ],
+      "count": ["60개쯤", "about 60"]
     },
     {
       "id": "local-void",
@@ -1355,7 +1465,8 @@
       "about": [
         "우리 은하군 바로 옆에서 시작되는 빈 곳입니다.",
         "The emptiness that starts right next door to us."
-      ]
+      ],
+      "count": ["거의 없음", "hardly any"]
     }
   ],
   "far": [
@@ -1417,6 +1528,150 @@
       "about": [
         "1982년에 가장 먼 천체로 기록된 퀘이사입니다.",
         "The most distant thing known in 1982."
+      ]
+    },
+    {
+      "id": "3c279",
+      "name": ["3C 279", "3C 279"],
+      "type": "quasar",
+      "z": 0.536,
+      "p": [-1935317000, -484197400, -202265100],
+      "d": 2005200000,
+      "about": [
+        "블랙홀이 뿜는 제트가 거의 우리를 똑바로 향한 블레이자입니다.",
+        "A blazar: its black hole fires a jet almost straight at us."
+      ]
+    },
+    {
+      "id": "3c454",
+      "name": ["3C 454.3", "3C 454.3"],
+      "type": "quasar",
+      "z": 0.859,
+      "p": [2713398000, -804229400, 819438400],
+      "d": 2946320000,
+      "about": [
+        "한때 감마선 하늘에서 가장 밝게 타오른 블레이자입니다.",
+        "A blazar that once flared up to be the brightest thing in the gamma-ray sky."
+      ]
+    },
+    {
+      "id": "twin",
+      "name": ["쌍둥이 퀘이사", "Twin Quasar"],
+      "type": "quasar",
+      "z": 1.413,
+      "p": [-2046054000, 1165322000, 3477404000],
+      "d": 4199600000,
+      "about": [
+        "앞에 있는 은하가 빛을 휘어 하나가 둘로 보입니다. 1979년에 처음 찾은 중력 렌즈입니다.",
+        "One quasar seen twice, because a galaxy in front bends its light. In 1979 it was the first such lens ever found."
+      ]
+    },
+    {
+      "id": "einstein-cross",
+      "name": ["아인슈타인 십자가", "Einstein Cross"],
+      "type": "quasar",
+      "z": 1.695,
+      "p": [4418324000, -1597152000, 275706000],
+      "d": 4706220000,
+      "about": [
+        "가까운 은하의 중력 때문에 퀘이사 하나가 십자 모양의 네 개로 보입니다.",
+        "One quasar seen as four, in a cross, around a nearer galaxy."
+      ]
+    },
+    {
+      "id": "cloverleaf",
+      "name": ["클로버잎 퀘이사", "Cloverleaf Quasar"],
+      "type": "quasar",
+      "z": 2.558,
+      "p": [-4791726000, -3225093000, 1174652000],
+      "d": 5894210000,
+      "about": [
+        "빛이 네 갈래로 휘어 네 잎 클로버처럼 보입니다.",
+        "Its light is bent into four, like a lucky clover."
+      ]
+    },
+    {
+      "id": "s5-0014",
+      "name": ["S5 0014+81", "S5 0014+81"],
+      "type": "quasar",
+      "z": 3.366,
+      "p": [975543400, 73099780, 6613386000],
+      "d": 6685350000,
+      "about": [
+        "알려진 퀘이사 가운데 손꼽히게 밝습니다.",
+        "One of the most brilliant quasars known."
+      ]
+    },
+    {
+      "id": "j2157",
+      "name": ["J2157-3602", "J2157–3602"],
+      "type": "quasar",
+      "z": 4.692,
+      "p": [5292112000, -3133799000, -4474664000],
+      "d": 7605900000,
+      "about": [
+        "날마다 태양 하나만큼을 삼키며 아주 빠르게 자라는 블랙홀입니다.",
+        "A black hole growing at great speed, eating about one Sun a day."
+      ]
+    },
+    {
+      "id": "j0100",
+      "name": ["J0100+2802", "J0100+2802"],
+      "type": "quasar",
+      "z": 6.327,
+      "p": [7142392000, 1921055000, 3939354000],
+      "d": 8379900000,
+      "about": [
+        "우주가 9억 살이 되기 전에 이미 태양 백억 개만큼 무거운 블랙홀이 있었습니다.",
+        "A black hole of around ten billion Suns, when the universe was under 900 million years old."
+      ]
+    },
+    {
+      "id": "j1120",
+      "name": ["J1120+0641", "J1120+0641"],
+      "type": "quasar",
+      "z": 7.085,
+      "p": [-8467275000, 1492064000, 1008495000],
+      "d": 8656680000,
+      "about": [
+        "우주가 처음 8억 년을 지나기 전의 빛으로 찾은 첫 퀘이사입니다.",
+        "The first quasar found from the universe's first 800 million years."
+      ]
+    },
+    {
+      "id": "j1342",
+      "name": ["J1342+0928", "J1342+0928"],
+      "type": "quasar",
+      "z": 7.54,
+      "p": [-7836487000, -3743489000, 1449801000],
+      "d": 8804890000,
+      "about": [
+        "빅뱅에서 6억 9천만 년 뒤에 이미 태양 8억 개만큼 무거웠습니다.",
+        "As heavy as 800 million Suns, just 690 million years after the Big Bang."
+      ]
+    },
+    {
+      "id": "el-gordo",
+      "name": ["엘 고르도", "El Gordo"],
+      "type": "cluster",
+      "z": 0.87,
+      "p": [1869541000, 526166100, -2253954000],
+      "d": 2975290000,
+      "about": [
+        "스페인말로 뚱뚱이라는 뜻입니다. 그만큼 먼 은하단 가운데 가장 무겁습니다.",
+        "Spanish for the fat one: the heaviest cluster known at its distance."
+      ]
+    },
+    {
+      "id": "phoenix",
+      "name": ["봉황자리 은하단", "Phoenix Cluster"],
+      "type": "cluster",
+      "z": 0.597,
+      "p": [1610586000, -107452200, -1490558000],
+      "d": 2197110000,
+      "about": [
+        "한가운데 은하에서 해마다 별이 수백 개씩 태어납니다.",
+        "Hundreds of new stars are born in its central galaxy every year."
       ]
     },
     {

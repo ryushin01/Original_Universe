@@ -5,8 +5,10 @@
 import {
   For,
   Show,
+  Suspense,
   createEffect,
   createSignal,
+  lazy,
   on,
   onCleanup,
   onMount,
@@ -21,7 +23,6 @@ import { SIGNS } from '../model/signs'
 import { STOPS } from '../model/scale'
 import type { Thing } from '../model/things'
 import { formatDistance } from '../model/units'
-import { Card, CraftList, SignCard } from './Card'
 import { Comet } from './Comet'
 import { CosmosEngine } from './scene/CosmosEngine'
 import type { CosmosInfo } from './scene/CosmosEngine'
@@ -66,6 +67,14 @@ const TOUR_CRAFT = [
   'hubble',
   'curiosity',
 ]
+
+/** 정보 창은 지도가 뜬 뒤에 따로 받음 (첫 화면의 용량을 줄이려고) */
+const loadCards = () => import('./Card')
+const Card = lazy(async () => ({ default: (await loadCards()).Card }))
+const SignCard = lazy(async () => ({ default: (await loadCards()).SignCard }))
+const CraftList = lazy(async () => ({
+  default: (await loadCards()).CraftList,
+}))
 
 export function CosmosPage() {
   let root: HTMLElement | undefined
@@ -213,8 +222,16 @@ export function CosmosPage() {
       return
     }
     try {
-      setIndex(makeIndex(await engine.load()))
+      const known = await engine.load()
+      setIndex(makeIndex(known))
       setState('ready')
+      // 누르자마자 창이 열리게 미리 받아 둠. 못 받으면 창을 열 때 다시 받음
+      loadCards().catch(() => undefined)
+      // 행성을 거느린 먼 별과 왜소은하는 지도를 연 뒤에 더 받음. 못 받아도 지도는 그대로 쓸 수 있음
+      const more = engine
+        .loadMore()
+        .then((extra) => setIndex(makeIndex([...known, ...extra])))
+        .catch(() => undefined)
       const wanted = new URLSearchParams(window.location.search)
       const go = wanted.get('go')
       const at = Number(wanted.get('at'))
@@ -226,9 +243,11 @@ export function CosmosPage() {
         engine.select(undefined)
         window.history.replaceState(null, '', window.location.pathname)
         warp.land(t('explore.cosmos'))
-      } else if (go)
-        visit(index().find((entry) => entry.thing.key === go)?.thing)
-      else if (wanted.has('at') && Number.isFinite(at))
+      } else if (go) {
+        const find = () => index().find((entry) => entry.thing.key === go)
+        if (!find()) await more
+        visit(find()?.thing)
+      } else if (wanted.has('at') && Number.isFinite(at))
         engine.slide(clamp(at, 0, 8))
     } catch {
       setState('failed')
@@ -492,41 +511,47 @@ export function CosmosPage() {
         </div>
       </Show>
 
-      <Show when={list() && catalog()}>
-        {(all) => (
-          <CraftList
-            list={all().craft}
-            now={thing()}
-            onPick={(next) => {
-              setCraft(true)
-              visit(next)
-            }}
-            onClose={close}
+      {/* 창 조각을 받는 동안 지도까지 사라지지 않게 창만 따로 감쌈 */}
+      <Suspense>
+        <Show when={list() && catalog()}>
+          {(all) => (
+            <CraftList
+              list={all().craft}
+              now={thing()}
+              onPick={(next) => {
+                setCraft(true)
+                visit(next)
+              }}
+              onClose={close}
+            />
+          )}
+        </Show>
+        <Show when={!list() && thing()} keyed>
+          {(now) => (
+            <Card
+              thing={now}
+              earth={catalog()?.planets.find((p) => p.id === 'earth')}
+              inside={inside()}
+              onClose={close}
+              onPick={visit}
+              onNext={() =>
+                now.kind === 'nebula' ? nextNebula() : nextCraft()
+              }
+              onAll={() => setList(true)}
+              onWeather={() => void backToEarth()}
+            />
+          )}
+        </Show>
+        <Show when={sign() >= 0}>
+          <SignCard
+            index={sign()}
+            onClose={() => setSign(-1)}
+            onPick={setSign}
+            onEarth={() => engine?.faceSign(sign())}
+            onAround={() => engine?.circleSign(sign())}
           />
-        )}
-      </Show>
-      <Show when={!list() && thing()} keyed>
-        {(now) => (
-          <Card
-            thing={now}
-            earth={catalog()?.planets.find((p) => p.id === 'earth')}
-            inside={inside()}
-            onClose={close}
-            onPick={visit}
-            onNext={() => (now.kind === 'nebula' ? nextNebula() : nextCraft())}
-            onAll={() => setList(true)}
-          />
-        )}
-      </Show>
-      <Show when={sign() >= 0}>
-        <SignCard
-          index={sign()}
-          onClose={() => setSign(-1)}
-          onPick={setSign}
-          onEarth={() => engine?.faceSign(sign())}
-          onAround={() => engine?.circleSign(sign())}
-        />
-      </Show>
+        </Show>
+      </Suspense>
 
       <Show when={trip()} keyed>
         {(now) => (

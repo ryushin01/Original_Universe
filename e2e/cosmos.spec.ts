@@ -106,6 +106,36 @@ test('행성을 앞 글자로 찾아 광속으로 가고, 정보 창이 열린�
   await expect(page.getByRole('heading', { name: '토성' })).toHaveCount(0)
 })
 
+test('정보 창에서 날씨·외계 행성·우주선이 들른 곳을 읽는다', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await openMap(page, '/cosmos/?go=planet:earth')
+  await page.getByText('지구의 날씨').click()
+  await expect(page.getByText(/질소 78%/)).toBeVisible()
+  await axe(page, '행성의 날씨')
+  await page.keyboard.press('Escape')
+
+  // 별 목록에 없던 별도 찾아가 행성 일곱을 봄
+  await page.getByRole('combobox').fill('trappist-1')
+  await page.getByRole('option', { name: /트라피스트-1/ }).click()
+  await expect(
+    page.getByRole('heading', { name: 'TRAPPIST-1 h', exact: true }),
+  ).toBeAttached({ timeout: 30_000 })
+  await axe(page, '외계 행성')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('combobox').fill('보이저 2호')
+  await page.getByRole('option', { name: /보이저 2호/ }).click()
+  await expect(page.getByRole('heading', { name: '지나온 길' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(
+    page.getByRole('listitem').filter({ hasText: '1989년 8월 25일' }),
+  ).toContainText('해왕성')
+  await axe(page, '우주선 정보')
+})
+
 /** 카메라가 도착해 '보는 거리'가 1초 동안 그대로일 때까지 기다림 */
 async function landed(page: Page) {
   const range = page.locator('[class*="info"] b').first()

@@ -27,7 +27,7 @@ import {
 } from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 import { locale } from '@/shared/i18n'
-import { loadCatalog } from '../../model/data'
+import { loadCatalog, loadMore } from '../../model/data'
 import type { Catalog } from '../../model/data'
 import { cruise, flightPath, flightSeconds } from '../../model/flight'
 import type { FlightPath } from '../../model/flight'
@@ -238,6 +238,16 @@ export class CosmosEngine {
       ...catalog.things.slice(1),
       ...this.stars.named,
     ]
+  }
+
+  /** 지도를 연 뒤에 더 받는 것: 목록 밖의 별과 왜소은하. 찾기에 더할 목록을 돌려줌 */
+  async loadMore(): Promise<Thing[]> {
+    const { hosts, dwarfs } = await loadMore()
+    if (this.disposed || !this.catalog) return []
+    this.stars.add(hosts)
+    this.deep.add(dwarfs)
+    this.catalog.things.push(...dwarfs)
+    return [...hosts, ...dwarfs]
   }
 
   // ── 밖에서 부르는 동작 ──
@@ -848,7 +858,10 @@ export class CosmosEngine {
     const beyond = fromSun > 1.36e10
     if (thing.kind === 'star' || thing.kind === 'sun') {
       const seen = apparentMagnitude(thing.M ?? 5, range)
-      const dull = /^(HD|HIP|HR|GJ|Gl|Kepler|K2|WASP|\d)/.test(thing.name.en)
+      const dull =
+        /^(HD|HIP|HR|GJ|Gl|Kepler|K2|KOI|KIC|TOI|TIC|WASP|HATS?-|OGLE|MOA|KMT|2MASS|\d)/.test(
+          thing.name.en,
+        )
       if (seen > limit + (dull ? 0.2 : 0.5)) return
       return {
         score:
@@ -920,7 +933,8 @@ export class CosmosEngine {
       }
     }
     // 은하수 안에서는 구상성단을 먼저, 이름뿐인 먼 은하는 보이지 않게
-    if (thing.kind === 'galaxy' && !thing.famous) return
+    if (thing.kind === 'galaxy' && !thing.famous && thing.type !== 'dwarf')
+      return
     if (seen > limit + 14 && px < 2) return
     return {
       score:
@@ -1008,7 +1022,10 @@ export class CosmosEngine {
       })
     }
     for (const thing of catalog.things) consider(thing)
-    if (fromSun < 4e4) for (const star of this.stars.named) consider(star)
+    if (fromSun < 4e4) {
+      for (const star of this.stars.named) consider(star)
+      for (const star of this.stars.hosts) consider(star)
+    }
     for (const view of this.solar.views) {
       const planet = catalog.planets.find((p) => p.id === view.id)
       // 위성은 모행성 곁에서만
@@ -1478,7 +1495,7 @@ export class CosmosEngine {
         this.position,
         this.limit,
       )
-      if (star >= 0) return this.callbacks.onPick(this.stars.get(star))
+      if (star) return this.callbacks.onPick(star)
     }
     const galaxy = this.deep.pick(this.project, [x, y], this.position)
     if (galaxy) return this.callbacks.onPick(galaxy)

@@ -56,4 +56,10 @@ module.exports = [
     path: 'dist/client/assets/cosmos-*.js',
     limit: '60 kB',
   },
+  {
+    // 지도가 뜬 뒤에 받음. 처음 잰 값을 1KB 단위로 올린 숫자 (1.26.0)
+    name: '우주 지도의 정보 창',
+    path: 'dist/client/assets/Card-*.js',
+    limit: '18 kB',
+  },
 ]

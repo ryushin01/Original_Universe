@@ -16,3 +16,9 @@ models/bodies/*.gltf
 
 # 로컬 도구(impeccable) 캐시: 저장소에 커밋하지 않는 파일이라 서식 검사에서 뺌
 .impeccable/
+
+# 우주 지도의 큰 자료: 내려받는 크기를 줄이려고 줄바꿈 없이 둠 (scripts/cosmos/build-data.mjs)
+public/cosmos/worlds.json
+public/cosmos/hosts.json
+public/cosmos/dwarfs.json
+public/cosmos/paths/

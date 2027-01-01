@@ -163,6 +163,13 @@
   margin: 0;
 }
 
+.body .actions + p,
+.body dl + p,
+.body section + dl,
+.body p + dl {
+  margin-top: 12px;
+}
+
 .row {
   display: flex;
   justify-content: space-between;
@@ -183,6 +190,145 @@
   text-align: right;
   font-family: var(--num);
   letter-spacing: -0.13px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tags span {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(150 190 255 / 10%);
+  font-size: 12px;
+  line-height: 19px;
+  color: #b9cdfa;
+}
+
+.tags span[data-good] {
+  background: rgb(120 230 180 / 13%);
+  color: #9df2c4;
+}
+
+/* 날씨: 눌러 펼치는 칸 */
+.weather {
+  margin-top: 16px;
+  border: 1px solid rgb(150 190 255 / 14%);
+  border-radius: 14px;
+  padding: 0 15px;
+}
+
+.weather summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  font-size: 14px;
+  color: #d3e0f4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.weather summary::-webkit-details-marker {
+  display: none;
+}
+
+.weather summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 12px;
+  border: solid #8ea4c6;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate 0.2s;
+}
+
+.weather[open] summary::after {
+  margin-top: 4px;
+  rotate: -135deg;
+}
+
+.weather h3 {
+  margin-top: 14px;
+}
+
+.weather ul {
+  margin: 6px 0 16px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.weather li + li {
+  margin-top: 4px;
+}
+
+/* 값이 문장인 줄은 이름 아래에 값을 둠 */
+.long .row {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.long .row dd {
+  text-align: left;
+  font-family: var(--ui);
+}
+
+.stops,
+.worlds {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgb(150 190 255 / 7%);
+}
+
+.stops time {
+  grid-column: 1 / -1;
+  font: 400 12px/18px var(--num);
+  color: #8ea4c6;
+}
+
+.stops b {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.stops small {
+  font-size: 12px;
+  color: #9df2c4;
+}
+
+.stops li[data-future] b,
+.stops li[data-future] small {
+  color: #8ea4c6;
+}
+
+.worlds li {
+  padding: 14px 0;
+  border-bottom: 1px solid rgb(150 190 255 / 12%);
+}
+
+.worlds h4 {
+  margin: 0;
+  font: 600 15px/22px var(--num);
+}
+
+.worlds .tags {
+  margin: 6px 0 4px;
 }
 
 .dates {
@@ -361,6 +507,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .weather summary::after {
+    transition: none;
+  }
+
   .card {
     animation: none;
     transition: none;

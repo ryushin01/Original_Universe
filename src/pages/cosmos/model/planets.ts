@@ -181,7 +181,7 @@ export const PLANETS: readonly Planet[] = [
     radiusKm: 1188.3,
     color: '#d8b99c',
     map: 'pluto',
-    pole: [132.9, -6.2, -6.387],
+    pole: [132.9, -6.2, 6.387],
     orbit: [
       39.48211675, 0.2488273, 17.14001206, 238.92903833, 224.06891629,
       110.30393684, 145.20780515,
@@ -309,7 +309,49 @@ export const PLANETS: readonly Planet[] = [
       'A moon with rivers and lakes of methane.',
     ),
   },
+  {
+    id: 'enceladus',
+    name: both('엔셀라두스', 'Enceladus'),
+    radiusKm: 252.1,
+    color: '#eef3f6',
+    map: 'enceladus',
+    around: { host: 'saturn', km: 238040, days: 1.370218, phase: 200 },
+    about: both(
+      '얼음 밑의 바다를 남극의 틈으로 뿜어내는 작은 위성입니다.',
+      'A small moon that sprays its hidden ocean out through cracks at its south pole.',
+    ),
+  },
+  {
+    id: 'triton',
+    name: both('트리톤', 'Triton'),
+    radiusKm: 1353.4,
+    color: '#dcc9c0',
+    map: 'triton',
+    // 주기가 음수인 것은 해왕성의 자전과 거꾸로 돌기 때문
+    around: { host: 'neptune', km: 354759, days: -5.876854, phase: 250 },
+    about: both(
+      '해왕성에 붙잡힌 것으로 보이는, 거꾸로 도는 큰 위성입니다.',
+      'A big moon going round backwards, probably captured by Neptune.',
+    ),
+  },
+  {
+    id: 'charon',
+    name: both('카론', 'Charon'),
+    radiusKm: 606,
+    color: '#a39c96',
+    map: 'charon',
+    around: { host: 'pluto', km: 19596, days: 6.387221, phase: 40 },
+    about: both(
+      '명왕성의 절반만 한 위성입니다. 둘은 서로 마주 본 채 함께 돕니다.',
+      'Half as wide as Pluto itself. The two circle each other, always face to face.',
+    ),
+  },
 ]
+
+/** 행성이 아니라 왜행성으로 부르는 것 */
+const DWARFS = new Set(['pluto', 'ceres', 'eris', 'haumea', 'makemake'])
+export const planetClass = (planet: Planet): 'moon' | 'dwarf' | 'planet' =>
+  planet.around ? 'moon' : DWARFS.has(planet.id) ? 'dwarf' : 'planet'
 
 const INDEX = new Map(PLANETS.map((planet) => [planet.id, planet]))
 export const planetById = (id: string) => INDEX.get(id)
