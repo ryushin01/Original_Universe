@@ -78,6 +78,8 @@ interface Props {
 
 /** 형제 프로젝트의 주소 (같은 GitHub Pages 아래) */
 export const TERRANOVA = '/TerraNova/'
+/** 그 안의 날씨 지구본. "지구로 돌아가기"가 가는 곳 */
+export const WEATHER = `${TERRANOVA}weather/`
 
 export function TopBar(props: Props) {
   const copy = async (close: () => void) => {
@@ -94,7 +96,7 @@ export function TopBar(props: Props) {
     <div class={styles.bar}>
       <a
         class={styles.back}
-        href={TERRANOVA}
+        href={WEATHER}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return
           event.preventDefault()
@@ -127,6 +129,12 @@ export function TopBar(props: Props) {
                     <a href={BASE}>
                       <b>{t('explore.simulator')}</b>
                       <small>{t('explore.simulatorNote')}</small>
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`${WEATHER}?from=cosmos`}>
+                      <b>{t('explore.weather')}</b>
+                      <small>{t('explore.weatherNote')}</small>
                     </a>
                   </li>
                   <li>

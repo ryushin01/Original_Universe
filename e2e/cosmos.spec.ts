@@ -106,6 +106,23 @@ test('행성을 앞 글자로 찾아 광속으로 가고, 정보 창이 열린�
   await expect(page.getByRole('heading', { name: '토성' })).toHaveCount(0)
 })
 
+/** 카메라가 도착해 '보는 거리'가 1초 동안 그대로일 때까지 기다림 */
+async function landed(page: Page) {
+  const range = page.locator('[class*="info"] b').first()
+  let before = ''
+  await expect
+    .poll(
+      async () => {
+        const now = (await range.textContent()) ?? ''
+        const same = now !== '' && now === before
+        before = now
+        return same
+      },
+      { timeout: 60_000, intervals: [1000] },
+    )
+    .toBe(true)
+}
+
 test('성운·우주선·별자리·지어낸 행성과 여행 영상을 열 수 있다', async ({
   page,
 }) => {
@@ -116,6 +133,8 @@ test('성운·우주선·별자리·지어낸 행성과 여행 영상을 열 수
   await expect(page.getByRole('heading', { name: /오리온/ })).toBeVisible({
     timeout: 20_000,
   })
+  // 날아가는 동안에는 이름표끼리 스쳐 지나가므로, 보는 거리가 멈춘 뒤에 잼
+  await landed(page)
   await axe(page, '성운 정보')
   await page.keyboard.press('Escape')
 

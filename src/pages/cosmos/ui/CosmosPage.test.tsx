@@ -317,6 +317,34 @@ describe('우주 지도', { timeout: 30_000 }, () => {
     ).toMatch(/닿을 수 없어/)
   })
 
+  it('테라노바에서 떠나오면 빛줄기가 걷히며 지구 곁에 도착하고, 주소를 정리한다', async () => {
+    window.history.replaceState(null, '', '/cosmos/?from=earth')
+    render(() => <CosmosPage />)
+    const warping = () =>
+      screen
+        .getAllByRole('status')
+        .some((e) => e.textContent.includes('우주 지도'))
+    await vi.waitFor(async () => {
+      await pass(0.05)
+      expect(warping()).toBe(true)
+    })
+    await pass(3)
+    expect(warping()).toBe(false)
+    expect(window.location.search).toBe('')
+    // 지구 곁(거리 자의 첫 눈금 가까이)이고 정보 창은 열지 않음
+    expect(at()).toBeLessThan(1)
+    expect(screen.queryByRole('heading', { name: '지구' })).toBeNull()
+  })
+
+  it('날씨 지구본으로 가는 길이 둘러보기에도 있다', async () => {
+    await open()
+    click('둘러보기')
+    expect(screen.getByRole('link', { name: /날씨 지구본/ })).toHaveAttribute(
+      'href',
+      '/TerraNova/weather/?from=cosmos',
+    )
+  })
+
   it('자료를 받지 못하면 까닭과 다시 시도를 보인다', async () => {
     const good = globalThis.fetch
     vi.stubGlobal('fetch', () => Promise.reject(new Error('끊김')))

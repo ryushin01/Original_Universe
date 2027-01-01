@@ -1038,7 +1038,7 @@ export class CosmosEngine {
         ]
       : [
           [0, 0, 440, 245],
-          [width - 260, 0, width, 170],
+          [width - 260, 0, width, 190],
           [width / 2 - 440, height - 120, width / 2 + 440, height],
         ]
     if (this.panelOpen)

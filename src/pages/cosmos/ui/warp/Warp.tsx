@@ -42,6 +42,13 @@ export function createWarp() {
     if (!hold) later(arrive, fast ? 240 : WARP.reveal)
   }
 
+  /** 다른 사이트에서 넘어왔을 때: 빛줄기에 덮인 채로 시작해 바로 걷힘 */
+  const land = (name: string) => {
+    clear()
+    setTrip({ name, phase: 'leave' })
+    later(arrive, prefersReducedMotion() ? 80 : 240)
+  }
+
   const view = () => (
     <Show when={trip()}>
       {(now) => (
@@ -59,5 +66,5 @@ export function createWarp() {
       )}
     </Show>
   )
-  return { go, view, active: () => trip() !== undefined }
+  return { go, land, view, active: () => trip() !== undefined }
 }
