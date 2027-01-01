@@ -36,7 +36,7 @@ updates:
   - package-ecosystem: github-actions # CI·배포 워크플로의 액션
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
       timezone: Asia/Seoul
     cooldown:
       default-days: 14
