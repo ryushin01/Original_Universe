@@ -364,6 +364,54 @@ describe('우주 지도', { timeout: 30_000 }, () => {
     )
   })
 
+  it('미션: 단서로 달을 찾고 돌아올 길을 골라 지구로 떠난다', async () => {
+    // 달 판이 나오게
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    await open()
+    click('미션')
+    const start = await screen.findByRole('button', { name: '시작하기' })
+    fireEvent.click(start)
+    const mission = within(screen.getByRole('complementary'))
+    expect(mission.getAllByRole('listitem')).toHaveLength(1)
+    const find = async (name: string) => {
+      const box = screen.getByRole('combobox')
+      fireEvent.input(box, { target: { value: name } })
+      fireEvent.keyDown(box, { key: 'Enter' })
+      await pass(3)
+    }
+    // 틀리면 단서가 하나 더 나오고, 정보 창은 열리지 않음
+    await find('화성')
+    expect(mission.getByText(/화성에는 없습니다/)).toBeInTheDocument()
+    expect(mission.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.queryByRole('heading', { name: '화성' })).toBeNull()
+    await find('달')
+    expect(mission.getByText(/찾았습니다/)).toBeInTheDocument()
+    expect(mission.getByText('찾은 점수 14/20')).toBeInTheDocument()
+    await pass(3)
+    fireEvent.click(mission.getByRole('button', { name: '다음' }))
+    fireEvent.click(mission.getByRole('button', { name: /곧장 오기 · 2.5일/ }))
+    fireEvent.click(
+      mission.getByRole('button', { name: '빛줄기를 지나 지구로' }),
+    )
+    await pass(1)
+    expect(terranova).toHaveBeenCalled()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('complementary')).toBeNull()
+    vi.mocked(Math.random).mockRestore()
+  })
+
+  it('날씨 지구본에서 미션을 고르고 오면 바로 시작한다', async () => {
+    window.history.replaceState(null, '', '/cosmos/?from=earth&mission=rescue')
+    render(() => <CosmosPage />)
+    await vi.waitFor(async () => {
+      await pass(0.05)
+      expect(
+        screen.getByRole('heading', { name: '귀환선 구조' }),
+      ).toBeInTheDocument()
+    })
+    expect(window.location.search).toBe('')
+  })
+
   it('자료를 받지 못하면 까닭과 다시 시도를 보인다', async () => {
     const good = globalThis.fetch
     vi.stubGlobal('fetch', () => Promise.reject(new Error('끊김')))

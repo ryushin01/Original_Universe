@@ -390,5 +390,31 @@ export const MESSAGES = {
     'Rise from above the city you choose, past the Moon and the Milky Way to the edge of everything we can see. Then come back to Earth.',
   ],
 
+  'tool.mission': ['미션', 'Missions'],
+  'mission.kicker': [
+    '지구와 우주를 오가는 미션',
+    'Missions between Earth and space',
+  ],
+  'mission.title': ['미션', 'Missions'],
+  'mission.lead': [
+    '우주 지도에서 시작해 날씨 지구본에서 끝납니다.',
+    'They start here on the map and finish on the weather globe.',
+  ],
+  'mission.note': [
+    '이야기는 지어냈고, 거리와 날씨는 실제 자료입니다.',
+    'The stories are made up. The distances and the weather are real.',
+  ],
+  'mission.start': ['시작하기', 'Start'],
+  'mission.best': ['최고 {n}점', 'Best {n}'],
+  'mission.step': ['{n}/{total} 걸음', 'Step {n} of {total}'],
+  'mission.missed': [
+    '{name}에는 없습니다. 단서를 더 들어 보세요.',
+    'Not at {name}. Here is another clue.',
+  ],
+  'mission.gained': ['찾은 점수 {n}/20', '{n} of 20 points for finding it'],
+  'mission.next': ['다음', 'Next'],
+  'mission.ready': ['지구로 돌아올 차례입니다', 'Time to head for Earth'],
+  'mission.leave': ['빛줄기를 지나 지구로', 'Warp to Earth'],
+
   'warp.to': ['광속 이동 → {name}', 'WARP → {name}'],
 } as const satisfies Record<string, readonly [string, string]>

@@ -14,7 +14,7 @@ import {
 } from './data'
 import { factsOf } from './stars'
 import { placeName } from './things'
-import { AU, LY } from './units'
+import { AU, KM, LY } from './units'
 import { readWorlds } from './worlds'
 
 const fetchFile = async (url: string) => {
@@ -25,6 +25,22 @@ beforeAll(() => vi.stubGlobal('fetch', vi.fn(fetchFile)))
 afterAll(() => vi.unstubAllGlobals())
 
 describe('우주 지도 자료', () => {
+  it('지구 곁의 관측선은 몇 달 뒤에도 지구 곁에 있다', async () => {
+    let now = 2461407.5
+    const catalog = await loadCatalog(() => now)
+    const gap = (id: string) => {
+      const craft = catalog.craft.find((one) => one.id === id)
+      const earth = catalog.planets.find((one) => one.id === 'earth')
+      return distance(craft?.at() ?? [0, 0, 0], earth?.at() ?? [0, 0, 0]) / KM
+    }
+    const near = ['jwst', 'euclid', 'soho', 'dscovr', 'tess', 'chandra']
+    const first = near.map(gap)
+    for (const km of first) expect(km).toBeLessThan(2.5e6)
+    now += 200
+    near.forEach((id, i) => expect(gap(id) / first[i]).toBeCloseTo(1, 1))
+    // 태양을 따로 도는 것은 그대로 둠
+    expect(gap('stereo-a')).toBeGreaterThan(1e7)
+  })
   it('우주선 100대와 이름난 곳이 모두 두 언어 이름과 소개를 갖는다', async () => {
     const catalog = await loadCatalog(() => 2461406)
     expect(catalog.craft).toHaveLength(100)

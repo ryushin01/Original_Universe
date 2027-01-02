@@ -339,6 +339,7 @@ if (want('mobile')) {
 for (const [name, path, size] of [
   ['cosmos', '?at=6', { width: 1440, height: 900 }],
   ['cosmos-saturn', '?go=planet:saturn', { width: 1440, height: 900 }],
+  ['cosmos-mission', '', { width: 1440, height: 900 }],
   ['cosmos-og', '?at=6', { width: 1200, height: 630 }],
 ]) {
   if (!want(name)) continue
@@ -347,6 +348,15 @@ for (const [name, path, size] of [
   await page
     .locator('button:enabled', { hasText: '성운' })
     .waitFor({ timeout: 120_000 })
+  // 미션: 달 판을 골라 길을 고르는 걸음까지
+  if (name === 'cosmos-mission') {
+    await page.getByRole('button', { name: '미션', exact: true }).click()
+    await page.evaluate(() => (Math.random = () => 0))
+    await page.getByRole('button', { name: '시작하기' }).click()
+    await page.getByRole('combobox').fill('달')
+    await page.getByRole('combobox').press('Enter')
+    await page.getByRole('button', { name: '다음' }).click({ timeout: 30_000 })
+  }
   await page.waitForTimeout(12_000 + SETTLE)
   await page.screenshot({
     path: name === 'cosmos-og' ? 'public/cosmos/og.jpg' : `${OUT}/${name}.jpg`,

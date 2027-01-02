@@ -12,13 +12,17 @@ import {
   on,
   onCleanup,
   onMount,
+  untrack,
 } from 'solid-js'
 import { locale, syncLocale } from '@/shared/i18n'
 import { clamp, distance as gapOf } from '@/shared/lib'
 import { CITIES, daytimeFor, makeFilm } from '../model/film'
 import type { City } from '../model/film'
+import { today } from '../model/data'
 import { julianDay } from '../model/planets'
 import { makeIndex, search } from '../model/search'
+import { missionById, shipOf } from '../model/mission'
+import type { Case } from '../model/mission'
 import { SIGNS } from '../model/signs'
 import { STOPS } from '../model/scale'
 import type { Thing } from '../model/things'
@@ -76,6 +80,10 @@ const CraftList = lazy(async () => ({
   default: (await loadCards()).CraftList,
 }))
 
+const Mission = lazy(async () => ({
+  default: (await import('./mission/Mission')).Mission,
+}))
+
 export function CosmosPage() {
   let root: HTMLElement | undefined
   let canvas: HTMLCanvasElement | undefined
@@ -100,9 +108,15 @@ export function CosmosPage() {
     film: ReturnType<typeof makeFilm>
   }>()
   const [cities, setCities] = createSignal(false)
+  const [mission, setMission] = createSignal(false)
+  /** 미션 중에 지도에서 고른 것. 정보 창 대신 미션 창이 받음 */
+  const [picked, setPicked] = createSignal<Thing>()
   const warp = createWarp()
   const fromEarth =
     new URLSearchParams(window.location.search).get('from') === 'earth'
+  const asked = missionById(
+    new URLSearchParams(window.location.search).get('mission'),
+  )
   let filmTime = 0
   let nebula = 0
 
@@ -117,8 +131,31 @@ export function CosmosPage() {
     if (!next) return
     setSign(-1)
     setList(false)
-    setThing(next)
     engine?.visit(next)
+    if (!untrack(mission)) return setThing(next)
+    // 같은 것을 다시 눌러도 알리도록 비웠다 넣음
+    setPicked(undefined)
+    setPicked(next)
+  }
+  const openMission = () => {
+    close()
+    setZodiac(false)
+    setPicked(undefined)
+    setMission(true)
+  }
+  const closeMission = () => {
+    setMission(false)
+    engine?.select(undefined)
+    stage?.focus()
+  }
+  /** 찾은 곳 곁의 우주선을 잠깐 뒤에 보임(찾은 것부터 눈에 들어오게) */
+  const showShip = (run: Case) => {
+    const all = catalog()
+    const ship = run.ship && all && shipOf(run.ship, all, today)
+    if (!ship) return
+    setTimeout(() => {
+      if (untrack(mission)) engine?.visit(ship)
+    }, 2600)
   }
   const nextCraft = () => {
     const all = catalog()?.craft ?? []
@@ -138,6 +175,7 @@ export function CosmosPage() {
     })
   }
   const openSign = (i: number) => {
+    setMission(false)
     setThing(undefined)
     setList(false)
     engine?.select(undefined)
@@ -147,6 +185,7 @@ export function CosmosPage() {
 
   /** 여행 영상을 처음부터. 영상이 도는 동안 3D 카메라는 시간표를 따름 */
   const play = (city: City) => {
+    setMission(false)
     const all = catalog()
     const m31 = all?.galaxies.find((g) => g.id === 'm31')
     const orion = all?.nebulae.find((n) => n.id === 'orion')
@@ -170,7 +209,7 @@ export function CosmosPage() {
   }
 
   /** 테라노바의 날씨 지구본이 열리는지 먼저 보고, 열리면 광속으로 떠남. 안 열리면 이 자리에 머묾 */
-  const backToEarth = async () => {
+  const backToEarth = async (query = 'from=cosmos') => {
     const reachable = await fetch(WEATHER, {
       method: 'HEAD',
       signal: AbortSignal.timeout(4000),
@@ -180,7 +219,7 @@ export function CosmosPage() {
     if (!reachable) return setSay(t('nav.unreachable'))
     warp.go(
       t('explore.weather'),
-      () => window.location.assign(`${WEATHER}?from=cosmos`),
+      () => window.location.assign(`${WEATHER}?${query}`),
       true,
     )
   }
@@ -244,8 +283,10 @@ export function CosmosPage() {
         if (earth) engine.jumpNear(earth.thing)
         // 정보 창을 열지 않으므로 고른 표시도 지움
         engine.select(undefined)
+        if (asked) setMission(true)
         warp.land()
-      } else if (go) {
+      } else if (asked) setMission(true)
+      else if (go) {
         const find = () => index().find((entry) => entry.thing.key === go)
         if (!find()) await more
         visit(find()?.thing)
@@ -266,7 +307,9 @@ export function CosmosPage() {
     }
     void start()
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !open() || cities()) return
+      if (event.key !== 'Escape' || cities()) return
+      if (mission()) return closeMission()
+      if (!open()) return
       close()
       stage?.focus()
     }
@@ -293,7 +336,7 @@ export function CosmosPage() {
   createEffect(() => engine?.setCraft(craft()))
   createEffect(() => engine?.setZodiac(zodiac(), sign()))
   createEffect(() =>
-    engine?.setPanel(Boolean(thing()) || sign() >= 0 || list()),
+    engine?.setPanel(Boolean(thing()) || sign() >= 0 || list() || mission()),
   )
   // 별자리 단추의 이름은 언어를 따라 바뀜
   createEffect(
@@ -342,7 +385,7 @@ export function CosmosPage() {
       .slice(0, 6)
   }
   const ready = () => state() === 'ready'
-  const open = () => Boolean(thing()) || sign() >= 0 || list()
+  const open = () => Boolean(thing()) || sign() >= 0 || list() || mission()
   const faint = () =>
     t(limit() <= 5 ? 'tool.few' : limit() <= 8 ? 'tool.some' : 'tool.many')
   const places = () =>
@@ -385,6 +428,7 @@ export function CosmosPage() {
               shareUrl={shareUrl}
               onSay={setSay}
               places={places()}
+              onMission={openMission}
             />
             <h1>{t('page.title')}</h1>
             <p>{t('page.lead')}</p>
@@ -442,6 +486,14 @@ export function CosmosPage() {
               onClick={() => setCities(true)}
             >
               {t('tool.street')}
+            </button>
+            <button
+              type="button"
+              disabled={!ready()}
+              aria-pressed={mission()}
+              onClick={() => (mission() ? closeMission() : openMission())}
+            >
+              {t('tool.mission')}
             </button>
             <button
               type="button"
@@ -549,6 +601,16 @@ export function CosmosPage() {
               onWeather={() => void backToEarth()}
             />
           )}
+        </Show>
+        <Show when={mission() && ready()}>
+          <Mission
+            start={asked}
+            picked={picked()}
+            onCraft={() => setCraft(true)}
+            onFound={showShip}
+            onLeave={(query) => void backToEarth(query)}
+            onClose={closeMission}
+          />
         </Show>
         <Show when={sign() >= 0}>
           <SignCard

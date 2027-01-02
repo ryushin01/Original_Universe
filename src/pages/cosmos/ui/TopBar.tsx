@@ -71,6 +71,7 @@ interface Props {
   onBack: () => void
   onFilm: () => void
   onPhoto: () => void
+  onMission: () => void
   shareUrl: () => string
   onSay: (text: string) => void
   places: { label: string; go: () => void }[]
@@ -153,6 +154,18 @@ export function TopBar(props: Props) {
                     >
                       <b>{t('explore.voyage')}</b>
                       <small>{t('explore.voyageNote')}</small>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close()
+                        props.onMission()
+                      }}
+                    >
+                      <b>{t('mission.title')}</b>
+                      <small>{t('mission.lead')}</small>
                     </button>
                   </li>
                 </ul>
