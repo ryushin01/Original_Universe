@@ -101,6 +101,8 @@ export function CosmosPage() {
   }>()
   const [cities, setCities] = createSignal(false)
   const warp = createWarp()
+  const fromEarth =
+    new URLSearchParams(window.location.search).get('from') === 'earth'
   let filmTime = 0
   let nebula = 0
 
@@ -219,6 +221,7 @@ export function CosmosPage() {
       })
     } catch {
       setState('noWebgl')
+      warp.land()
       return
     }
     try {
@@ -235,14 +238,13 @@ export function CosmosPage() {
       const wanted = new URLSearchParams(window.location.search)
       const go = wanted.get('go')
       const at = Number(wanted.get('at'))
-      // 테라노바에서 떠나왔으면 지구 곁에 내려, 빛줄기가 걷히며 시작. 새로 고쳐도 되풀이되지 않게 주소를 정리
-      if (wanted.get('from') === 'earth') {
+      // 테라노바에서 떠나왔으면 지구 곁에 내려, 빛줄기가 걷히며 시작
+      if (fromEarth) {
         const earth = index().find((e) => e.thing.key === 'planet:earth')
         if (earth) engine.jumpNear(earth.thing)
         // 정보 창을 열지 않으므로 고른 표시도 지움
         engine.select(undefined)
-        window.history.replaceState(null, '', window.location.pathname)
-        warp.land(t('explore.cosmos'))
+        warp.land()
       } else if (go) {
         const find = () => index().find((entry) => entry.thing.key === go)
         if (!find()) await more
@@ -251,11 +253,17 @@ export function CosmosPage() {
         engine.slide(clamp(at, 0, 8))
     } catch {
       setState('failed')
+      warp.land()
     }
   }
 
   onMount(() => {
     syncLocale()
+    // 날씨 지구본에서 떠나왔으면 지도를 읽는 동안에도 빛줄기로 덮어 둠. 새로 고쳐도 되풀이되지 않게 주소를 정리
+    if (fromEarth) {
+      warp.wait(t('explore.cosmos'))
+      window.history.replaceState(null, '', window.location.pathname)
+    }
     void start()
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || !open() || cities()) return

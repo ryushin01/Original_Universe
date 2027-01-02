@@ -54,6 +54,13 @@
   animation: lift 200ms both;
 }
 
+/* 이미 덮인 채로 시작해 지도가 그려지기를 기다리는 동안 */
+.portal[data-phase='hold']::before,
+.portal[data-phase='hold'] canvas,
+.portal[data-phase='hold'] p {
+  animation: none;
+}
+
 @keyframes cover {
   from {
     opacity: 0;

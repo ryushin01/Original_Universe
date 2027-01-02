@@ -338,6 +338,23 @@ describe('우주 지도', { timeout: 30_000 }, () => {
     expect(screen.queryByRole('heading', { name: '지구' })).toBeNull()
   })
 
+  it('떠난 뒤 뒤로 가기로 되살아나면 광속 이동의 덮개를 걷는다', async () => {
+    window.history.replaceState(null, '', '/cosmos/?from=earth')
+    document.documentElement.setAttribute('data-arriving', '')
+    render(() => <CosmosPage />)
+    const cover = () =>
+      screen
+        .queryAllByRole('status')
+        .some((e) => e.textContent.includes('광속 이동'))
+    // 지도를 읽기 전부터 덮여 있음
+    expect(cover()).toBe(true)
+    const back = new Event('pageshow')
+    Object.defineProperty(back, 'persisted', { value: true })
+    window.dispatchEvent(back)
+    expect(cover()).toBe(false)
+    document.documentElement.removeAttribute('data-arriving')
+  })
+
   it('날씨 지구본으로 가는 길이 둘러보기에도 있다', async () => {
     await open()
     click('둘러보기')
