@@ -248,6 +248,8 @@ Solar System Scope 텍스처는 NASA 고도·영상 자료를 바탕으로 만�
 
 - 사진 한 장마다의 저작자와 원본 주소는 `places.json`의 `credit`·`src`에 있고, 정보 창 아래에 보입니다.
 - 우주선의 상태·날짜(`scripts/cosmos/craft-facts.mjs`)는 NASA·ESA·JAXA·ISRO의 임무 소개와 NSSDC, 위키백과의 임무 문서에서 확인했습니다(2027-01-02). 행성을 스친 날짜는 시험(`data.test.ts`)이 JPL 길과 행성 자리로 대조합니다.
+- 미션 "보이저의 길"의 날짜와 발견(중력 도움, 고리의 얼음, 천왕성의 기운 축, 해왕성의 바람)은 [NASA 보이저 임무](https://science.nasa.gov/mission/voyager/)와 [NASA 행성 소개](https://science.nasa.gov/solar-system/)의 값입니다.
+- 미션 "소행성 막기"의 방법은 [NASA 행성 방위](https://science.nasa.gov/planetary-defense/)의 설명을, 충돌 결과는 [DART](https://science.nasa.gov/mission/dart/)의 값(디모르포스의 궤도가 33분 짧아짐)을 따랐습니다. 소행성 이름과 이야기는 지어냈습니다.
 - JPL에 길이 없는 우주선(`paths/`의 `kind`가 `sketch`)은 떠난 날과 닿은 날의 자리를 잇는 궤도를 풀어 그리고, 창에 어림한 길이라고 적습니다.
 - 행성의 기온·중력·공기(`planet-facts.ts`)는 [NASA 행성 자료표](https://nssdc.gsfc.nasa.gov/planetary/factsheet/)와 임무 결과, 이름난 별의 잰 값(`stars.ts`)은 각 별의 논문값을 반올림한 것입니다.
 - 적색이동은 H0 = 70, Ωm = 0.3의 공변 거리로 바꿨습니다. 은하단 안에서 시선 방향으로 늘어나는 모양은 은하단의 실제 크기로 되돌렸습니다.

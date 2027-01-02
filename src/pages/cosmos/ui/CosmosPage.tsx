@@ -21,10 +21,11 @@ import type { City } from '../model/film'
 import { today } from '../model/data'
 import { julianDay } from '../model/planets'
 import { makeIndex, search } from '../model/search'
-import { missionById, shipOf } from '../model/mission'
+import { launchedWith, missionById, shipOf } from '../model/mission'
 import type { Case } from '../model/mission'
 import { SIGNS } from '../model/signs'
 import { STOPS } from '../model/scale'
+import { SUN } from '../model/things'
 import type { Thing } from '../model/things'
 import { formatDistance } from '../model/units'
 import { Comet } from './Comet'
@@ -114,9 +115,13 @@ export function CosmosPage() {
   const warp = createWarp()
   const fromEarth =
     new URLSearchParams(window.location.search).get('from') === 'earth'
-  const asked = missionById(
-    new URLSearchParams(window.location.search).get('mission'),
+  // list면 고르는 창부터, 미션의 이름이면 바로 시작
+  const wanted = new URLSearchParams(window.location.search).get('mission')
+  const asked = missionById(wanted)
+  const launched = launchedWith(
+    new URLSearchParams(window.location.search).get('run'),
   )
+  const wantsMission = asked !== undefined || wanted === 'list'
   let filmTime = 0
   let nebula = 0
 
@@ -145,13 +150,18 @@ export function CosmosPage() {
   }
   const closeMission = () => {
     setMission(false)
+    engine?.stopStorm()
     engine?.select(undefined)
     stage?.focus()
   }
+  /** 이 판에서 그릴 배나 소행성 */
+  const shipIn = (run: Case) => {
+    const all = catalog()
+    return run.ship && all && shipOf(run.ship, all, today)
+  }
   /** 찾은 곳 곁의 우주선을 잠깐 뒤에 보임(찾은 것부터 눈에 들어오게) */
   const showShip = (run: Case) => {
-    const all = catalog()
-    const ship = run.ship && all && shipOf(run.ship, all, today)
+    const ship = shipIn(run)
     if (!ship) return
     setTimeout(() => {
       if (untrack(mission)) engine?.visit(ship)
@@ -283,9 +293,9 @@ export function CosmosPage() {
         if (earth) engine.jumpNear(earth.thing)
         // 정보 창을 열지 않으므로 고른 표시도 지움
         engine.select(undefined)
-        if (asked) setMission(true)
+        if (wantsMission) setMission(true)
         warp.land()
-      } else if (asked) setMission(true)
+      } else if (wantsMission) setMission(true)
       else if (go) {
         const find = () => index().find((entry) => entry.thing.key === go)
         if (!find()) await more
@@ -605,9 +615,29 @@ export function CosmosPage() {
         <Show when={mission() && ready()}>
           <Mission
             start={asked}
+            launched={launched}
             picked={picked()}
             onCraft={() => setCraft(true)}
             onFound={showShip}
+            onGo={(key, run) => {
+              const to =
+                key === 'ship'
+                  ? shipIn(run)
+                  : index().find((entry) => entry.thing.key === key)?.thing
+              // 은하 밖에서 시작해도 오래 날지 않게 가까이 옮겨 놓고 다가감
+              if ((info()?.fromSun ?? 1) > 0.001) engine?.jumpNear(to ?? SUN)
+              engine?.visit(to ?? SUN)
+            }}
+            onRide={(kind, run, done) => {
+              const rock = kind === 'strike' ? shipIn(run) : undefined
+              if (!rock) return engine?.rideStorm(done)
+              engine?.visit(rock)
+              setTimeout(() => {
+                if (!untrack(mission)) return
+                engine?.strike(rock)
+                setTimeout(done, 3200)
+              }, 900)
+            }}
             onLeave={(query) => void backToEarth(query)}
             onClose={closeMission}
           />

@@ -10,9 +10,16 @@ import {
   createEffect,
   createSignal,
   on,
+  untrack,
 } from 'solid-js'
-import { MISSIONS, bestOf, findPoints, passOn } from '../../model/mission'
-import type { Case, Mission as Plan } from '../../model/mission'
+import {
+  MISSIONS,
+  bestOf,
+  findPoints,
+  keepBest,
+  passOn,
+} from '../../model/mission'
+import type { Case, Mission as Plan, Option } from '../../model/mission'
 import type { Thing } from '../../model/things'
 import { Shell } from '../Card'
 import { pick, t } from '../i18n'
@@ -22,12 +29,18 @@ import styles from './Mission.module.css'
 interface Props {
   /** 바로 시작할 미션(날씨 지구본에서 넘어온 경우) */
   start?: Plan
+  /** 지구에서 쏘아 올리고 얻은 점수 */
+  launched?: number
   /** 지도에서 마지막으로 고른 것 */
   picked?: Thing
   /** 우주선 이름표를 켬 */
   onCraft: () => void
   /** 찾았음: 그 곁의 우주선을 보임 */
   onFound: (run: Case) => void
+  /** 그곳으로 날아가 보임 */
+  onGo: (key: string, run: Case) => void
+  /** 태양의 구름을 타고 지구까지 가거나 소행성을 밀어냄. 끝나면 done을 부름 */
+  onRide: (kind: 'ride' | 'strike', run: Case, done: () => void) => void
   onLeave: (query: string) => void
   onClose: () => void
 }
@@ -41,6 +54,8 @@ interface Run {
   /** 방금 누른, 틀린 것 */
   missed?: Thing
   solved: boolean
+  /** 고르기에서 까닭을 들려주는 중인 답 */
+  answer?: Option
   way: string
   hours: number
 }
@@ -54,23 +69,42 @@ const draw = (plan: Plan, last?: string): Case => {
 
 export function Mission(props: Props) {
   const [run, setRun] = createSignal<Run>()
-  const begin = (plan: Plan) => {
+  /** 걸음에 들어섬: 지도를 그곳으로 옮기거나 구름을 타기 시작 */
+  const enter = (now: Run) => {
+    setRun(now)
+    const step = now.now.steps.at(now.step)
+    if (step?.kind === 'ask' && step.go) props.onGo(step.go, now.now)
+    if (step?.kind === 'ride' || step?.kind === 'strike')
+      props.onRide(step.kind, now.now, () => {
+        const later = untrack(run)
+        if (later?.now === now.now && later.step === now.step)
+          setRun({ ...later, solved: true })
+      })
+  }
+  const begin = (plan: Plan, launched?: number) => {
+    // 지구에서 시작하는 미션은 발사하고 와야 이어짐
+    if (plan.depart && launched === undefined)
+      return props.onLeave(
+        passOn(plan.id, { id: 'start', ...plan.depart, points: 0 }),
+      )
     const now = draw(plan)
-    setRun({
+    enter({
       plan,
       now,
       step: 0,
       wrong: 0,
-      points: 0,
+      points: launched ?? 0,
       solved: false,
-      way: '',
-      hours: 0,
+      way: now.carry?.way ?? '',
+      hours: now.carry?.hours ?? 0,
     })
     if (now.steps.some((step) => step.kind === 'find' && step.craft))
       props.onCraft()
   }
-  // eslint-disable-next-line solid/reactivity -- 넘어온 미션은 창이 열릴 때 한 번만 시작
-  if (props.start) begin(props.start)
+  /* eslint-disable solid/reactivity -- 넘어온 미션은 창이 열릴 때 한 번만 시작 */
+  if (props.start && (!props.start.depart || props.launched !== undefined))
+    begin(props.start, props.launched)
+  /* eslint-enable solid/reactivity */
 
   createEffect(
     on(
@@ -95,7 +129,16 @@ export function Mission(props: Props) {
     ),
   )
   const next = (now: Run) =>
-    setRun({ ...now, step: now.step + 1, solved: false })
+    enter({ ...now, step: now.step + 1, solved: false, answer: undefined })
+  const choose = (now: Run, option: Option) => {
+    const chosen = {
+      ...now,
+      ...option.carry,
+      points: now.points + option.points,
+    }
+    if (option.why) setRun({ ...chosen, answer: option })
+    else next(chosen)
+  }
 
   return (
     <Shell
@@ -141,12 +184,16 @@ export function Mission(props: Props) {
       >
         {(now) => {
           const step = () => now().now.steps.at(now().step)
-          const total = () => now().now.steps.length + 1
+          const total = () =>
+            now().now.steps.length + (now().now.ending ? 0 : 1)
           return (
             <>
               <p class={styles.steps}>
                 <span>
-                  {t('mission.step', { n: now().step + 1, total: total() })}
+                  {t('mission.step', {
+                    n: Math.min(now().step + 1, total()),
+                    total: total(),
+                  })}
                 </span>
                 <For each={Array.from({ length: total() })}>
                   {(_, i) => (
@@ -156,26 +203,53 @@ export function Mission(props: Props) {
               </p>
               <Switch
                 fallback={
-                  <>
-                    <p class={card.lead}>{t('mission.ready')}</p>
-                    <p>{pick(now().now.leave)}</p>
-                    <button
-                      type="button"
-                      class={styles.go}
-                      onClick={() =>
-                        props.onLeave(
-                          passOn(now().plan.id, {
-                            id: now().now.id,
-                            way: now().way,
-                            hours: now().hours,
-                            points: now().points,
-                          }),
-                        )
-                      }
-                    >
-                      {t('mission.leave')}
-                    </button>
-                  </>
+                  <Show
+                    when={now().now.ending}
+                    fallback={
+                      <>
+                        <p class={card.lead}>{t('mission.ready')}</p>
+                        <p>{pick(now().now.leave)}</p>
+                        <button
+                          type="button"
+                          class={styles.go}
+                          onClick={() =>
+                            props.onLeave(
+                              passOn(now().plan.id, {
+                                id: now().now.id,
+                                way: now().way,
+                                hours: now().hours,
+                                points: now().points,
+                              }),
+                            )
+                          }
+                        >
+                          {t('mission.leave')}
+                        </button>
+                      </>
+                    }
+                  >
+                    {(ending) => (
+                      <>
+                        <p class={card.lead}>{t('mission.end')}</p>
+                        <p class={styles.score}>
+                          <strong>{now().points}</strong>
+                          <small>
+                            {t('mission.best', {
+                              n: keepBest(now().plan.id, now().points),
+                            })}
+                          </small>
+                        </p>
+                        <p>{pick(ending())}</p>
+                        <button
+                          type="button"
+                          class={styles.go}
+                          onClick={() => setRun(undefined)}
+                        >
+                          {t('mission.more')}
+                        </button>
+                      </>
+                    )}
+                  </Show>
                 }
               >
                 <Match when={findOf(step())}>
@@ -223,29 +297,74 @@ export function Mission(props: Props) {
                   {(ask) => (
                     <>
                       <p class={card.lead}>{pick(ask().title)}</p>
-                      <p>{pick(ask().story)}</p>
-                      <ul class={styles.options}>
-                        <For each={ask().options}>
-                          {(option) => (
-                            <li>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  next({
-                                    ...now(),
-                                    way: option.id,
-                                    hours: option.hours,
-                                    points: now().points + option.points,
-                                  })
-                                }
-                              >
-                                <b>{pick(option.name)}</b>
-                                <span>{pick(option.note)}</span>
-                              </button>
-                            </li>
-                          )}
-                        </For>
-                      </ul>
+                      <Show
+                        when={now().answer}
+                        fallback={
+                          <>
+                            <p>{pick(ask().story)}</p>
+                            <ul class={styles.options}>
+                              <For each={ask().options}>
+                                {(option) => (
+                                  <li>
+                                    <button
+                                      type="button"
+                                      onClick={() => choose(now(), option)}
+                                    >
+                                      <b>{pick(option.name)}</b>
+                                      <Show when={option.note}>
+                                        {(note) => <span>{pick(note())}</span>}
+                                      </Show>
+                                    </button>
+                                  </li>
+                                )}
+                              </For>
+                            </ul>
+                          </>
+                        }
+                      >
+                        {(answer) => (
+                          <>
+                            <p class={styles.picked}>{pick(answer().name)}</p>
+                            <p role="status">
+                              {pick(answer().why ?? ask().story)}
+                            </p>
+                            <p class={card.soft}>
+                              {t('mission.scored', {
+                                n: answer().points,
+                                all: Math.max(
+                                  ...ask().options.map((one) => one.points),
+                                ),
+                              })}
+                            </p>
+                            <button
+                              type="button"
+                              class={styles.go}
+                              onClick={() => next(now())}
+                            >
+                              {t('mission.next')}
+                            </button>
+                          </>
+                        )}
+                      </Show>
+                    </>
+                  )}
+                </Match>
+                <Match when={rideOf(step())}>
+                  {(ride) => (
+                    <>
+                      <p class={card.lead}>{pick(ride().title)}</p>
+                      <p role="status">
+                        {pick(now().solved ? ride().done : ride().story)}
+                      </p>
+                      <Show when={now().solved}>
+                        <button
+                          type="button"
+                          class={styles.go}
+                          onClick={() => next(now())}
+                        >
+                          {t('mission.next')}
+                        </button>
+                      </Show>
                     </>
                   )}
                 </Match>
@@ -261,3 +380,5 @@ export function Mission(props: Props) {
 type Step = Case['steps'][number]
 const findOf = (step?: Step) => (step?.kind === 'find' ? step : undefined)
 const askOf = (step?: Step) => (step?.kind === 'ask' ? step : undefined)
+const rideOf = (step?: Step) =>
+  step?.kind === 'ride' || step?.kind === 'strike' ? step : undefined

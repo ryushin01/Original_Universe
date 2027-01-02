@@ -51,6 +51,7 @@ import {
   headingVector,
 } from '../../model/units'
 import { CraftModel } from './craftModel'
+import { StormCloud } from './storm'
 import { labelBox, lettersOf, placeLabels } from './labels'
 import type { Box, Candidate, Disc } from './labels'
 import { Pictures } from './pictures'
@@ -87,6 +88,8 @@ export interface FilmPose {
   up?: Vec3
   /** 이름표를 바라보는 것 근처만 남김 */
   calm?: boolean
+  /** 열린 창을 피해 비켜 보임(미션). 영상은 화면 가운데 그대로 */
+  aside?: boolean
 }
 
 interface Callbacks {
@@ -145,6 +148,7 @@ export class CosmosEngine {
   private made?: MadePlanet
   private readonly zodiac: ZodiacLines
   private readonly craftModel = new CraftModel()
+  private storm?: StormCloud
 
   private target: Vec3 = START.target
   private distance = START.distance
@@ -424,6 +428,41 @@ export class CosmosEngine {
     this.filmDay = day
   }
 
+  /** 태양의 구름을 타고 지구까지. 닿으면 지구 곁에 머물고 onEnd를 부름 */
+  rideStorm(onEnd: () => void) {
+    const earth = this.catalog?.planets.find((one) => one.id === 'earth')
+    if (!earth) return onEnd()
+    this.select(undefined)
+    this.storm ??= new StormCloud(this.world)
+    const wide = this.width < 768 ? 1.7 : 1
+    const pose = this.storm.launch(
+      earth.at(),
+      ECLIPTIC_UP,
+      wide,
+      this.still,
+      () => {
+        // 그만두어 이미 다른 곳을 보고 있으면 아무것도 하지 않음
+        if (this.film !== pose) return
+        this.setFilm(undefined)
+        this.visit(earth)
+        onEnd()
+      },
+    )
+    this.setFilm(pose)
+  }
+  /** 고른 소행성에서 폭발이 퍼짐 */
+  strike(thing: Thing) {
+    this.storm ??= new StormCloud(this.world)
+    const at = thing.at()
+    this.storm.burst(at, sub(this.position, at), 2.6 * this.craftSize(thing))
+  }
+  /** 구름을 타던 것을 그만둠 */
+  stopStorm() {
+    if (!this.storm) return
+    if (this.film) this.setFilm(undefined)
+    this.storm.clear()
+  }
+
   /** 지금 화면을 그림으로 */
   photo(): Promise<Blob | null> {
     this.render()
@@ -646,7 +685,7 @@ export class CosmosEngine {
       this.target = pose.target
       this.distance = pose.distance
       const up = pose.up ?? GALAXY_UP
-      this.look(pose.target, pose.way, up)
+      this.look(pose.target, pose.way, up, pose.aside)
       return
     }
     const flight = this.flight
@@ -703,7 +742,7 @@ export class CosmosEngine {
       ease
   }
 
-  private look(target: Vec3, way: Vec3, up: Vec3) {
+  private look(target: Vec3, way: Vec3, up: Vec3, aside = !this.film) {
     this.position = add(target, scale(way, this.distance))
     this.camera.position.set(0, 0, 0)
     this.camera.up.set(...up)
@@ -712,8 +751,8 @@ export class CosmosEngine {
     this.camera.setViewOffset(
       this.width,
       this.height,
-      this.film ? 0 : this.shift[0],
-      this.film ? 0 : this.shift[1],
+      aside ? this.shift[0] : 0,
+      aside ? this.shift[1] : 0,
       this.width,
       this.height,
     )
@@ -775,6 +814,7 @@ export class CosmosEngine {
     this.solar.update(frame, jd, this.camera)
     this.made?.update(frame)
     this.zodiac.update(frame)
+    this.storm?.update(frame)
   }
 
   private render() {

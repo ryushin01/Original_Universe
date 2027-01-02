@@ -97,6 +97,31 @@
   }
 }
 
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.score strong {
+  font: 600 56px/1 var(--head);
+  letter-spacing: -2px;
+  color: #ffcf7d;
+}
+
+.score small {
+  font: 400 13px/20px var(--num);
+  color: #8ea4c6;
+}
+
+.picked {
+  padding: 10px 15px;
+  border: 1px solid rgb(255 207 125 / 50%);
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
 .missed {
   min-height: 22px;
   color: #ffb9a0;

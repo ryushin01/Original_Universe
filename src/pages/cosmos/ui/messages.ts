@@ -397,8 +397,8 @@ export const MESSAGES = {
   ],
   'mission.title': ['미션', 'Missions'],
   'mission.lead': [
-    '우주 지도에서 시작해 날씨 지구본에서 끝납니다.',
-    'They start here on the map and finish on the weather globe.',
+    '우주 지도와 날씨 지구본을 오가며 풉니다.',
+    'Each one takes you between this map and the weather globe.',
   ],
   'mission.note': [
     '이야기는 지어냈고, 거리와 날씨는 실제 자료입니다.',
@@ -412,7 +412,10 @@ export const MESSAGES = {
     'Not at {name}. Here is another clue.',
   ],
   'mission.gained': ['찾은 점수 {n}/20', '{n} of 20 points for finding it'],
+  'mission.scored': ['얻은 점수 {n}/{all}', '{n} of {all} points'],
   'mission.next': ['다음', 'Next'],
+  'mission.end': ['끝까지 왔습니다', 'You made it all the way'],
+  'mission.more': ['다른 미션 보기', 'See the other missions'],
   'mission.ready': ['지구로 돌아올 차례입니다', 'Time to head for Earth'],
   'mission.leave': ['빛줄기를 지나 지구로', 'Warp to Earth'],
 
