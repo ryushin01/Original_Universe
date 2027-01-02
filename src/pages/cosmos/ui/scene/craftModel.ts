@@ -7,12 +7,14 @@ import {
   DirectionalLight,
   DoubleSide,
   Group,
+  IcosahedronGeometry,
   LatheGeometry,
   Mesh,
   MeshStandardMaterial,
   Scene,
   SphereGeometry,
   Vector2,
+  Vector3,
 } from 'three'
 import type { BufferGeometry } from 'three'
 import type { Vec3 } from '@/shared/lib'
@@ -25,6 +27,46 @@ const WHITE = paint('#e9edf2', 0.1, 0.6)
 const PANEL = paint('#22408a', 0.4, 0.3)
 const DARK = paint('#4a4f59', 0.6, 0.5)
 const SILVER = paint('#b8c0cc', 0.9, 0.25)
+
+const ROCK = new MeshStandardMaterial({
+  color: '#8d8378',
+  metalness: 0,
+  roughness: 1,
+  flatShading: true,
+})
+/** 감자 모양의 소행성: 공의 면을 물결 몇 겹과 구덩이로 눌러 만듦 */
+function boulder(): BufferGeometry {
+  const geometry = new IcosahedronGeometry(0.82, 44)
+  const at = geometry.getAttribute('position')
+  const v = new Vector3()
+  const pits = Array.from({ length: 26 }, (_, i) => {
+    // 고르게 흩어진 자리에 크기가 다른 구덩이
+    const y = 1 - (2 * (i + 0.5)) / 26
+    const turn = i * 2.39996
+    const r = Math.sqrt(1 - y * y)
+    return {
+      way: new Vector3(Math.cos(turn) * r, y, Math.sin(turn) * r),
+      wide: 0.1 + 0.2 * ((i * 0.618034) % 1),
+    }
+  })
+  for (let i = 0; i < at.count; i++) {
+    v.fromBufferAttribute(at, i).normalize()
+    let high =
+      1 +
+      0.1 * Math.sin(2.3 * v.x + 1.1) * Math.cos(1.9 * v.z) +
+      0.05 * Math.sin(5.7 * v.y + 3.1 * v.x) +
+      0.018 * Math.sin(17 * v.z + 13 * v.x) * Math.sin(15 * v.y)
+    for (const { way, wide } of pits) {
+      const gap = v.angleTo(way) / wide
+      if (gap < 1.25)
+        high += wide * (gap < 1 ? 0.28 * (gap * gap - 1) : 0.12 * (1.25 - gap))
+    }
+    v.multiplyScalar(0.82 * high)
+    at.setXYZ(i, v.x * 1.2, v.y * 0.86, v.z * 0.94)
+  }
+  geometry.computeVertexNormals()
+  return geometry
+}
 
 const box = (w: number, h: number, d: number) => new BoxGeometry(w, h, d)
 const rod = (r: number, h: number) => new CylinderGeometry(r, r, h, 12)
@@ -55,7 +97,9 @@ const QUARTER = Math.PI / 2
 /** 반지름 1 안에 드는 크기로 만듦 */
 function build(shape: CraftInfo['shape']): Group {
   const g = new Group()
-  if (shape === 'dish') {
+  if (shape === 'rock') {
+    part(g, boulder(), ROCK, [0, 0, 0])
+  } else if (shape === 'dish') {
     part(g, bowl(0.52), WHITE, [0, 0.14, 0])
     part(g, rod(0.02, 0.3), SILVER, [0, 0.36, 0])
     part(g, new SphereGeometry(0.05, 16, 12), SILVER, [0, 0.52, 0])

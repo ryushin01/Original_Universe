@@ -41,21 +41,77 @@ test('미션: 단서로 달을 찾아 돌아올 길을 고르고 지구로 떠�
   await page.evaluate(() => {
     Math.random = () => 0
   })
-  await page.getByRole('button', { name: '시작하기' }).click()
+  await page.getByRole('button', { name: '시작하기' }).first().click()
   const mission = page.getByRole('complementary', { name: '귀환선 구조' })
-  await axe(page, '미션')
+  await settled(page, '미션')
   const box = page.getByRole('combobox')
   await box.fill('달')
   await box.press('Enter')
   await expect(mission.getByText(/찾았습니다/)).toBeVisible({ timeout: 30_000 })
   await mission.getByRole('button', { name: '다음' }).click()
-  await axe(page, '미션 길 고르기')
+  await settled(page, '미션 길 고르기')
   await mission.getByRole('button', { name: /크게 돌아 오기/ }).click()
   await page.route('**/TerraNova/weather/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<title>지구</title>' }),
   )
   await mission.getByRole('button', { name: '빛줄기를 지나 지구로' }).click()
   await page.waitForURL(/mission=rescue&run=moon\.steady\.90\.26$/)
+})
+
+/**
+ * 움직이는 지도에서의 axe. 별 이름표는 겹치면 옅어지며 사라지는데(0.3초, 누를 수 없음) 그 사이를 재면
+ * 작은 단추로 지적되므로 다시 재 봄. 늘 남아 있는 문제는 그대로 실패함
+ */
+const settled = (page: Page, label: string) =>
+  expect(() => axe(page, label)).toPass({ timeout: 20_000 })
+
+test('미션: 태양의 구름을 타고 지구까지 간다', async ({ page }) => {
+  test.setTimeout(180_000)
+  await openMap(page, '/cosmos/?mission=storm')
+  const mission = page.getByRole('complementary', { name: '태양 폭풍 추적' })
+  await expect(mission.getByText('지구로 오는 구름 고르기')).toBeVisible({
+    timeout: 30_000,
+  })
+  await settled(page, '폭풍 미션')
+  const next = mission.getByRole('button', { name: '다음' })
+  await mission.getByRole('button', { name: /한가운데에서/ }).click()
+  await settled(page, '폭풍 미션의 까닭')
+  await next.click()
+  await mission.getByRole('button', { name: /^(21|32|52)시간 뒤/ }).click()
+  await next.click()
+  await expect(mission.getByText(/지구를 덮쳤습니다/)).toBeVisible({
+    timeout: 60_000,
+  })
+  await next.click()
+  await expect(
+    mission.getByRole('button', { name: '빛줄기를 지나 지구로' }),
+  ).toBeVisible()
+})
+
+test('미션: 쏘아 올린 보이저가 목성부터 지금 있는 곳까지 간다', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await openMap(page, '/cosmos/?mission=voyager&run=launch.30')
+  const mission = page.getByRole('complementary', { name: '보이저의 길' })
+  await expect(mission.getByText('1979년 7월 9일, 목성')).toBeVisible({
+    timeout: 30_000,
+  })
+  for (const answer of [
+    /더 빠른 속도/,
+    /얼음 조각/,
+    /옆으로 누워/,
+    /빠른 바람/,
+  ]) {
+    await mission.getByRole('button', { name: answer }).click()
+    await mission.getByRole('button', { name: '다음' }).click()
+  }
+  const box = page.getByRole('combobox')
+  await box.fill('보이저 2')
+  await box.press('Enter')
+  await mission.getByRole('button', { name: '다음' }).click({ timeout: 30_000 })
+  await expect(mission.getByText('98', { exact: true })).toBeVisible()
+  await settled(page, '보이저의 끝')
 })
 
 test('거리 눈금 아홉을 모두 오가고 사이 구간도 손잡이·키보드로 움직인다', async ({

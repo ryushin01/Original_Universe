@@ -138,7 +138,8 @@ test('외부 요청을 모두 막아도 3D 우주와 시뮬레이터가 뜨고 a
   expect(errors).toEqual([])
 })
 
-test('처음 방문: 다섯 규모·신화 모드·미션 결과·저장 불러오기가 외부 없이 된다', async ({
+// 느린 CI 기계에서 한 시험이 3분을 넘겨 자주 떨어져 둘로 나눔(2027-01-02, 평소에도 2분 30초쯤)
+test('처음 방문: 다섯 규모와 이름난 천체가 외부 없이 된다', async ({
   page,
 }) => {
   test.setTimeout(180_000)
@@ -146,6 +147,16 @@ test('처음 방문: 다섯 규모·신화 모드·미션 결과·저장 불러�
   await start(page)
   await visitScales(page, '첫 방문')
   await famousObjects(page, '첫 방문')
+  expect(failed).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('처음 방문: 신화 모드·미션 결과·저장 불러오기가 외부 없이 된다', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  const { failed, errors } = watchFailures(page)
+  await start(page)
   await clash(page)
   await axe(page, '신화 모드')
   await page.reload()
@@ -160,7 +171,7 @@ test('설치 뒤 인터넷과 서버가 모두 끊겨도 다시 방문하면 모
   page,
   context,
 }) => {
-  test.setTimeout(240_000)
+  test.setTimeout(360_000)
   // 첫 방문: 서비스 워커가 켜지며 나중에 쓰는 코드 조각·3D 모델·텍스처·글꼴까지 미리 받아 둠
   await page.goto('/')
   await page.evaluate(async () => {

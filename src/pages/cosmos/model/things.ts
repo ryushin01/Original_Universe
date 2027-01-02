@@ -64,7 +64,8 @@ export interface CraftInfo {
   agency: string
   year: number
   group: string
-  shape: 'dish' | 'orbiter' | 'scope' | 'lander' | 'rover' | 'shield'
+  /** rock은 미션에서만 쓰는 소행성 */
+  shape: 'dish' | 'orbiter' | 'scope' | 'lander' | 'rover' | 'shield' | 'rock'
   on?: { body: string; lat: number; lon: number; km: number }
   /** 마지막 위치 자료의 날짜 (임무가 끝난 것) */
   end?: string
