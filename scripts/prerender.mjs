@@ -103,7 +103,13 @@ const meta = (name, value) => [
   new RegExp(`(<meta\\s+(?:name|property)="${name}"\\s+content=")[^"]*`),
   `$1${value}`,
 ]
-let cosmos = template.replace('<!--app-head-->', '')
+/**
+ * 날씨 지구본에서 넘어왔을 때 첫 화면부터 덮는 것. 지도 코드가 뜨기 전에는 맨 화면이 잠깐 보이므로,
+ * 문서를 읽는 동안 표시를 달고 떠난 화면의 마지막 그림(src/pages/cosmos/ui/warp/frame.ts)으로 덮습니다.
+ */
+const COVER = `<style>#arriving{display:none}html[data-arriving] #arriving{display:block;position:fixed;inset:0;z-index:1000;background:var(--warp-frame,linear-gradient(transparent,transparent)) center/100% 100%,radial-gradient(ellipse at center,#1d4273 0%,#16294a 9%,#0f1626 30%,#07080d 73%)}</style>
+    <script>(function(){if(!/[?&]from=earth(&|$)/.test(location.search))return;var d=document.documentElement;d.setAttribute("data-arriving","");try{var f=sessionStorage.getItem("warp-frame");sessionStorage.removeItem("warp-frame");if(f&&f.indexOf("data:image/")===0)d.style.setProperty("--warp-frame",'url("'+f+'")')}catch(e){}})()</script>`
+let cosmos = template.replace('<!--app-head-->', () => COVER)
 for (const [pattern, value] of [
   [/<title>[^<]*/, `<title>${COSMOS.title}`],
   meta('description', COSMOS.description),
@@ -113,6 +119,10 @@ for (const [pattern, value] of [
   meta('og:image', `${HOME}cosmos/og.jpg`),
   meta('og:image:alt', COSMOS.alt),
   [/(rel="canonical"\s+href=")[^"]*/, `$1${HOME}cosmos/`],
+  [
+    '<div id="app">',
+    '<div id="arriving" aria-hidden="true"></div>\n    <div id="app">',
+  ],
   [
     '<!--app-html-->',
     `<main><h1>${COSMOS.title}</h1><p>${COSMOS.description}</p></main>`,
