@@ -3,7 +3,16 @@
  * 처음에는 가벼운 목록만, 무거운 것(나머지 별, 먼 은하, 퀘이사, 배경 복사)은 그 거리에 다가갈 때 받습니다.
  */
 import { both } from '@/shared/i18n'
-import { scale, sphericalToCartesian } from '@/shared/lib'
+import {
+  add,
+  cross,
+  dot,
+  length,
+  normalize,
+  scale,
+  sphericalToCartesian,
+  sub,
+} from '@/shared/lib'
 import type { Vec3 } from '@/shared/lib'
 import { PLANETS, julianDay, planetById, planetPosition } from './planets'
 import { GALAXY_CENTER, GALAXY_UP, GALAXY_X, GALAXY_Y, KM } from './units'
@@ -90,7 +99,7 @@ const text = ([ko, en]: Pair) => both(ko, en)
 export const EDGE_RADIUS = 1.39e10
 
 /** 모행성의 자전까지 셈해 우주선이 놓인 자리 */
-function landedAt(on: NonNullable<CraftInfo['on']>, jd: number): Vec3 {
+export function landedAt(on: NonNullable<CraftInfo['on']>, jd: number): Vec3 {
   const planet = planetById(on.body)
   if (!planet) return [0, 0, 0]
   const c = planetPosition(planet, jd)
@@ -99,6 +108,39 @@ function landedAt(on: NonNullable<CraftInfo['on']>, jd: number): Vec3 {
   const spin = (((jd - 2451545) / turn) * 360) % 360
   const way = sphericalToCartesian(on.lon + spin, on.lat, r)
   return [c[0] + way[0], c[1] + way[1], c[2] + way[2]]
+}
+
+/** 이보다 지구에 가까우면(km) 지구와 함께 태양을 도는 것(L1·L2의 관측선, 지구를 크게 도는 망원경) */
+const COMPANION = 4e6
+/**
+ * 지구 곁에 있는 것을 지구와 함께 옮김. 자료를 잰 날의 자리를 그대로 두면 지구만 하루 260만 km씩 멀어져 버림.
+ * 해에서 지구를 보는 방향이 돈 만큼, 지구에서 그것까지의 줄도 돌림
+ */
+function besideEarth(
+  p: Vec3,
+  measured: number,
+): ((jd: number) => Vec3) | undefined {
+  const earth = planetById('earth')
+  if (!earth) return undefined
+  const then = planetPosition(earth, measured)
+  const gap = sub(p, then)
+  if (length(gap) > COMPANION * KM) return undefined
+  // 석 달 뒤의 지구와 함께 궤도면의 위쪽을 정함
+  const up = normalize(cross(then, planetPosition(earth, measured + 90)))
+  const frame = (at: Vec3): [Vec3, Vec3] => {
+    const out = normalize(at)
+    return [out, cross(up, out)]
+  }
+  const [out, along] = frame(then)
+  const part = [dot(gap, out), dot(gap, along), dot(gap, up)] as const
+  return (jd) => {
+    const now = planetPosition(earth, jd)
+    const [o, a] = frame(now)
+    return add(
+      add(now, scale(o, part[0])),
+      add(scale(a, part[1]), scale(up, part[2])),
+    )
+  }
 }
 
 export interface Catalog {
@@ -143,28 +185,35 @@ export async function loadCatalog(now: () => number): Promise<Catalog> {
     about: planet.about,
   }))
   const craft = craftRows.map<Thing>(
-    ({ id, name, about, p, v, jd, ...info }) => ({
-      key: `craft:${id}`,
-      id,
-      kind: 'craft',
-      name: text(name),
-      about: text(about),
-      r: 4e-15,
-      craft: {
-        ...info,
-        // 태양을 도는 것만 빠르기가 뜻이 있음. AU/일을 파섹에서 되돌려 km/s로
-        speed: v && Math.hypot(...v) / KM / 86400,
-      },
-      at: () => {
-        if (info.on) return landedAt(info.on, now())
-        if (!p || !v || jd === undefined) return [0, 0, 0]
-        // 멀리 가는 탐사선은 지금 속도로 곧게 이어 감. 궤도를 도는 것은 며칠 안의 어긋남이라 그대로 둠
-        const days = info.end ? 0 : Math.max(-400, Math.min(400, now() - jd))
-        const far = Math.hypot(...p) > 1.5e-4
-        const t = far ? days : 0
-        return [p[0] + v[0] * t, p[1] + v[1] * t, p[2] + v[2] * t]
-      },
-    }),
+    ({ id, name, about, p, v, jd, ...info }) => {
+      const beside =
+        p && jd !== undefined && !info.end && !info.on
+          ? besideEarth(p, jd)
+          : undefined
+      return {
+        key: `craft:${id}`,
+        id,
+        kind: 'craft',
+        name: text(name),
+        about: text(about),
+        r: 4e-15,
+        craft: {
+          ...info,
+          // 태양을 도는 것만 빠르기가 뜻이 있음. AU/일을 파섹에서 되돌려 km/s로
+          speed: v && Math.hypot(...v) / KM / 86400,
+        },
+        at: () => {
+          if (info.on) return landedAt(info.on, now())
+          if (beside) return beside(now())
+          if (!p || !v || jd === undefined) return [0, 0, 0]
+          // 멀리 가는 탐사선은 지금 속도로 곧게 이어 감. 궤도를 도는 것은 며칠 안의 어긋남이라 그대로 둠
+          const days = info.end ? 0 : Math.max(-400, Math.min(400, now() - jd))
+          const far = Math.hypot(...p) > 1.5e-4
+          const t = far ? days : 0
+          return [p[0] + v[0] * t, p[1] + v[1] * t, p[2] + v[2] * t]
+        },
+      }
+    },
   )
   const nebulae = places.nebulae.map<Thing>((row) => ({
     key: `nebula:${row.id}`,

@@ -28,11 +28,13 @@ interface ShellProps {
   title: string
   symbol?: string
   onClose: () => void
+  /** 미션 창: 휴대폰에서 단서와 고르기가 보이도록 더 높게 */
+  roomy?: boolean
   children: JSX.Element
 }
 
 /** 창의 틀. 휴대폰에서는 손잡이를 눌러 반·전체 높이를 바꿈 */
-function Shell(props: ShellProps) {
+export function Shell(props: ShellProps) {
   const [tall, setTall] = createSignal(false)
   let from: number | undefined
   return (
@@ -40,6 +42,7 @@ function Shell(props: ShellProps) {
       class={styles.card}
       data-ui
       data-tall={tall()}
+      data-roomy={props.roomy}
       aria-label={props.title}
     >
       <div

@@ -289,6 +289,7 @@ describe('머리 단추', () => {
         onBack={onBack}
         onFilm={onFilm}
         onPhoto={vi.fn()}
+        onMission={vi.fn()}
         onSay={vi.fn()}
         shareUrl={() => 'https://example.com/cosmos/?at=3'}
         places={[{ label: '토성', go }]}

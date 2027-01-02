@@ -31,6 +31,33 @@ const slider = (page: Page) =>
 const position = async (page: Page) =>
   Number(await slider(page).getAttribute('aria-valuenow'))
 
+test('미션: 단서로 달을 찾아 돌아올 길을 고르고 지구로 떠난다', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  // 달 판이 나오게 시작하는 순간만 난수를 고정
+  await openMap(page)
+  await page.getByRole('button', { name: '미션', exact: true }).click()
+  await page.evaluate(() => {
+    Math.random = () => 0
+  })
+  await page.getByRole('button', { name: '시작하기' }).click()
+  const mission = page.getByRole('complementary', { name: '귀환선 구조' })
+  await axe(page, '미션')
+  const box = page.getByRole('combobox')
+  await box.fill('달')
+  await box.press('Enter')
+  await expect(mission.getByText(/찾았습니다/)).toBeVisible({ timeout: 30_000 })
+  await mission.getByRole('button', { name: '다음' }).click()
+  await axe(page, '미션 길 고르기')
+  await mission.getByRole('button', { name: /크게 돌아 오기/ }).click()
+  await page.route('**/TerraNova/weather/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>지구</title>' }),
+  )
+  await mission.getByRole('button', { name: '빛줄기를 지나 지구로' }).click()
+  await page.waitForURL(/mission=rescue&run=moon\.steady\.90\.26$/)
+})
+
 test('거리 눈금 아홉을 모두 오가고 사이 구간도 손잡이·키보드로 움직인다', async ({
   page,
 }) => {
